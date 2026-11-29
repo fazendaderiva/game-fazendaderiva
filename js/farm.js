@@ -1,0 +1,76 @@
+// Fazenda Deriva v0.2 — regras independentes da interface.
+export function createFarm(){
+  const W=20,H=14;
+  const crops={milho:{name:"Milho",price:5,sale:12,days:1,color:"#e8b94e"},feijao:{name:"Feijão",price:8,sale:20,days:2,color:"#a7c85e"},tomate:{name:"Tomate",price:12,sale:30,days:2,color:"#d95745"},abobora:{name:"Abóbora",price:25,sale:65,days:3,color:"#e98c38"},mandioca:{name:"Mandioca",price:15,sale:44,days:3,color:"#d7b78b"}};
+  const tools={hoe:"Enxada",seed:"Sementes",water:"Regador",axe:"Machado",pick:"Picareta",hand:"Mãos"};
+  const objects=[{x:1,y:6,type:"tree"},{x:2,y:11,type:"tree"},{x:7,y:11,type:"tree"},{x:18,y:6,type:"tree"},{x:17,y:11,type:"tree"},{x:6,y:7,type:"tree"},{x:15,y:9,type:"rock"},{x:4,y:10,type:"rock"},{x:18,y:9,type:"rock"},{x:8,y:2,type:"tree"},{x:11,y:2,type:"tree"}];
+  const key=(x,y)=>`${x},${y}`;
+  const inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<W&&y<H;
+  const field=(x,y)=>y>=7&&y<=10&&((x>=3&&x<=7)||(x>=12&&x<=16));
+  const building=(x,y)=>y>=1&&y<=3&&((x>=2&&x<=5)||(x>=14&&x<=17));
+  const terrain=(x,y)=>building(x,y)?"building":y===4&&x>=1&&x<=18||((x===9||x===10)&&y>=4&&y<=12)||y===6&&x>=2&&x<=17?"path":field(x,y)?"field":"grass";
+  const direction={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]};
+  function fresh(){
+    const plots={}; for(let y=7;y<=9;y++)for(const x of [3,4,5,12,13,14])plots[key(x,y)]=null;
+    return {version:2,day:1,energy:100,money:20,x:4,y:5,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0},wood:0,stone:0,plots,objects:Object.fromEntries(objects.map(o=>[key(o.x,o.y),o.type]))};
+  }
+  function blocked(s,x,y){return !inside(x,y)||building(x,y)||!!s.objects[key(x,y)];}
+  function move(s,face){if(!direction[face])return false;s.face=face;const [dx,dy]=direction[face];if(blocked(s,s.x+dx,s.y+dy))return false;s.x+=dx;s.y+=dy;return true;}
+  function target(s){const [dx,dy]=direction[s.face];return [s.x+dx,s.y+dy];}
+  const spend=(s,n)=>{if(s.energy<n)return false;s.energy-=n;return true;};
+  function action(s){
+    const [x,y]=target(s),k=key(x,y);
+    if(s.y===4&&s.face==="up"&&s.x===4)return {kind:"sleep"};
+    if(s.y===4&&s.face==="up"&&s.x===15)return {kind:"shop"};
+    if(!inside(x,y)||building(x,y))return {message:"Não há como interagir aqui."};
+    const o=s.objects[k],p=s.plots[k],has=Object.hasOwn(s.plots,k);
+    if(o){
+      const right=o==="tree"?"axe":"pick";
+      if(s.tool!==right)return {message:o==="tree"?"Use o machado para cortar esta árvore.":"Use a picareta para retirar a pedra."};
+      if(!spend(s,10))return {message:"Energia insuficiente."};
+      delete s.objects[k];if(o==="tree")s.wood+=3;else s.stone+=2;
+      return {message:o==="tree"?"+3 madeiras!":"+2 pedras!"};
+    }
+    if(s.tool==="hoe"&&field(x,y)&&!has){if(!spend(s,5))return {message:"Energia insuficiente."};s.plots[k]=null;return {message:"Terra preparada para o plantio."};}
+    if(!has)return {message:"Prepare a terra da horta com a enxada."};
+    if(p&&p.age>=crops[p.type].days){
+      if(s.tool!=="hand")return {message:"Selecione Mãos para colher."};
+      if(!spend(s,10))return {message:"Energia insuficiente."};
+      s.money+=crops[p.type].sale;s.plots[k]=null;return {message:`Colheu e vendeu ${crops[p.type].name} por R$ ${crops[p.type].sale}.`};
+    }
+    if(s.tool==="seed"&&!p){if(!s.seeds[s.seed])return {message:"Sem sementes desse tipo. Visite a venda."};if(!spend(s,10))return {message:"Energia insuficiente."};s.seeds[s.seed]--;s.plots[k]={type:s.seed,age:0,wet:false};return {message:`Plantou ${crops[s.seed].name}. Agora regue!`};}
+    if(s.tool==="water"&&p){if(p.wet)return {message:"Já está regada hoje."};if(!spend(s,5))return {message:"Energia insuficiente."};p.wet=true;return {message:"Terra molhada. A planta crescerá à noite."};}
+    return {message:p?"Regue enquanto cresce e colha com as mãos quando estiver pronta.":"Selecione sementes para plantar."};
+  }
+  function sleep(s,random=Math.random){
+    s.day++;s.energy=100;
+    const vulnerable=[];
+    for(const [k,p] of Object.entries(s.plots)){if(!p)continue;if(p.wet&&p.age<crops[p.type].days)p.age++;p.wet=false;if(p.age<crops[p.type].days)vulnerable.push(k);}
+    if(vulnerable.length&&random()<0.12){const k=vulnerable[Math.min(vulnerable.length-1,Math.floor(random()*vulnerable.length))];s.plots[k]=null;return "Uma praga atingiu uma muda durante a noite.";}
+    return "Bom dia! A roça está esperando por você.";
+  }
+  function buy(s,item){
+    const cost=item==="tonic"?15:crops[item]?.price;
+    if(cost===undefined)return "Item desconhecido.";
+    if(item==="tonic"&&s.energy===100)return "Sua energia já está cheia.";
+    if(s.money<cost)return "Dinheiro insuficiente.";
+    s.money-=cost;if(item==="tonic"){s.energy=Math.min(100,s.energy+50);return "Energia recuperada.";}
+    s.seeds[item]++;s.seed=item;s.tool="seed";return `Comprou uma semente de ${crops[item].name}.`;
+  }
+  function sell(s,item){if(!["wood","stone"].includes(item)||s[item]<1)return "Sem material para vender.";s[item]--;s.money+=item==="wood"?3:4;return "Material vendido.";}
+  function migrate(old){
+    const s=fresh();if(!old||typeof old!=="object")return s;
+    if(Number.isInteger(old.dia)&&old.dia>0)s.day=old.dia;
+    if(Number.isFinite(old.energia))s.energy=Math.max(0,Math.min(100,old.energia));
+    if(Number.isFinite(old.dinheiro))s.money=Math.max(0,old.dinheiro);
+    for(const c of Object.keys(crops))if(Number.isInteger(old.inventario?.[c])&&old.inventario[c]>=0)s.seeds[c]=old.inventario[c];
+    if(Object.hasOwn(crops,old.sementeAtual))s.seed=old.sementeAtual;
+    for(let row=4;row<=6;row++)for(const col of [1,2,3,5,6,7]){const p=old.plantacoes?.[row*10+col];if(p&&Object.hasOwn(crops,p.tipo)&&Number.isInteger(p.dias)&&p.dias>=0){const x=col<5?col+2:col+7; s.plots[key(x,row+3)]={type:p.tipo,age:p.dias,wet:!!p.regada};}}
+    return s;
+  }
+  function valid(s){
+    const count=n=>Number.isInteger(n)&&n>=0;
+    return !!s&&s.version===2&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean");})&&Object.entries(s.objects).every(([k,o])=>objects.some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
+  }
+  return {W,H,crops,tools,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
+}

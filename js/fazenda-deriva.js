@@ -1,326 +1,131 @@
-// Planta do Mapa 10x10 (100 blocos):
-// 0 = Grama | 1 = Terra | 2 = Cama | 3 = Loja | 4 = Estrada
-const plantaMapa = [
-    2, 4, 0, 0, 0, 0, 0, 0, 4, 3,
-    0, 4, 0, 0, 0, 0, 0, 0, 4, 0,
-    0, 4, 4, 4, 4, 4, 4, 4, 4, 0,
-    0, 0, 0, 0, 4, 0, 0, 0, 0, 0,
-    0, 1, 1, 1, 4, 1, 1, 1, 0, 0,
-    0, 1, 1, 1, 4, 1, 1, 1, 0, 0,
-    0, 1, 1, 1, 4, 1, 1, 1, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-];
-
-// Configuração das culturas
-const CULTURAS = {
-    milho:   { nome: "Milho",   dias: 1, venda: 12, iconePronto: "🌽" },
-    tomate:  { nome: "Tomate",  dias: 2, venda: 30, iconePronto: "🍅" },
-    abobora: { nome: "Abóbora", dias: 3, venda: 65, iconePronto: "🎃" }
-};
-
-let estado = {
-    dia: 1,
-    energia: 100,
-    dinheiro: 20,
-    sementeAtual: "milho",
-    inventario: { milho: 2, tomate: 0, abobora: 0 },
-    posX: 0,
-    posY: 0,
-    // Cada espaço guarda null ou { tipo: 'milho', dias: 0, regada: false }
-    plantacoes: Array(100).fill(null)
-};
-
-let bloqueado = false; // Impede andar enquanto dorme ou está na loja
-const mapaElemento = document.getElementById("mapa");
-const jogador = document.getElementById("jogador");
-let quadrados = [];
-
-function criarMapa() {
-    plantaMapa.forEach((tipo) => {
-        const div = document.createElement("div");
-        div.classList.add("quadrado");
-
-        if (tipo === 1) div.classList.add("terra");
-        if (tipo === 2) { div.classList.add("cama"); div.innerText = "🛏️"; }
-        if (tipo === 3) { div.classList.add("loja"); div.innerText = "🏪"; }
-        if (tipo === 4) div.classList.add("caminho");
-
-        mapaElemento.appendChild(div);
-        quadrados.push(div);
-    });
-}
-
-function salvarJogo() {
-    localStorage.setItem("meuStardewSaveV2", JSON.stringify(estado));
-}
-
-function carregarJogo() {
-    const save = localStorage.getItem("meuStardewSaveV2");
-    if (save) {
-        estado = JSON.parse(save);
+import { createFarm } from "./farm.js";
+// Canvas, controles e persistência da Fazenda Deriva.
+(function boot(){
+  const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
+  const SAVE="fazendaDeriva:v2",OLD="meuStardewSaveV2",T=24;
+  const icons={hoe:"⛏",seed:"🌱",water:"💧",axe:"🪓",pick:"⛏",hand:"✋"};
+  const cropIcons={milho:"🌽",feijao:"🫘",tomate:"🍅",abobora:"🎃",mandioca:"🌿"};
+  let loadNotice="",storageFailed=false;
+  function load(){
+    try{const raw=localStorage.getItem(SAVE);if(raw){const s=JSON.parse(raw);if(farm.valid(s))return s;loadNotice="Save incompatível. Uma nova roça foi iniciada.";}
+      else {const old=localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso da v0.1 foi trazido para Minas!";return migrated;}}}
+    }catch{loadNotice="Não foi possível ler o save. Uma nova roça foi iniciada.";}
+    return farm.fresh();
+  }
+  let s=load(),sleeping=false,frame=0,motion=null;
+  function tell(msg){$("message").textContent=msg;}
+  function save(){try{localStorage.setItem(SAVE,JSON.stringify(s));storageFailed=false;}catch{if(!storageFailed){storageFailed=true;tell("Não foi possível salvar neste navegador. O progresso pode ser perdido.");}}}
+  function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
+  const hash=(x,y,i=0)=>((x*79+y*137+i*43+x*y*13)%97+97)%97;
+  function ground(x,y){
+    const X=x*T,Y=y*T,k=farm.key(x,y),type=farm.terrain(x,y),p=s.plots[k],has=Object.hasOwn(s.plots,k);
+    const greens=["#83a65d","#8bac61","#80a15a","#87a75f"];
+    rect(X,Y,T,T,greens[hash(x,y)%4]);
+    if(type==="path"){
+      rect(X,Y,T,T,"#bd9363");rect(X+1,Y+1,22,22,"#caa373");
+      for(let i=0;i<5;i++)rect(X+hash(x,y,i)%21,Y+hash(y,x,i+4)%21,2,1,i%2?"#b68d60":"#dbb885");
+    }else if(has){
+      rect(X+1,Y+1,22,22,p?.wet?"#584030":"#98643f");
+      rect(X+2,Y+2,20,2,p?.wet?"#795744":"#b27b4d");
+      for(let a=5;a<23;a+=5)rect(X+3,Y+a,18,1,p?.wet?"#473326":"#805130");
+      if(p)plant(X,Y,p);
+    }else if(type!=="building"){
+      for(let i=0;i<3;i++){let a=hash(x,y,i)%20,b=hash(y,x,i+5)%20;rect(X+a,Y+b,2,2,"#71964f");}
+      if(type==="grass"&&hash(x,y,7)%9===0){rect(X+8,Y+10,2,5,"#52874b");rect(X+7,Y+9,4,2,"#eee0aa");}
     }
-    atualizarTela();
-}
-
-function resetarJogo() {
-    if (confirm("Tem certeza que deseja apagar seu progresso e começar do zero?")) {
-        localStorage.removeItem("meuStardewSaveV2");
-        location.reload();
+  }
+  function plant(x,y,p){
+    const c=farm.crops[p.type],ripe=p.age>=c.days;
+    rect(x+8,y+17,9,3,"#503d2e");rect(x+11,y+7,2,12,"#37663c");
+    rect(x+6,y+11,6,3,"#69944a");rect(x+13,y+8,5,3,"#477b40");
+    if(p.age>0){rect(x+5,y+6,6,4,"#3e7542");rect(x+13,y+5,5,4,"#5c944b");}
+    if(ripe){
+      if(p.type==="milho"){rect(x+10,y+3,5,12,c.color);rect(x+11,y+4,2,9,"#f6d978");}
+      else if(p.type==="mandioca"){rect(x+8,y+13,8,4,c.color);rect(x+10,y+17,4,2,"#a77d50");}
+      else{rect(x+5,y+10,7,6,c.color);rect(x+13,y+8,6,7,c.color);rect(x+6,y+10,2,2,"#f3d19a");}
+      rect(x+19,y+2,3,3,"#ffe39a");
     }
-}
-
-function selecionarSemente(tipo) {
-    estado.sementeAtual = tipo;
-    atualizarTela();
-}
-
-function atualizarTela() {
-    document.getElementById("dia").innerText = estado.dia;
-    document.getElementById("energia").innerText = estado.energia;
-    document.getElementById("dinheiro").innerText = estado.dinheiro;
-    document.getElementById("dinheiro-loja").innerText = estado.dinheiro;
-
-    document.getElementById("qtd-milho").innerText = estado.inventario.milho;
-    document.getElementById("qtd-tomate").innerText = estado.inventario.tomate;
-    document.getElementById("qtd-abobora").innerText = estado.inventario.abobora;
-
-    // Atualiza destaque da semente selecionada
-    ["milho", "tomate", "abobora"].forEach(tipo => {
-        const slot = document.getElementById("slot-" + tipo);
-        slot.classList.toggle("ativo", estado.sementeAtual === tipo);
-    });
-
-    jogador.style.top = estado.posY + "px";
-    jogador.style.left = estado.posX + "px";
-
-    // Atualiza visual das plantações e terra molhada
-    estado.plantacoes.forEach((planta, index) => {
-        if (plantaMapa[index] === 1) {
-            const quad = quadrados[index];
-            if (!planta) {
-                quad.innerText = "";
-                quad.classList.remove("molhada");
-            } else {
-                quad.classList.toggle("molhada", planta.regada);
-                const info = CULTURAS[planta.tipo];
-                
-                if (planta.dias >= info.dias) {
-                    quad.innerText = info.iconePronto; // Pronta para colher
-                } else if (planta.dias > 0) {
-                    quad.innerText = "🌿"; // Broto crescendo
-                } else {
-                    quad.innerText = "🌱"; // Recém-plantada
-                }
-            }
-        }
-    });
-}
-
-// Controles de Teclado
-document.addEventListener("keydown", function(evento) {
-    const tecla = evento.key.toLowerCase();
-
-    // Fecha loja com ESC
-    if (tecla === "escape" && document.getElementById("modal-loja").style.display === "flex") {
-        fecharLoja();
-        return;
+  }
+  function house(x,y,shop){
+    const X=x*T,Y=y*T,w=96;
+    rect(X+3,Y+57,w-1,16,"#69884d");
+    rect(X+4,Y+25,88,43,"#786b54");rect(X+6,Y+25,84,40,shop?"#ead2a1":"#f0e2bd");
+    rect(X+6,Y+60,84,5,"#9b8467");rect(X+4,Y+25,4,40,"#c7ad86");
+    // Telhado de barro: cumeeira e fileiras de telhas.
+    rect(X,Y+17,96,13,"#854332");rect(X+5,Y+10,86,17,"#b85c40");rect(X+12,Y+4,72,13,"#cf7852");rect(X+21,Y,54,5,"#e39a68");
+    for(let a=8;a<92;a+=8){rect(X+a,Y+18,2,10,"#984a36");if(a>12&&a<84)rect(X+a,Y+9,2,9,"#ab523c");}
+    rect(X,Y+27,96,3,"#683e2c");
+    if(!shop){rect(X+12,Y-3,11,15,"#9b6b52");rect(X+10,Y-4,15,3,"#754f3e");}
+    const door=shop?X+24:X+48;
+    rect(door+4,Y+38,16,27,"#6a4934");rect(door+7,Y+40,10,25,"#92704b");rect(door+15,Y+52,2,2,"#e5c075");
+    for(const a of [X+10,X+70]){rect(a,Y+36,13,15,shop?"#674d34":"#56746d");rect(a+2,Y+38,9,11,"#abc5ae");rect(a+6,Y+38,1,11,"#e8e0bd");rect(a+2,Y+43,9,1,"#e8e0bd");}
+    if(shop){rect(X+28,Y+30,40,8,"#4d6645");ctx.fillStyle="#fff0c8";ctx.font="bold 6px monospace";ctx.textAlign="center";ctx.fillText("VENDA",X+48,Y+36);}
+    else{rect(X+10,Y+55,9,8,"#b57947");rect(X+12,Y+49,5,8,"#54844a");}
+    rect(door+1,Y+67,22,4,"#d4b88b");
+  }
+  function object(x,y,type){
+    const X=x*T,Y=y*T;rect(X+3,Y+19,19,4,"#6d884c");
+    if(type==="tree"){
+      rect(X+10,Y+12,5,10,"#785137");rect(X+12,Y+14,2,8,"#9b7246");
+      rect(X+4,Y+3,17,13,"#355f3b");rect(X+7,Y,11,18,"#477942");rect(X+2,Y+6,20,10,"#487d45");rect(X+5,Y+3,9,6,"#74a451");rect(X+15,Y+7,5,5,"#5f934d");
+      rect(X+7,Y+10,2,2,"#54374a");rect(X+16,Y+13,2,2,"#54374a");rect(X+12,Y+4,2,2,"#6e4057");
+    }else{rect(X+4,Y+11,17,9,"#787c73");rect(X+7,Y+7,12,5,"#a4a49a");rect(X+5,Y+11,12,3,"#b9b9ad");rect(X+17,Y+13,4,6,"#63675e");}
+  }
+  function person(x,y,face,walking,t){
+    const X=x*T,Y=y*T,step=walking?Math.round(Math.sin(t/35)*2):0;
+    rect(X+5,Y+20,15,3,"#536b40");rect(X+8,Y+15,4,6+step,"#4d6573");rect(X+13,Y+15,4,6-step,"#4d6573");rect(X+8,Y+20+step,4,2,"#4e392d");rect(X+13,Y+20-step,4,2,"#4e392d");
+    rect(X+7,Y+10,11,8,"#b96a43");rect(X+5,Y+11,3,6,"#d1a17a");rect(X+18,Y+11,3,6,"#d1a17a");
+    rect(X+8,Y+5,10,7,"#d8ab7f");if(face!=="up"){rect(X+(face==="left"?9:face==="right"?15:10),Y+8,2,1,"#49392b");if(face==="down")rect(X+15,Y+8,2,1,"#49392b");}
+    rect(X+4,Y+4,18,3,"#956d3b");rect(X+8,Y+1,10,4,"#d6b46f");rect(X+8,Y+4,10,2,"#9d673a");
+  }
+  function render(t=performance.now()){
+    for(let y=0;y<farm.H;y++)for(let x=0;x<farm.W;x++)ground(x,y);
+    house(2,1,false);house(14,1,true);
+    for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);object(x,y,type);}
+    const [tx,ty]=farm.target(s);if(tx>=0&&tx<farm.W&&ty>=0&&ty<farm.H){ctx.strokeStyle="#fff0aa";ctx.lineWidth=1;ctx.strokeRect(tx*T+1.5,ty*T+1.5,T-3,T-3);}
+    let x=s.x,y=s.y,walking=false;
+    if(motion){const progress=Math.min(1,(t-motion.start)/115);x=motion.x+(s.x-motion.x)*progress;y=motion.y+(s.y-motion.y)*progress;walking=progress<1;if(!walking)motion=null;}
+    person(x,y,s.face,walking,t);if(walking)frame=requestAnimationFrame(render);else frame=0;
+  }
+  function redraw(){if(frame)cancelAnimationFrame(frame);render();}
+  function money(n){return "R$ "+n;}
+  const toolKeys=Object.keys(farm.tools);
+  for(const [i,k] of toolKeys.entries()){
+    const b=document.createElement("button");b.type="button";b.dataset.tool=k;b.innerHTML=`<span>${icons[k]}</span>${farm.tools[k]} <kbd>${i+1}</kbd>`;b.addEventListener("click",()=>selectTool(k));$("tools").append(b);
+  }
+  for(const [k,c] of Object.entries(farm.crops)){
+    const b=document.createElement("button");b.type="button";b.dataset.seed=k;b.innerHTML=`<span>${cropIcons[k]} ${c.name}</span><b>0</b>`;b.addEventListener("click",()=>{if(locked())return;s.seed=k;selectTool("seed");});$("seeds").append(b);
+  }
+  for(const [k,c] of [...Object.entries(farm.crops),["tonic",{name:"Tônico",price:15,days:null,sale:null}]]){
+    const row=document.createElement("div");row.className="shop-row";const desc=document.createElement("span");desc.textContent=c.name;const sub=document.createElement("small");sub.textContent=k==="tonic"?"+50% de energia":`${c.days} dia(s) · venda ${money(c.sale)}`;desc.append(sub);
+    const b=document.createElement("button");b.type="button";b.textContent=`Comprar · ${money(c.price)}`;b.addEventListener("click",()=>shopChange(farm.buy(s,k)));row.append(desc,b);$("shop-items").append(row);
+  }
+  function locked(){return sleeping||$("shop").open;}
+  function sync(){
+    $("day").textContent=s.day;$("energy").textContent=s.energy;$("energy-bar").value=s.energy;$("money").textContent=money(s.money);$("wood").textContent=s.wood;$("stone").textContent=s.stone;$("shop-money").textContent=money(s.money);
+    for(const b of $("tools").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.tool===s.tool));
+    for(const b of $("seeds").querySelectorAll("button")){b.setAttribute("aria-pressed",String(b.dataset.seed===s.seed));b.querySelector("b").textContent=s.seeds[b.dataset.seed];}
+    redraw();
+  }
+  function selectTool(k){if(locked())return;s.tool=k;tell(`Ferramenta: ${farm.tools[k]}.`);sync();save();}
+  function move(face){if(locked())return;const old={x:s.x,y:s.y};if(farm.move(s,face)){motion={...old,start:performance.now()};}else motion=null;redraw();save();}
+  function shopChange(msg){$("shop-message").textContent=msg;tell(msg);sync();save();}
+  function act(){
+    if(locked())return;
+    const r=farm.action(s);
+    if(r.kind==="shop"){$("shop-message").textContent="";$("shop").showModal();return;}
+    if(r.kind==="sleep"){
+      sleeping=true;$("sleep").hidden=false;$("reset").disabled=true;motion=null;
+      setTimeout(()=>{const msg=farm.sleep(s);sync();tell(msg);save();$("sleep").hidden=true;$("reset").disabled=false;sleeping=false;},650);return;
     }
-
-    if (bloqueado) return;
-
-    // Atalhos 1, 2, 3 para trocar semente
-    if (tecla === "1") { selecionarSemente("milho"); return; }
-    if (tecla === "2") { selecionarSemente("tomate"); return; }
-    if (tecla === "3") { selecionarSemente("abobora"); return; }
-
-    let moveu = false;
-    if ((tecla === "arrowup" || tecla === "w") && estado.posY > 0) {
-        estado.posY -= 50; moveu = true;
-    } else if ((tecla === "arrowdown" || tecla === "s") && estado.posY < 450) {
-        estado.posY += 50; moveu = true;
-    } else if ((tecla === "arrowleft" || tecla === "a") && estado.posX > 0) {
-        estado.posX -= 50; moveu = true;
-    } else if ((tecla === "arrowright" || tecla === "d") && estado.posX < 450) {
-        estado.posX += 50; moveu = true;
-    } else if (tecla === " ") {
-        evento.preventDefault();
-        interagir();
-    }
-
-    if (moveu) {
-        atualizarTela();
-        salvarJogo();
-    }
-});
-
-function interagir() {
-    let coluna = estado.posX / 50;
-    let linha = estado.posY / 50;
-    let indice = (linha * 10) + coluna;
-    let tipoChao = plantaMapa[indice];
-
-    // Cama
-    if (tipoChao === 2) {
-        dormir();
-        return;
-    }
-
-    // Loja
-    if (tipoChao === 3) {
-        abrirLoja();
-        return;
-    }
-
-    // Terra
-    if (tipoChao === 1) {
-        let planta = estado.plantacoes[indice];
-
-        // 1. Terra vazia -> PLANTAR
-        if (!planta) {
-            if (estado.energia < 10) {
-                avisar("😴 Sem energia para plantar (precisa de 10%)!");
-                return;
-            }
-            const semente = estado.sementeAtual;
-            if (estado.inventario[semente] > 0) {
-                estado.inventario[semente] -= 1;
-                estado.energia -= 10;
-                estado.plantacoes[indice] = { tipo: semente, dias: 0, regada: false };
-                avisar(`🌱 Plantou ${CULTURAS[semente].nome}! Aperte Espaço novamente para regar.`);
-                atualizarTela();
-                salvarJogo();
-            } else {
-                avisar(`Sem sementes de ${CULTURAS[semente].nome}! Compre na Loja 🏪.`);
-            }
-            return;
-        }
-
-        const info = CULTURAS[planta.tipo];
-
-        // 2. Planta pronta -> COLHER
-        if (planta.dias >= info.dias) {
-            if (estado.energia < 10) {
-                avisar("😴 Sem energia para colher (precisa de 10%)!");
-                return;
-            }
-            estado.energia -= 10;
-            estado.dinheiro += info.venda;
-            estado.plantacoes[indice] = null;
-            avisar(`${info.iconePronto} Colheu ${info.nome} e ganhou R$ ${info.venda}!`);
-            atualizarTela();
-            salvarJogo();
-            return;
-        }
-
-        // 3. Planta crescendo e seca -> REGAR
-        if (!planta.regada) {
-            if (estado.energia < 5) {
-                avisar("😴 Sem energia para regar (precisa de 5%)!");
-                return;
-            }
-            estado.energia -= 5;
-            planta.regada = true;
-            avisar("💧 Planta regada! Ela vai crescer quando você dormir.");
-            atualizarTela();
-            salvarJogo();
-        } else {
-            avisar("💧 Esta planta já está regada hoje!");
-        }
-    } else {
-        avisar("Nada para interagir aqui.");
-    }
-}
-
-// Lógica da Loja
-function abrirLoja() {
-    bloqueado = true;
-    document.getElementById("modal-loja").style.display = "flex";
-    atualizarTela();
-}
-
-function fecharLoja() {
-    bloqueado = false;
-    document.getElementById("modal-loja").style.display = "none";
-}
-
-function comprarItem(item, preco) {
-    if (estado.dinheiro < preco) {
-        alert("Dinheiro insuficiente!");
-        return;
-    }
-
-    if (item === "tonico") {
-        if (estado.energia >= 100) {
-            alert("Sua energia já está cheia!");
-            return;
-        }
-        estado.dinheiro -= preco;
-        estado.energia = Math.min(100, estado.energia + 50);
-        avisar("⚡ Você bebeu um Tônico e recuperou +50% de energia!");
-    } else {
-        estado.dinheiro -= preco;
-        estado.inventario[item] += 1;
-        selecionarSemente(item);
-        avisar(`🏪 Comprou 1 semente de ${CULTURAS[item].nome}!`);
-    }
-
-    atualizarTela();
-    salvarJogo();
-}
-
-// Dormir + Crescimento + Evento de Praga
-function dormir() {
-    bloqueado = true;
-    let telaSono = document.getElementById("tela-sono");
-    telaSono.innerText = "💤 Dormindo... Salvando jogo...";
-    telaSono.style.opacity = "1";
-
-    setTimeout(() => {
-        estado.dia += 1;
-        estado.energia = 100;
-
-        // 1. Cresce apenas o que foi regado
-        let indicesPlantados = [];
-        for (let i = 0; i < estado.plantacoes.length; i++) {
-            let p = estado.plantacoes[i];
-            if (p) {
-                if (p.regada) {
-                    p.dias += 1;
-                    p.regada = false; // Seca para o próximo dia
-                }
-                indicesPlantados.push(i);
-            }
-        }
-
-        // 2. Evento aleatório de Praga (30% de chance se houver plantações)
-        let mensagemFinal = "☀️ Bom dia! As plantas regadas cresceram.";
-        if (indicesPlantados.length > 0 && Math.random() < 0.30) {
-            // Destrói entre 1 e 3 plantações (limitado ao total existente)
-            let qtdDestruida = Math.min(indicesPlantados.length, Math.floor(Math.random() * 3) + 1);
-            
-            // Embaralha e destrói
-            indicesPlantados.sort(() => Math.random() - 0.5);
-            for (let j = 0; j < qtdDestruida; j++) {
-                estado.plantacoes[indicesPlantados[j]] = null;
-            }
-
-            telaSono.innerText = `🐛 ALERTA DE PRAGA! ${qtdDestruida} plantação(ões) foram devoradas durante a noite!`;
-            mensagemFinal = `🐛 Pragas atacaram à noite e destruíram ${qtdDestruida} plantação(ões)!`;
-        }
-atualizarTela();
-salvarJogo();
-// Dá um tempinho extra se houve praga para o jogador ler o aviso na tela preta
-setTimeout(() => {
-telaSono.style.opacity = "0";
-avisar(mensagemFinal);
-bloqueado = false;
-}, mensagemFinal.includes("🐛") ? 1800 : 400);
-}, 1000);
-}
-function avisar(texto) {
-document.getElementById("aviso").innerText = texto;
-}
-criarMapa();
-carregarJogo();
+    tell(r.message);sync();save();
+  }
+  $("close-shop").addEventListener("click",()=>$("shop").close());
+  document.querySelectorAll("[data-sell]").forEach(b=>b.addEventListener("click",()=>shopChange(farm.sell(s,b.dataset.sell))));
+  document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>move(b.dataset.move)));
+  $("act").addEventListener("click",act);
+  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;s=farm.fresh();motion=null;sync();tell("Uma nova história começa na roça.");save();});
+  const dirs={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
+  window.addEventListener("keydown",e=>{if(locked()||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(Object.hasOwn(dirs,k)){e.preventDefault();move(dirs[k]);}else if(k===" "){e.preventDefault();if(!e.repeat)act();}else if(/^[1-6]$/.test(k)){e.preventDefault();selectTool(toolKeys[Number(k)-1]);}});
+  sync();if(loadNotice)tell(loadNotice);save();
+})();
