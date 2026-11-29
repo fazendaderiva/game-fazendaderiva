@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Fazenda Deriva - Edição Revolução</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <h1>🌾 Fazenda Deriva</h1>
+
+    <div class="painel">
+        <span>📅 Dia <span id="dia">1</span></span>
+        <span>⚡ <span id="energia">100</span>%</span>
+        <span>💰 R$ <span id="dinheiro">20</span></span>
+    </div>
+
+    <div class="painel-sementes">
+        <span id="slot-milho" class="slot ativo" onclick="selecionarSemente('milho')">[1] 🌽 Milho: <b id="qtd-milho">2</b></span>
+        <span id="slot-tomate" class="slot" onclick="selecionarSemente('tomate')">[2] 🍅 Tomate: <b id="qtd-tomate">0</b></span>
+        <span id="slot-abobora" class="slot" onclick="selecionarSemente('abobora')">[3] 🎃 Abóbora: <b id="qtd-abobora">0</b></span>
+    </div>
+
+    <div class="mapa" id="mapa">
+        <div id="jogador">🧑</div>
+    </div>
+
+    <div class="controles-inferiores">
+        <div id="aviso">Use WASD/Setas para andar, 1-2-3 para trocar semente e Espaço para agir!</div>
+        <button class="btn-reset" onclick="resetarJogo()">Resetar Save</button>
+    </div>
+
+    <!-- Tela de Sono -->
+    <div id="tela-sono">💤 Dormindo... Salvando jogo...</div>
+
+    <!-- Modal da Loja -->
+    <div id="modal-loja" class="modal">
+        <div class="modal-conteudo">
+            <h2>🏪 Armazém do Pierre</h2>
+            <p>Seu Dinheiro: <b>R$ <span id="dinheiro-loja">20</span></b></p>
+            
+            <div class="item-loja">
+                <span>🌽 Semente de Milho (1 dia | Vende: R$ 12)</span>
+                <button onclick="comprarItem('milho', 5)">Comprar (R$ 5)</button>
+            </div>
+            <div class="item-loja">
+                <span>🍅 Semente de Tomate (2 dias | Vende: R$ 30)</span>
+                <button onclick="comprarItem('tomate', 12)">Comprar (R$ 12)</button>
+            </div>
+            <div class="item-loja">
+                <span>🎃 Semente de Abóbora (3 dias | Vende: R$ 65)</span>
+                <button onclick="comprarItem('abobora', 25)">Comprar (R$ 25)</button>
+            </div>
+            <hr>
+            <div class="item-loja">
+                <span>⚡ Tônico de Energia (+50% Energia)</span>
+                <button class="btn-tonico" onclick="comprarItem('tonico', 15)">Comprar (R$ 15)</button>
+            </div>
+
+            <button class="btn-fechar" onclick="fecharLoja()">Fechar Loja (ESC)</button>
+        </div>
+    </div>
+
+    <script src="js/fazenda-deriva.js"></script>
+</body>
+</html>
