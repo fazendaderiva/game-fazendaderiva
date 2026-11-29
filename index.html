@@ -1,66 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Fazenda Deriva - Edição Revolução</title>
-    <link rel="stylesheet" href="css/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263b2e">
+<title>Fazenda Deriva — Pelos caminhos de Minas</title>
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-
-    <h1>🌾 Fazenda Deriva</h1>
-
-    <div class="painel">
-        <span>📅 Dia <span id="dia">1</span></span>
-        <span>⚡ <span id="energia">100</span>%</span>
-        <span>💰 R$ <span id="dinheiro">20</span></span>
-    </div>
-
-    <div class="painel-sementes">
-        <span id="slot-milho" class="slot ativo" onclick="selecionarSemente('milho')">[1] 🌽 Milho: <b id="qtd-milho">2</b></span>
-        <span id="slot-tomate" class="slot" onclick="selecionarSemente('tomate')">[2] 🍅 Tomate: <b id="qtd-tomate">0</b></span>
-        <span id="slot-abobora" class="slot" onclick="selecionarSemente('abobora')">[3] 🎃 Abóbora: <b id="qtd-abobora">0</b></span>
-    </div>
-
-    <div class="mapa" id="mapa">
-        <div id="jogador">🧑</div>
-    </div>
-
-    <div class="controles-inferiores">
-        <div id="aviso">Use WASD/Setas para andar, 1-2-3 para trocar semente e Espaço para agir!</div>
-        <button class="btn-reset" onclick="resetarJogo()">Resetar Save</button>
-    </div>
-
-    <!-- Tela de Sono -->
-    <div id="tela-sono">💤 Dormindo... Salvando jogo...</div>
-
-    <!-- Modal da Loja -->
-    <div id="modal-loja" class="modal">
-        <div class="modal-conteudo">
-            <h2>🏪 Armazém do Pierre</h2>
-            <p>Seu Dinheiro: <b>R$ <span id="dinheiro-loja">20</span></b></p>
-            
-            <div class="item-loja">
-                <span>🌽 Semente de Milho (1 dia | Vende: R$ 12)</span>
-                <button onclick="comprarItem('milho', 5)">Comprar (R$ 5)</button>
-            </div>
-            <div class="item-loja">
-                <span>🍅 Semente de Tomate (2 dias | Vende: R$ 30)</span>
-                <button onclick="comprarItem('tomate', 12)">Comprar (R$ 12)</button>
-            </div>
-            <div class="item-loja">
-                <span>🎃 Semente de Abóbora (3 dias | Vende: R$ 65)</span>
-                <button onclick="comprarItem('abobora', 25)">Comprar (R$ 25)</button>
-            </div>
-            <hr>
-            <div class="item-loja">
-                <span>⚡ Tônico de Energia (+50% Energia)</span>
-                <button class="btn-tonico" onclick="comprarItem('tonico', 15)">Comprar (R$ 15)</button>
-            </div>
-
-            <button class="btn-fechar" onclick="fecharLoja()">Fechar Loja (ESC)</button>
-        </div>
-    </div>
-
-    <script src="js/fazenda-deriva.js"></script>
+<header class="masthead"><div><p class="eyebrow">UM CANTINHO NO INTERIOR DE MINAS</p><h1>Fazenda Deriva<span> / 0.2</span></h1><p class="subtitle">Pelos caminhos de Minas</p></div><div class="seal" aria-hidden="true">☀<small>VIDA NA ROÇA</small></div></header>
+<main>
+<section class="status" aria-label="Estado da fazenda"><div><small>CALENDÁRIO</small><strong>Dia <span id="day">1</span></strong></div><div><small>ENERGIA</small><strong><span id="energy">100</span>%</strong><progress id="energy-bar" max="100" value="100" aria-label="Energia"></progress></div><div><small>CARTEIRA</small><strong id="money">R$ 20</strong></div><div><small>MATERIAIS</small><strong><span id="wood">0</span> madeira · <span id="stone">0</span> pedra</strong></div></section>
+<div class="game-layout">
+<section class="scene" aria-label="Mapa da fazenda"><div class="scene-top"><span>● Sítio Deriva</span><span>Casa · Venda · Horta</span></div><canvas id="world" width="480" height="336" aria-label="Mapa pixel art: casa no alto à esquerda, venda no alto à direita, hortas abaixo. Use as setas e Espaço.">Seu navegador precisa suportar Canvas.</canvas><div id="sleep" class="sleep" hidden>Boa noite, roça…</div><div class="legend"><span><i class="soil"></i> Terra preparada</span><span><i class="wet"></i> Terra regada</span><span><i class="ready"></i> Colheita pronta</span></div></section>
+<aside class="side"><section><p class="eyebrow">MOCHILA</p><h2>Ferramentas</h2><div id="tools" class="tool-grid"></div></section><section><h2>Sementes</h2><div id="seeds" class="seed-list"></div></section><section class="tip"><h2>Como jogar</h2><p>Ande com WASD ou setas. Escolha a ferramenta (1–6) e use Espaço para agir no quadrado à frente. Entre na faixa em frente à porta e olhe para cima para dormir ou comprar.</p></section></aside>
+</div>
+<section class="feedback"><div><small>DIÁRIO DA ROÇA</small><p id="message" role="status" aria-live="polite">Bom dia! Prepare a horta e plante as primeiras sementes.</p></div><button id="reset" class="subtle" type="button">Recomeçar</button></section>
+<section class="touch" aria-label="Controles de movimento"><div class="dpad"><button data-move="up" aria-label="Cima">▲</button><button data-move="left" aria-label="Esquerda">◀</button><button data-move="down" aria-label="Baixo">▼</button><button data-move="right" aria-label="Direita">▶</button></div><button id="act" class="primary" type="button">Agir / Espaço</button></section>
+<footer>Feito para brincar, cultivar e descobrir. <span>Fazenda Deriva · JavaScript puro</span></footer>
+</main>
+<dialog id="shop"><div class="shop-head"><div><p class="eyebrow">COMÉRCIO DA COMUNIDADE</p><h2>Venda do Seu Zé</h2></div><button id="close-shop" aria-label="Fechar venda">×</button></div><p>Uma prosa boa e tudo que a roça precisa. Saldo: <strong id="shop-money"></strong></p><div id="shop-items"></div><div class="shop-sell"><button data-sell="wood">Vender 1 madeira · R$ 3</button><button data-sell="stone">Vender 1 pedra · R$ 4</button></div><p id="shop-message" role="status"></p></dialog>
+<noscript>Ative o JavaScript para jogar.</noscript>
+<script type="module" src="js/fazenda-deriva.js"></script>
 </body>
 </html>
