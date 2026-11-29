@@ -2,13 +2,14 @@ import { createFarm } from "./farm.js";
 // Canvas, controles e persistência da Fazenda Deriva.
 (function boot(){
   const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
-  const SAVE="fazendaDeriva:v2",OLD="meuStardewSaveV2",T=24;
+  const SAVE="fazendaDeriva:v3",PREVIOUS="fazendaDeriva:v2",OLD="meuStardewSaveV2",T=24;
+  const weatherIcons={sun:"☀️",cloud:"☁️",rain:"🌧️",storm:"⛈️"};
   const icons={hoe:"⛏",seed:"🌱",water:"💧",axe:"🪓",pick:"⛏",hand:"✋"};
-  const cropIcons={milho:"🌽",feijao:"🫘",tomate:"🍅",abobora:"🎃",mandioca:"🌿"};
+  const cropIcons={milho:"🌽",feijao:"🫘",tomate:"🍅",abobora:"🎃",mandioca:"🌿",cafe:"☕"};
   let loadNotice="",storageFailed=false;
   function load(){
     try{const raw=localStorage.getItem(SAVE);if(raw){const s=JSON.parse(raw);if(farm.valid(s))return s;loadNotice="Save incompatível. Uma nova roça foi iniciada.";}
-      else {const old=localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso da v0.1 foi trazido para Minas!";return migrated;}}}
+      else {const previous=localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice=previous?"Seu progresso da v0.2 foi preservado. Começa uma nova estação!":"Seu progresso da v0.1 foi trazido para Minas!";return migrated;}}}
     }catch{loadNotice="Não foi possível ler o save. Uma nova roça foi iniciada.";}
     return farm.fresh();
   }
@@ -19,7 +20,8 @@ import { createFarm } from "./farm.js";
   const hash=(x,y,i=0)=>((x*79+y*137+i*43+x*y*13)%97+97)%97;
   function ground(x,y){
     const X=x*T,Y=y*T,k=farm.key(x,y),type=farm.terrain(x,y),p=s.plots[k],has=Object.hasOwn(s.plots,k);
-    const greens=["#83a65d","#8bac61","#80a15a","#87a75f"];
+    const dry=farm.calendar(s.day).season==="seca";
+    const greens=dry?["#b0a363","#b6aa69","#a49a5d","#b2a568"]:["#83a65d","#8bac61","#80a15a","#87a75f"];
     rect(X,Y,T,T,greens[hash(x,y)%4]);
     if(type==="path"){
       rect(X,Y,T,T,"#bd9363");rect(X+1,Y+1,22,22,"#caa373");
@@ -30,12 +32,19 @@ import { createFarm } from "./farm.js";
       for(let a=5;a<23;a+=5)rect(X+3,Y+a,18,1,p?.wet?"#473326":"#805130");
       if(p)plant(X,Y,p);
     }else if(type!=="building"){
-      for(let i=0;i<3;i++){let a=hash(x,y,i)%20,b=hash(y,x,i+5)%20;rect(X+a,Y+b,2,2,"#71964f");}
-      if(type==="grass"&&hash(x,y,7)%9===0){rect(X+8,Y+10,2,5,"#52874b");rect(X+7,Y+9,4,2,"#eee0aa");}
+      for(let i=0;i<3;i++){let a=hash(x,y,i)%20,b=hash(y,x,i+5)%20;rect(X+a,Y+b,2,2,dry?"#95864c":"#71964f");}
+      if(!dry&&type==="grass"&&hash(x,y,7)%9===0){rect(X+8,Y+10,2,5,"#52874b");rect(X+7,Y+9,4,2,"#eee0aa");}
     }
   }
   function plant(x,y,p){
     const c=farm.crops[p.type],ripe=p.age>=c.days;
+    if(p.type==="cafe"&&(p.age>=2||p.established)){
+      rect(x+9,y+11,5,10,"#775035");rect(x+3,y+7,18,10,"#315e3c");
+      rect(x+6,y+3,12,15,"#447e49");rect(x+4,y+6,7,6,"#6b9d52");rect(x+13,y+8,7,6,"#568a45");
+      if(ripe){for(const [a,b] of [[6,9],[11,5],[15,11],[9,14],[17,7]]){rect(x+a,y+b,3,3,"#b93f35");rect(x+a,y+b,1,1,"#f3a06f");}rect(x+19,y+2,3,3,"#ffe39a");}
+      else if(p.age===4){rect(x+7,y+8,3,2,"#f3e9c9");rect(x+14,y+5,3,2,"#fff4d6");}
+      return;
+    }
     rect(x+8,y+17,9,3,"#503d2e");rect(x+11,y+7,2,12,"#37663c");
     rect(x+6,y+11,6,3,"#69944a");rect(x+13,y+8,5,3,"#477b40");
     if(p.age>0){rect(x+5,y+6,6,4,"#3e7542");rect(x+13,y+5,5,4,"#5c944b");}
@@ -85,7 +94,15 @@ import { createFarm } from "./farm.js";
     const [tx,ty]=farm.target(s);if(tx>=0&&tx<farm.W&&ty>=0&&ty<farm.H){ctx.strokeStyle="#fff0aa";ctx.lineWidth=1;ctx.strokeRect(tx*T+1.5,ty*T+1.5,T-3,T-3);}
     let x=s.x,y=s.y,walking=false;
     if(motion){const progress=Math.min(1,(t-motion.start)/115);x=motion.x+(s.x-motion.x)*progress;y=motion.y+(s.y-motion.y)*progress;walking=progress<1;if(!walking)motion=null;}
-    person(x,y,s.face,walking,t);if(walking)frame=requestAnimationFrame(render);else frame=0;
+    person(x,y,s.face,walking,t);
+    const weather=farm.weatherFor(s.day);
+    if(weather!=="sun"){
+      rect(0,0,canvas.width,canvas.height,weather==="storm"?"rgba(30,44,63,.26)":weather==="rain"?"rgba(47,73,81,.15)":"rgba(70,75,77,.10)");
+      if(farm.rainy(weather)){
+        for(let i=0;i<(weather==="storm"?90:48);i++){const a=(i*73+17)%canvas.width,b=(i*47+11)%canvas.height;rect(a,b,1,5,"rgba(210,235,247,.55)");rect(a+1,b-2,1,3,"rgba(210,235,247,.4)");}
+      }
+    }
+    if(walking)frame=requestAnimationFrame(render);else frame=0;
   }
   function redraw(){if(frame)cancelAnimationFrame(frame);render();}
   function money(n){return "R$ "+n;}
@@ -97,12 +114,17 @@ import { createFarm } from "./farm.js";
     const b=document.createElement("button");b.type="button";b.dataset.seed=k;b.innerHTML=`<span>${cropIcons[k]} ${c.name}</span><b>0</b>`;b.addEventListener("click",()=>{if(locked())return;s.seed=k;selectTool("seed");});$("seeds").append(b);
   }
   for(const [k,c] of [...Object.entries(farm.crops),["tonic",{name:"Tônico",price:15,days:null,sale:null}]]){
-    const row=document.createElement("div");row.className="shop-row";const desc=document.createElement("span");desc.textContent=c.name;const sub=document.createElement("small");sub.textContent=k==="tonic"?"+50% de energia":`${c.days} dia(s) · venda ${money(c.sale)}`;desc.append(sub);
+    const row=document.createElement("div");row.className="shop-row";const desc=document.createElement("span");desc.textContent=k==="cafe"?"Muda de café":c.name;const sub=document.createElement("small");sub.textContent=k==="tonic"?"+50% de energia":`${c.days} dias · venda ${money(c.sale)}${c.regrow?` · rebrota em ${c.regrow} dias`:""}`;desc.append(sub);
     const b=document.createElement("button");b.type="button";b.textContent=`Comprar · ${money(c.price)}`;b.addEventListener("click",()=>shopChange(farm.buy(s,k)));row.append(desc,b);$("shop-items").append(row);
   }
   function locked(){return sleeping||$("shop").open;}
   function sync(){
-    $("day").textContent=s.day;$("energy").textContent=s.energy;$("energy-bar").value=s.energy;$("money").textContent=money(s.money);$("wood").textContent=s.wood;$("stone").textContent=s.stone;$("shop-money").textContent=money(s.money);
+    const cal=farm.calendar(s.day),w=farm.weatherFor(s.day),next=farm.weatherFor(s.day+1);
+    $("day").textContent=s.day;$("season").textContent=cal.season==="chuvas"?"Tempo das chuvas":"Tempo da seca";
+    $("season-date").textContent=`Ano ${cal.year} · ${cal.date}/14`;$("season-progress").value=cal.date;
+    $("weather").textContent=weatherIcons[w]+" "+farm.weatherNames[w];$("forecast").textContent=weatherIcons[next]+" "+farm.weatherNames[next];
+    $("weather-tip").textContent=farm.rainy(w)?"A chuva rega as plantações automaticamente.":`Rega manual: ${farm.irrigationCost(s)}% de energia por canteiro.`;
+    document.body.dataset.season=cal.season;$("energy").textContent=s.energy;$("energy-bar").value=s.energy;$("money").textContent=money(s.money);$("wood").textContent=s.wood;$("stone").textContent=s.stone;$("shop-money").textContent=money(s.money);
     for(const b of $("tools").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.tool===s.tool));
     for(const b of $("seeds").querySelectorAll("button")){b.setAttribute("aria-pressed",String(b.dataset.seed===s.seed));b.querySelector("b").textContent=s.seeds[b.dataset.seed];}
     redraw();
