@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.5.1 — Fluidez e refinamento.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.5.2 — Identidade visual e experiência sensorial.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Como jogar
 
@@ -22,6 +22,15 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 - Venda do Seu Zé: na frente da porta, olhe para cima e interaja para comprar sementes, tônico e vender materiais.
 - Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é vendida automaticamente.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
+
+## O que mudou na 0.5.2
+
+- Sprites originais em pixel art, com roupas, cabelo, tons de pele e acessórios próprios para o jogador e moradores; retratos derivados do mesmo desenho.
+- Animações de enxada, sementes, regador, machado, picareta e colheita, com partículas. Só ocorrem após ações de trabalho bem-sucedidas; não alteram a lógica nem o save.
+- Chuva animada, detalhes de fonte e borboletas, transição por fade ao chegar ao outro mapa. Camada estática preservada; quadros ociosos limitados a aproximadamente 15 FPS. A renderização é interrompida quando a página fica oculta; respeita a preferência de movimento reduzido na inicialização.
+- Sons procedurais de passos, ferramentas, colheita, conversa, confirmação, transição e descanso, além de ambiência de chuva. Áudio começa desligado por padrão; use Som na barra. Preferência separada do save, sem arquivos externos, com Web Audio e ativação por gesto.
+- Módulos sprites.js, effects.js e audio.js; cache busting 0.5.2 em todas as importações. Save v5 permanece compatível.
+- [Estratégia de evolução e arquitetura](docs/DESENVOLVIMENTO.md): ciclos de expansão e refinamento, princípios reutilizáveis e checklist de entrega.
 
 ## O que mudou na 0.5.1
 
@@ -77,6 +86,10 @@ Na v0.2, o save tinha chave própria no localStorage. Quando não houver save v2
 - js/camera.js: projeção e interpolação puras.
 - js/controls.js: entradas de teclado/toque.
 - js/ui.js: componentes de comércio, diálogos e tela cheia.
+- js/sprites.js: desenho e configuração visual de personagens/retratos.
+- js/effects.js: descritores e cálculo puro de efeitos.
+- js/audio.js: síntese, ambiência e controle de áudio.
+- docs/DESENVOLVIMENTO.md: política de releases e arquitetura.
 - tests/farm.test.js: testes unitários do núcleo.
 
 ## Testes

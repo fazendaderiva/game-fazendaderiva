@@ -1,12 +1,23 @@
-import { createFarm } from "./farm.js?v=0.5.1";
-import { createRenderer } from "./renderer.js?v=0.5.1";
-import { createControls } from "./controls.js?v=0.5.1";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.5.1";
-// Canvas, controles e persistência da Fazenda Deriva.
+import { createFarm } from "./farm.js?v=0.5.2";
+import { createRenderer } from "./renderer.js?v=0.5.2";
+import { createControls } from "./controls.js?v=0.5.2";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.5.2";
+import { createAudio } from "./audio.js?v=0.5.2";
+import { effectFor, effectProgress } from "./effects.js?v=0.5.2";
+import { drawPortrait } from "./sprites.js?v=0.5.2";
+// Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world");
   const SAVE="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
-  const renderer=createRenderer({canvas,farm,reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false});
+  const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
+  const renderer=createRenderer({canvas,farm,reducedMotion});
+  const AUDIO_PREF="fazendaDeriva:audio";
+  let soundEnabled=false;try{soundEnabled=localStorage.getItem(AUDIO_PREF)==="on";}catch{}
+  const audio=createAudio({enabled:soundEnabled});
+  function audioButton(){const b=$("audio-toggle");b.disabled=!audio.supported();b.textContent=!audio.supported()?"Áudio indisponível":audio.isEnabled()?"Som: ligado":"Som: desligado";b.setAttribute("aria-pressed",String(audio.isEnabled()));}
+  function syncAudio(){audio.setEnvironment({rainy:farm.rainy(farm.weatherFor(s.day)),visible:!document.hidden});}
+  function sound(id){audio.play(id);}
+
   const weatherIcons={sun:"☀️",cloud:"☁️",rain:"🌧️",storm:"⛈️"};
   const icons={hoe:"⛏",seed:"🌱",water:"💧",axe:"🪓",pick:"⛏",hand:"✋"};
   const cropIcons={milho:"🌽",feijao:"🫘",tomate:"🍅",abobora:"🎃",mandioca:"🌿",cafe:"☕"};
@@ -17,26 +28,38 @@ import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen
     }catch{loadNotice="Não foi possível ler o save. Uma nova roça foi iniciada.";}
     return farm.fresh();
   }
-  let s=load(),sleeping=false,frame=0,motion=null;
+  let s=load(),sleeping=false,frame=0,motion=null,effect=null,lastFrame=-Infinity,contextText=null;
   function tell(msg){$("message").textContent=msg;}
   function save(){try{localStorage.setItem(SAVE,JSON.stringify(s));storageFailed=false;}catch{if(!storageFailed){storageFailed=true;tell("Não foi possível salvar neste navegador. O progresso pode ser perdido.");}}}
   function updateContext(){
     const i=farm.interaction(s),bubble=$("world-bubble");
-    $("action-hint").textContent=i?i.label:"Explore o cenário";
-    $("act").textContent=i?i.label+" · E":"Agir · E";
+    const label=i?i.label:"Explore o cenário";
+    if(label!==contextText){$("action-hint").textContent=label;$("act").textContent=i?i.label+" · E":"Agir · E";contextText=label;}
     if(!i){bubble.hidden=true;return;}
     const anchor=renderer.anchor(i.x,i.y);
     if(!anchor||anchor.x<0||anchor.x>canvas.width||anchor.y<0||anchor.y>canvas.height){bubble.hidden=true;return;}
-    bubble.textContent=i.kind==="npc"&&dialogs.active()==="npc"?$("npc-dialogue").textContent:i.label;
+    const speech=i.kind==="npc"&&dialogs.active()==="npc"?$("npc-dialogue").textContent:i.label;
+    if(bubble.textContent!==speech)bubble.textContent=speech;
     bubble.style.left=Math.max(15,Math.min(85,anchor.x/canvas.width*100))+"%";
     bubble.style.top=Math.max(15,Math.min(96,anchor.y/canvas.height*100))+"%";
     bubble.hidden=false;
   }
-  function render(t=performance.now()){
-    const walking=renderer.draw(s,motion,t);updateContext();
-    if(walking)frame=requestAnimationFrame(render);else{motion=null;frame=0;}
+  function schedule(){if(!frame&&!document.hidden&&!reducedMotion)frame=requestAnimationFrame(t=>{frame=0;render(t,false);});}
+  function render(t=performance.now(),force=true){
+    if(document.hidden)return;
+    if(!force&&!motion&&!effect&&t-lastFrame<66){schedule();return;}
+    if(effect&&effectProgress(effect,t)>=1)effect=null;
+    const walking=renderer.draw(s,motion,t,effect);lastFrame=t;updateContext();
+    if(!walking)motion=null;
+    schedule();
   }
-  function redraw(){if(frame)cancelAnimationFrame(frame);render();}
+  function redraw(){if(frame)cancelAnimationFrame(frame);frame=0;render();}
+  function startEffect(interaction,energyBefore){
+    effect=effectFor(interaction,{energyBefore,energyAfter:s.energy,now:performance.now()});
+    if(effect)sound(effect.sound);
+  }
+  function arrived(){controls.clear();motion=null;startEffect({kind:"travel"},s.energy);tell(s.area==="village"?"Bem-vindo à Vila Deriva!":"De volta ao sítio.");sync();save();}
+
   const toolKeys=Object.keys(farm.tools);
   for(const [i,k] of toolKeys.entries()){
     const b=document.createElement("button");b.type="button";b.dataset.tool=k;b.innerHTML=`<span>${icons[k]}</span>${farm.tools[k]} <kbd>${i+1}</kbd>`;b.addEventListener("click",()=>selectTool(k));$("tools").append(b);
@@ -51,7 +74,7 @@ import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen
     refreshRegion($("shop-items"),container=>{
       for(const [k,c] of [...Object.entries(farm.crops),...Object.entries(farm.goods).filter(([,g])=>g.price!==undefined),["tonic",{name:"Tônico",price:15}]]){
         const label=k==="cafe"?"Muda de café":c.name,description=k==="tonic"?"+50% energia":c.days?`${c.days} dias · venda ${money(c.sale)}${c.regrow?` · rebrota ${c.regrow} dias`:""}`:"Insumo";
-        container.append(tradeRow({id:"buy:"+k,label,description,unitPrice:farm.purchasePrice(k),max:farm.maxBuy(s,k),verb:"Comprar",quantity:k!=="tonic",run:n=>shopChange(farm.buy(s,k,n))}));
+        container.append(tradeRow({id:"buy:"+k,label,description,unitPrice:farm.purchasePrice(k),max:farm.maxBuy(s,k),verb:"Comprar",quantity:k!=="tonic",run:n=>perform("shop",()=>farm.buy(s,k,n))}));
       }
     });
   }
@@ -59,9 +82,9 @@ import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen
     refreshRegion($(id),container=>{
       for(const [k,g] of Object.entries(farm.goods))if(g.sale!==undefined&&s.stock[k]>0){
         const unitPrice=isFair?farm.fairPrice(k):g.sale;
-        container.append(tradeRow({id:id+":"+k,label:g.name,description:s.stock[k]+" disponíveis · "+money(unitPrice)+"/un.",unitPrice,max:s.stock[k],verb:"Vender",run:n=>{const msg=isFair?farm.fairSell(s,k,n):farm.sellGood(s,k,n);change(isFair?"fair":"shop",msg);}}));
+        container.append(tradeRow({id:id+":"+k,label:g.name,description:s.stock[k]+" disponíveis · "+money(unitPrice)+"/un.",unitPrice,max:s.stock[k],verb:"Vender",run:n=>perform(isFair?"fair":"shop",()=>isFair?farm.fairSell(s,k,n):farm.sellGood(s,k,n))}));
       }
-      if(!isFair)for(const [k,label,unitPrice] of [["wood","Madeira",3],["stone","Pedra",4]])if(s[k]>0)container.append(tradeRow({id:id+":"+k,label,description:s[k]+" disponíveis",unitPrice,max:s[k],verb:"Vender",run:n=>shopChange(farm.sell(s,k,n))}));
+      if(!isFair)for(const [k,label,unitPrice] of [["wood","Madeira",3],["stone","Pedra",4]])if(s[k]>0)container.append(tradeRow({id:id+":"+k,label,description:s[k]+" disponíveis",unitPrice,max:s[k],verb:"Vender",run:n=>perform("shop",()=>farm.sell(s,k,n))}));
       if(!container.children.length)container.textContent="Nenhum produto para vender.";
     });
   }
@@ -78,8 +101,9 @@ import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen
     $("pending-count").textContent=pending?pending+" produto(s) para coletar":"Nenhum produto aguardando coleta";
   }
   function change(id,msg){$(id+"-message").textContent=msg;tell(msg);sync();save();}
-  const shopChange=msg=>change("shop",msg),stationChange=msg=>change("station",msg),npcChange=msg=>change("npc",msg);
-  function renderStation(){
+  function perform(id,operation){const before=JSON.stringify(s),msg=operation();if(JSON.stringify(s)!==before)sound("confirm");change(id,msg);}
+
+    function renderStation(){
     if(!stationKind)return;
     $("station-title").textContent=farm.stations[stationKind].name;
     const content=$("station-content");content.replaceChildren();
@@ -89,20 +113,20 @@ import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen
         const row=document.createElement("div");row.className="shop-row";const label=document.createElement("span");label.textContent=farm.goods[k].name;
         const info=document.createElement("small");info.textContent=Object.entries(recipe.ingredients).map(([id,n])=>n+" × "+farm.goods[id].name+" ("+s.stock[id]+" disponível)").join(" + ")+" · "+recipe.energy+"% energia · venda "+money(farm.goods[k].sale);label.append(info);
         const ready=Object.entries(recipe.ingredients).every(([id,n])=>s.stock[id]>=n)&&s.energy>=recipe.energy;
-        row.append(label,button("Preparar",()=>stationChange(farm.craft(s,k)),!ready));content.append(row);
+        row.append(label,button("Preparar",()=>perform("station",()=>farm.craft(s,k)),!ready));content.append(row);
       }
       return;
     }
     const kind=stationKind,d=farm.livestock[kind],group=s.animals[kind];
     $("station-intro").textContent="Alimente e cuide diariamente para receber "+farm.goods[d.product].name.toLowerCase()+" na manhã seguinte. Até 3 produtos ficam aguardando coleta por animal.";
-    content.append(button("Comprar "+d.name.toLowerCase()+" · "+money(d.price)+" ("+group.length+"/"+d.capacity+")",()=>stationChange(farm.buyAnimal(s,kind)),group.length>=d.capacity||s.money<d.price));
+    content.append(button("Comprar "+d.name.toLowerCase()+" · "+money(d.price)+" ("+group.length+"/"+d.capacity+")",()=>perform("station",()=>farm.buyAnimal(s,kind)),group.length>=d.capacity||s.money<d.price));
     group.forEach((a,i)=>{
       const row=document.createElement("div");row.className="animal-row";const title=document.createElement("strong");title.textContent=d.name+" "+(i+1);
       const status=document.createElement("p");status.textContent=(a.fed?"Alimentada":"Com fome")+" · "+(a.cared?"Cuidada":"Precisa de cuidado")+" · "+a.pending+" para coletar";
       const actions=document.createElement("div");actions.className="animal-actions";
-      actions.append(button(farm.goods[d.feed].name+" ("+s.stock[d.feed]+")",()=>stationChange(farm.animalAction(s,kind,i,"feed")),a.fed||s.stock[d.feed]<1||s.energy<2));
-      if(kind==="hen")actions.append(button("Milho ("+s.stock.milho+")",()=>stationChange(farm.animalAction(s,kind,i,"feed","milho")),a.fed||s.stock.milho<1||s.energy<2));
-      actions.append(button("Cuidar · 3%",()=>stationChange(farm.animalAction(s,kind,i,"care")),a.cared||s.energy<3),button("Coletar · 2%",()=>stationChange(farm.animalAction(s,kind,i,"collect")),!a.pending||s.energy<2));
+      actions.append(button(farm.goods[d.feed].name+" ("+s.stock[d.feed]+")",()=>perform("station",()=>farm.animalAction(s,kind,i,"feed")),a.fed||s.stock[d.feed]<1||s.energy<2));
+      if(kind==="hen")actions.append(button("Milho ("+s.stock.milho+")",()=>perform("station",()=>farm.animalAction(s,kind,i,"feed","milho")),a.fed||s.stock.milho<1||s.energy<2));
+      actions.append(button("Cuidar · 3%",()=>perform("station",()=>farm.animalAction(s,kind,i,"care")),a.cared||s.energy<3),button("Coletar · 2%",()=>perform("station",()=>farm.animalAction(s,kind,i,"collect")),!a.pending||s.energy<2));
       row.append(title,status,actions);content.append(row);
     });
   }
@@ -118,8 +142,8 @@ import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen
     $("npc-title").textContent=p.name;$("npc-role").textContent=p.role+" · amizade "+f.points;
     $("npc-order").textContent=o.qty+" × "+farm.goods[o.item].name+" · recompensa "+money(o.reward)+" · na despensa: "+s.stock[o.item];
     const c=$("npc-actions");c.replaceChildren();
-    if(status==="available")c.append(button("Aceitar encomenda",()=>npcChange(farm.acceptOrder(s,npcId))));
-    else if(status==="accepted")c.append(button("Entregar encomenda",()=>npcChange(farm.deliverOrder(s,npcId)),s.stock[o.item]<o.qty));
+    if(status==="available")c.append(button("Aceitar encomenda",()=>perform("npc",()=>farm.acceptOrder(s,npcId))));
+    else if(status==="accepted")c.append(button("Entregar encomenda",()=>perform("npc",()=>farm.deliverOrder(s,npcId)),s.stock[o.item]<o.qty));
     else c.textContent="Encomenda concluída nesta semana. Volte na próxima!";
   }
   function sync(){
@@ -137,20 +161,21 @@ import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
     stockRows();socialRows();
     const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);
-    renderer.invalidate();redraw();
+    syncAudio();renderer.invalidate();redraw();
   }
   function selectTool(k){if(locked())return;s.tool=k;tell(`Ferramenta: ${farm.tools[k]}.`);sync();save();}
-  function move(face){if(locked())return;const old={x:s.x,y:s.y},area=s.area;if(farm.move(s,face)){if(area!==s.area){motion=null;tell(s.area==="village"?"Bem-vindo à Vila Deriva!":"De volta ao sítio.");sync();save();return;}motion={...old,start:performance.now()};}else motion=null;redraw();save();}
+  function move(face){if(locked())return;const old={x:s.x,y:s.y},area=s.area;if(farm.move(s,face)){if(area!==s.area){arrived();return;}sound("step");motion={...old,start:performance.now()};}else motion=null;redraw();save();}
   function act(){
     if(locked())return;
-    const r=farm.action(s);
-    if(r.kind==="travel"){motion=null;tell(s.area==="village"?"Bem-vindo à Vila Deriva!":"De volta ao sítio.");sync();save();return;}
-    if(r.kind==="npc"){npcId=r.id;dialogs.open("npc",()=>{$("npc-message").textContent="";$("npc-dialogue").textContent=farm.talk(s,npcId);$("npc-portrait").style.background=farm.residents[npcId].color;renderNpc();});sync();save();return;}
+    const interaction=farm.interaction(s),energyBefore=s.energy,r=farm.action(s);
+    if(r.kind==="travel"){arrived();return;}
+    startEffect(interaction,energyBefore);
+    if(r.kind==="npc"){npcId=r.id;dialogs.open("npc",()=>{$("npc-message").textContent="";$("npc-dialogue").textContent=farm.talk(s,npcId);drawPortrait($("npc-portrait"),npcId);renderNpc();sound("talk");});sync();save();return;}
     if(r.kind==="fair"){dialogs.open("fair",()=>{$("fair-message").textContent="";marketRows("fair-stock",true);});return;}
     if(r.kind==="shop"){dialogs.open("shop",()=>{$("shop-message").textContent="";buyRows();marketRows("shop-stock");});return;}
     if(Object.hasOwn(farm.stations,r.kind)){stationKind=r.kind;dialogs.open("station",()=>{$("station-message").textContent="";renderStation();});return;}
     if(r.kind==="sleep"){
-      sleeping=true;controls.clear();$("sleep").hidden=false;$("reset").disabled=true;motion=null;
+      sleeping=true;controls.clear();sound("sleep");$("sleep").hidden=false;$("reset").disabled=true;motion=null;
       setTimeout(()=>{const msg=farm.sleep(s);sync();tell(msg);save();$("sleep").hidden=true;$("reset").disabled=false;sleeping=false;},650);return;
     }
     tell(r.message);sync();save();
@@ -158,10 +183,13 @@ import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen
   $("npc").addEventListener("close",()=>{npcId=null;redraw();});
   $("station").addEventListener("close",()=>{stationKind=null;});
   $("act").addEventListener("click",act);
-  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;controls.clear();s=farm.fresh();motion=null;sync();tell("Uma nova história começa na roça.");save();});
+  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
   function toggleView(){renderer.setMode(renderer.getMode()==="follow"?"overview":"follow");$("view-mode").textContent=renderer.getMode()==="follow"?"Visão geral":"Seguir jogador";$("view-mode").setAttribute("aria-pressed",String(renderer.getMode()==="overview"));redraw();}
   $("view-mode").addEventListener("click",toggleView);
   const fullscreen=createFullscreen($("game-shell"),$("fullscreen"),()=>redraw());
   const controls=createControls({move,act,selectTool:index=>selectTool(toolKeys[index]),locked,onFullscreen:()=>fullscreen.toggle(),onView:toggleView});
-  sync();if(loadNotice)tell(loadNotice);save();
+  $("audio-toggle").addEventListener("click",async()=>{audio.setEnabled(!audio.isEnabled());try{localStorage.setItem(AUDIO_PREF,audio.isEnabled()?"on":"off");}catch{}audioButton();syncAudio();if(audio.isEnabled()&&await audio.unlock())sound("confirm");});
+  for(const event of ["pointerdown","keydown"])document.addEventListener(event,()=>{if(audio.isEnabled())void audio.unlock();},{capture:true});
+  document.addEventListener("visibilitychange",()=>{syncAudio();if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;motion=null;effect=null;}else redraw();});
+  audioButton();sync();if(loadNotice)tell(loadNotice);save();
 })();

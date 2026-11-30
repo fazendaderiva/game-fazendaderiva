@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#263b2e">
 <title>Fazenda Deriva — Prosa na vila</title>
-<link rel="stylesheet" href="css/styles.css?v=0.5.1">
+<link rel="stylesheet" href="css/styles.css?v=0.5.2">
 </head>
 <body>
-<header class="masthead"><div><p class="eyebrow">UM CANTINHO NO INTERIOR DE MINAS</p><h1>Fazenda Deriva<span> / 0.5.1</span></h1><p class="subtitle">Prosa na vila</p></div><div class="seal" aria-hidden="true">☀<small>VIDA NA ROÇA</small></div></header>
+<header class="masthead"><div><p class="eyebrow">UM CANTINHO NO INTERIOR DE MINAS</p><h1>Fazenda Deriva<span> / 0.5.2</span></h1><p class="subtitle">Prosa na vila</p></div><div class="seal" aria-hidden="true">☀<small>VIDA NA ROÇA</small></div></header>
 <main id="game-shell">
-<div class="game-toolbar"><span class="toolbar-title">Fazenda Deriva</span><div><button id="view-mode" type="button" aria-pressed="false" title="M">Visão geral</button><button id="fullscreen" type="button" aria-pressed="false" title="F">Tela cheia</button></div></div>
+<div class="game-toolbar"><span class="toolbar-title">Fazenda Deriva</span><div><button id="view-mode" type="button" aria-pressed="false" title="M">Visão geral</button><button id="audio-toggle" type="button" aria-pressed="false">Som: desligado</button><button id="fullscreen" type="button" aria-pressed="false" title="F">Tela cheia</button></div></div>
 <section class="status" aria-label="Estado da fazenda"><div><small>CALENDÁRIO</small><strong>Dia <span id="day">1</span></strong></div><div><small>ENERGIA</small><strong><span id="energy">100</span>%</strong><progress id="energy-bar" max="100" value="100" aria-label="Energia"></progress></div><div><small>CARTEIRA</small><strong id="money">R$ 20</strong></div><div><small>MATERIAIS</small><strong><span id="wood">0</span> madeira · <span id="stone">0</span> pedra</strong></div></section>
 <section class="climate" aria-label="Calendário rural e previsão do tempo">
 <div class="climate-season"><small>CALENDÁRIO DA ROÇA</small><strong id="season">Tempo das chuvas</strong><span id="season-date">Ano 1 · 1/14</span><progress id="season-progress" max="14" value="1" aria-label="Progresso da estação"></progress></div>
@@ -26,10 +26,10 @@
 <footer>Feito para brincar, cultivar e descobrir. <span>Fazenda Deriva · JavaScript puro</span></footer>
 <dialog id="shop" class="game-dialog" aria-labelledby="shop-title"><div class="shop-head"><div><p class="eyebrow">COMÉRCIO DA COMUNIDADE</p><h2 id="shop-title">Venda do Seu Zé</h2></div><button data-close-dialog aria-label="Fechar venda">×</button></div><p>Uma prosa boa e tudo que a roça precisa. Saldo: <strong id="shop-money"></strong></p><div id="shop-items"></div><h3>Vender produtos da despensa</h3><div id="shop-stock"></div><p id="shop-message" role="status" aria-live="polite"></p></dialog>
 <dialog id="station" class="game-dialog" aria-labelledby="station-title"><div class="shop-head"><div><p class="eyebrow">VIDA NO TERREIRO</p><h2 id="station-title">Criação</h2></div><button data-close-dialog aria-label="Fechar instalação">×</button></div><p id="station-intro"></p><div id="station-content"></div><p id="station-message" role="status" aria-live="polite"></p></dialog>
-<dialog id="npc" class="game-dialog" aria-labelledby="npc-title"><div class="shop-head"><div><p class="eyebrow">PROSA NA VILA</p><h2 id="npc-title"></h2><p id="npc-role" class="small-note"></p></div><button data-close-dialog aria-label="Fechar conversa">×</button></div><div class="conversation"><div id="npc-portrait" class="npc-portrait" aria-hidden="true">✦</div><p id="npc-dialogue" class="dialogue"></p></div><h3>Encomenda da semana</h3><p id="npc-order"></p><div id="npc-actions"></div><p id="npc-message" role="status" aria-live="polite"></p></dialog>
+<dialog id="npc" class="game-dialog" aria-labelledby="npc-title"><div class="shop-head"><div><p class="eyebrow">PROSA NA VILA</p><h2 id="npc-title"></h2><p id="npc-role" class="small-note"></p></div><button data-close-dialog aria-label="Fechar conversa">×</button></div><div class="conversation"><canvas id="npc-portrait" class="npc-portrait" width="72" height="72" aria-hidden="true"></canvas><p id="npc-dialogue" class="dialogue"></p></div><h3>Encomenda da semana</h3><p id="npc-order"></p><div id="npc-actions"></div><p id="npc-message" role="status" aria-live="polite"></p></dialog>
 <dialog id="fair" class="game-dialog" aria-labelledby="fair-title"><div class="shop-head"><div><p class="eyebrow">ENCONTRO DA COMUNIDADE</p><h2 id="fair-title">Feira da Vila</h2></div><button data-close-dialog aria-label="Fechar feira">×</button></div><p>Venda os produtos da despensa por 25% a mais, arredondado para cima.</p><div id="fair-stock"></div><p id="fair-message" role="status" aria-live="polite"></p></dialog>
 </main>
 <noscript>Ative o JavaScript para jogar.</noscript>
-<script type="module" src="js/fazenda-deriva.js?v=0.5.1"></script>
+<script type="module" src="js/fazenda-deriva.js?v=0.5.2"></script>
 </body>
 </html>
