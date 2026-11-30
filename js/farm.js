@@ -46,15 +46,23 @@ export function createFarm(){
     return {version:5,area:"farm",friends:friendship(),stock:Object.fromEntries(Object.keys(goods).map(k=>[k,0])),animals:{hen:[],cow:[]},keepHarvest:true,day:1,energy:100,money:20,x:4,y:5,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0,cafe:0},wood:0,stone:0,plots,objects:Object.fromEntries(objects.map(o=>[key(o.x,o.y),o.type]))};
   }
   function blocked(s,x,y){return !inside(x,y)||(s.area==="village"?villageBlocked(x,y):building(x,y)||!!s.objects[key(x,y)]);}
-  function move(s,face){if(!Object.hasOwn(direction,face))return false;s.face=face;if(s.area==="farm"&&s.x===19&&s.y===4&&face==="right"){s.area="village";s.x=0;s.y=8;return true;}if(s.area==="village"&&s.x===0&&s.y===8&&face==="left"){s.area="farm";s.x=19;s.y=4;return true;}const [dx,dy]=direction[face];if(blocked(s,s.x+dx,s.y+dy))return false;s.x+=dx;s.y+=dy;return true;}
+  const portals=[
+    {area:"farm",x:19,y:4,face:"right",label:"Ir à vila",destination:{area:"village",x:0,y:8}},
+    {area:"village",x:0,y:8,face:"left",label:"Voltar ao sítio",destination:{area:"farm",x:19,y:4}}
+  ];
+  function portalAt(s,face=s.face){return portals.find(p=>p.area===s.area&&p.x===s.x&&p.y===s.y&&p.face===face);}
+  function move(s,face){
+    if(!Object.hasOwn(direction,face))return false;s.face=face;
+    const portal=portalAt(s,face);if(portal){Object.assign(s,portal.destination);return true;}
+    const [dx,dy]=direction[face];if(blocked(s,s.x+dx,s.y+dy))return false;s.x+=dx;s.y+=dy;return true;
+  }
   function target(s){const [dx,dy]=direction[s.face];return [s.x+dx,s.y+dy];}
   const spend=(s,n)=>{if(s.energy<n)return false;s.energy-=n;return true;};
   // Descritor sem efeitos colaterais: usado pelo HUD e pela ação real.
   function interaction(s){
     const [x,y]=target(s),k=key(x,y);
     const result=(kind,label,extra={})=>({kind,label,x,y,...extra});
-    if(s.area==="farm"&&s.x===19&&s.y===4&&s.face==="right")return result("travel","Ir à vila",{direction:"right",x:s.x,y:s.y});
-    if(s.area==="village"&&s.x===0&&s.y===8&&s.face==="left")return result("travel","Voltar ao sítio",{direction:"left",x:s.x,y:s.y});
+    const portal=portalAt(s);if(portal)return result("travel",portal.label,{direction:portal.face,x:portal.x,y:portal.y});
     if(s.area==="village"){
       if(s.y===4&&s.face==="up"&&s.x===15)return result("shop","Venda do Seu Zé");
       const npc=Object.entries(residents).find(([,p])=>p.x===x&&p.y===y);
@@ -251,5 +259,5 @@ export function createFarm(){
     const count=n=>Number.isInteger(n)&&n>=0;
     return !!s&&s.version===5&&["farm","village"].includes(s.area)&&!!s.friends&&Object.keys(residents).every(k=>{const f=s.friends[k];return !!f&&count(f.points)&&count(f.lastTalk)&&f.lastTalk<=s.day&&typeof f.accepted==="boolean"&&Number.isInteger(f.completedWeek)&&f.completedWeek>=-1&&f.completedWeek<=week(s.day);})&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&typeof s.keepHarvest==="boolean"&&!!s.stock&&Object.keys(goods).every(k=>count(s.stock[k]))&&!!s.animals&&Object.entries(livestock).every(([k,d])=>Array.isArray(s.animals[k])&&s.animals[k].length<=d.capacity&&s.animals[k].every(a=>!!a&&typeof a.fed==="boolean"&&typeof a.cared==="boolean"&&count(a.pending)&&a.pending<=3))&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean"&&(p.established===undefined||(p.type==="cafe"&&p.established===true)));})&&Object.entries(s.objects).every(([k,o])=>objects.some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
   }
-  return {W,H,crops,tools,interaction,maxBuy,purchasePrice,residents,villageBuildings,villageTerrain,fairDay,week,talk,orderStatus,acceptOrder,deliverOrder,fairPrice,fairSell,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
+  return {W,H,crops,tools,portals,interaction,maxBuy,purchasePrice,residents,villageBuildings,villageTerrain,fairDay,week,talk,orderStatus,acceptOrder,deliverOrder,fairPrice,fairSell,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
 }
