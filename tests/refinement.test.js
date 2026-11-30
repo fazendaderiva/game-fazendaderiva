@@ -43,6 +43,6 @@ test("venda e feira compartilham regras atômicas",()=>{
  s.area="village";s.day=6;farm.fairSell(s,"ovo",2);assert.equal(s.stock.ovo,2);
  s.day=7;farm.fairSell(s,"ovo",2);assert.equal(s.stock.ovo,0);assert.equal(s.money,73);
 });
-test("save v5 continua válido sem migração",()=>{
- const s=farm.fresh();s.area="village";s.x=0;s.y=8;s.stock.queijo=4;s.friends.ze.points=6;assert.ok(farm.valid(JSON.parse(JSON.stringify(s))));assert.equal(s.version,5);
+test("save v6 continua válido após serialização",()=>{
+ const s=farm.fresh();s.area="village";s.x=0;s.y=8;s.stock.queijo=4;s.friends.ze.points=6;assert.ok(farm.valid(JSON.parse(JSON.stringify(s))));assert.equal(s.version,6);
 });

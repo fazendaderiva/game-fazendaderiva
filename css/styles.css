@@ -23,3 +23,6 @@ canvas.npc-portrait{display:block;width:64px;height:64px;image-rendering:pixelat
 #audio-toggle[aria-pressed=true]{background:#577349;color:#fff9e9;border-color:#38533c}
 .game-toolbar button{white-space:nowrap}.world-bubble{transition:opacity .12s ease}
 @media(prefers-reduced-motion:reduce){.world-bubble{transition:none}.game-dialog{animation:none}}
+
+/* v0.6 — memórias e eventos */
+#journal-open{margin:8px 0;font-size:12px;width:100%}.memory-entry{padding:12px 0;border-bottom:1px solid var(--line)}.memory-entry h3{font:600 18px Georgia,serif;margin:0 0 5px}.memory-entry p,#festival p{font-size:14px;line-height:1.55}.story-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}.story-actions select{max-width:100%;font:inherit;background:#fff9e9;color:var(--ink);border:1px solid #b6ab8d;padding:8px;border-radius:5px}#festival-status{margin:12px 0}#festival-message{color:var(--rust)}
