@@ -32,7 +32,7 @@ test("iluminação gradual sem escurecer interiores",()=>{
 });
 test("conversas em grafo e escolhas inválidas não avançam",()=>{
  const c=createConversation("ana","Olá!");assert.equal(c.node().text,"Olá!");assert.equal(c.choose(99),false);assert.equal(c.choose(0),true);assert.ok(c.node().text.includes("paciência"));assert.equal(c.choose(0),true);assert.equal(c.node().choices.length,0);
- const d=createConversation("ze","Olá");assert.equal(d.choose(1),true);assert.ok(d.node().text.includes("vila"));
+ const d=createConversation("ze","Olá");assert.equal(d.choose(1),true);assert.ok(d.node().text.includes("ritmo da roça"));
 });
 test("digitação cancelável, texto completo e modo instantâneo",()=>{
  let value="",callback=null;const w=createTypewriter({write:v=>value=v,schedule:fn=>{callback=fn;return 1;},cancel:()=>{callback=null;}});
