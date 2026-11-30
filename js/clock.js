@@ -17,7 +17,7 @@ export function lightAt(minute,inside=false){
 }
 export function initialClock(){return {minute:DAWN,npcs:Object.fromEntries(Object.entries(schedules).map(([id,p])=>[id,{x:p.morning[0],y:p.morning[1],face:"down"}]))};}
 export function validClock(clock,solid){
- if(!clock||!Number.isInteger(clock.minute)||clock.minute<DAWN||clock.minute>LAST_MINUTE||!clock.npcs)return false;
+ if(!clock||!Number.isInteger(clock.minute)||clock.minute<DAWN||clock.minute>LAST_MINUTE||!clock.npcs||Object.keys(clock.npcs).length!==Object.keys(schedules).length)return false;
  const seen=new Set();
  return Object.keys(schedules).every(id=>{const p=clock.npcs[id];if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||solid(p.x,p.y)||!["up","down","left","right"].includes(p.face)||seen.has(p.x+","+p.y))return false;seen.add(p.x+","+p.y);return true;});
 }
