@@ -35,5 +35,5 @@ test("festa anual, contribuição única e feira coexistem",()=>{
 });
 test("migração v5 preserva posição, amizade, dinheiro, estoque e animais",()=>{
  const s=farm.fresh();s.version=5;delete s.story;s.area="village";s.x=0;s.y=8;s.money=321;s.friends.ze.points=9;s.stock.ovo=4;s.animals.hen.push({fed:true,cared:false,pending:1});
- const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,6);assert.equal(m.area,"village");assert.equal(m.x,0);assert.equal(m.money,321);assert.equal(m.friends.ze.points,9);assert.equal(m.stock.ovo,4);assert.equal(m.animals.hen.length,1);assert.deepEqual(m.story.memories,[]);assert.equal(s.version,5);
+ const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,7);assert.equal(m.area,"village");assert.equal(m.x,0);assert.equal(m.money,321);assert.equal(m.friends.ze.points,9);assert.equal(m.stock.ovo,4);assert.equal(m.animals.hen.length,1);assert.deepEqual(m.story.memories,[]);assert.equal(s.version,5);
 });

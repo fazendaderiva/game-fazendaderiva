@@ -26,3 +26,6 @@ canvas.npc-portrait{display:block;width:64px;height:64px;image-rendering:pixelat
 
 /* v0.6 — memórias e eventos */
 #journal-open{margin:8px 0;font-size:12px;width:100%}.memory-entry{padding:12px 0;border-bottom:1px solid var(--line)}.memory-entry h3{font:600 18px Georgia,serif;margin:0 0 5px}.memory-entry p,#festival p{font-size:14px;line-height:1.55}.story-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}.story-actions select{max-width:100%;font:inherit;background:#fff9e9;color:var(--ink);border:1px solid #b6ab8d;padding:8px;border-radius:5px}#festival-status{margin:12px 0}#festival-message{color:var(--rust)}
+
+/* v0.6.1 — ritmos da vila */
+.clock-period{display:block;font-size:11px;color:#657052;margin-top:3px}.dialogue-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:12px}.dialogue-controls button{font-size:12px;padding:5px 9px}.dialogue-controls label{display:flex;align-items:center;gap:5px}.dialogue-choices{margin:10px 0 16px}.dialogue-choices button{font-size:13px;text-align:left;flex:1 1 100%;background:#e9e1c9;color:#384937;border-color:#b8ac87}.dialogue-choices button:hover{background:#dce4ca}.conversation .dialogue{min-height:70px;overflow-wrap:anywhere}
