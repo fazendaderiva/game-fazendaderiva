@@ -16,11 +16,11 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 
 - WASD ou setas: mover e orientar o personagem.
 - 1: enxada; 2: sementes; 3: regador; 4: machado; 5: picareta; 6: mãos.
-- Espaço: interagir com o quadrado destacado, à frente do personagem.
+- E ou Espaço: interagir com o quadrado destacado à frente do personagem. F: tela cheia; M: visão geral.
 - No celular, use os botões de direção e Agir.
-- Casa: na frente da porta, olhe para cima e interaja para dormir.
-- Venda do Seu Zé: na frente da porta, olhe para cima e interaja para comprar sementes, tônico e vender materiais.
-- Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é vendida automaticamente.
+- Casa: diante da porta, olhe para cima e interaja para entrar. Use a cama para dormir e a saída ao sul para retornar ao sítio.
+- Venda do Seu Zé: na vila, entre pela porta e interaja com o balcão para comprar e vender.
+- Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é armazenada na despensa para venda, processamento, presentes ou encomendas.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
 
 ## O que mudou na 0.6.0
