@@ -1,8 +1,8 @@
-# 🌾 Fazenda Deriva — Do terreiro à cozinha
+# 🌾 Fazenda Deriva — Prosa na vila
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.4 — Do terreiro à cozinha.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.5 — Prosa na vila.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Como jogar
 
@@ -23,12 +23,22 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 - Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é vendida automaticamente.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
 
+## O que mudou na 0.5
+
+- Dois mapas de 20 × 19: sítio e Vila Deriva (praça, igreja, casario, fonte, venda e feira). Caminhe para a direita na saída leste do sítio (19,4); na vila, atravesse a saída oeste (0,8) para voltar. Viajar não consome energia nem avança o dia.
+- A Venda do Seu Zé foi transferida para a vila (porta em 15,4, olhando para cima). A antiga loja na fazenda foi removida. Toda colheita agora fica na despensa; venda na vila, na feira ou entregue encomendas. A venda não tem horário de fechamento.
+- Quatro moradores com diálogos rotativos e amizade: Seu Zé, Dona Ana, Chico e Rosa. Interaja de um quadrado adjacente. Primeira conversa do dia concede +1 amizade; entrega concede +2.
+- Encomendas recorrentes por morador: 2 milho por R$ 32, 2 ovos por R$ 24, 1 café por R$ 50 e 1 queijo por R$ 65. Aceite e entregue em qualquer dia; uma conclusão por semana, sem prazo de expiração.
+- Feira nos dias 7, 14, 21 e 28 do ano; interaja olhando para as bancas ao sul da praça. Vende produtos da despensa com 25% de acréscimo (arredondado para cima).
+- Save v5 migra v4/v3/v2/v1 na mesma origem, preservando recursos, animais, produção e posição anterior na fazenda. CSS, módulo principal e importação do núcleo recebem versão na URL; atualizar os três sufixos em cada release.
+- Personagens têm posições fixas nesta versão; não há interiores exploráveis, horários ou eventos de amizade ainda.
+
 ## O que mudou na 0.4
 
 - Mapa de 20 × 19; galinheiro, cozinha e curral ao sul. As portas ficam na linha 17 (coordenadas iniciadas em zero), colunas 4, 10 e 16, respectivamente. Olhe para cima e use Espaço.
 - Galinhas (R$ 35, até 6) e vacas (R$ 120, até 3), compradas nas respectivas instalações. Alimente (2% de energia) e cuide (3%) de cada animal diariamente. Ao dormir, cada animal alimentado e cuidado produz um ovo ou leite. Sem cuidado, não produz; não morre. Até 3 produtos podem aguardar coleta por animal. Coletar custa 2% de energia.
 - Compre ração (R$ 3), capim (R$ 5) e açúcar (R$ 6) na Venda. Galinhas também aceitam milho colhido. Ovos vendem por R$ 8 e leite por R$ 16.
-- Marque Guardar colheitas na despensa para armazenar toda a produção vegetal em vez de vendê-la automaticamente (comportamento padrão mantido). Venda produtos individualmente na Venda do Seu Zé.
+- Na v0.4, havia a opção de guardar colheitas; a v0.5 guarda automaticamente. Venda produtos individualmente na Venda do Seu Zé.
 - Na cozinha, prepare fubá (2 milho, 5% energia, R$ 30), queijo minas (2 leite, 8%, R$ 48), doce de leite (2 leite + 1 açúcar, 8%, R$ 60) e broa de fubá (1 fubá + 1 ovo + 1 leite, 10%, R$ 62). Receitas instantâneas e preços de jogo, não receitas reais.
 - Save v4: migração dos saves v3, v2 ou v1 da mesma origem, sem apagar os antigos. Mantém o progresso e acrescenta despensa e animais vazios.
 
@@ -65,4 +75,4 @@ npm test
 
 ## Próximas ideias
 
-Feira, personagens, encomendas e histórias da comunidade. Ainda não implementados nesta versão.
+Festas da comunidade, histórias de família, eventos de amizade e patrimônio cultural. Ainda não implementados nesta versão.
