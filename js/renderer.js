@@ -1,4 +1,6 @@
-import { cameraView, project, motionPosition } from "./camera.js?v=0.5.1";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.5.2";
+import { drawCharacter } from "./sprites.js?v=0.5.2";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.5.2";
 // A camada estática é reconstruída só quando o estado do mundo muda; o viewport
 // redesenha apenas câmera, personagem, alvo e clima durante o movimento.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
@@ -88,13 +90,6 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
       rect(X+7,Y+10,2,2,"#54374a");rect(X+16,Y+13,2,2,"#54374a");rect(X+12,Y+4,2,2,"#6e4057");
     }else{rect(X+4,Y+11,17,9,"#787c73");rect(X+7,Y+7,12,5,"#a4a49a");rect(X+5,Y+11,12,3,"#b9b9ad");rect(X+17,Y+13,4,6,"#63675e");}
   }
-  function person(x,y,face,walking,t){
-    const X=x*T,Y=y*T,step=walking?Math.round(Math.sin(t/35)*2):0;
-    rect(X+5,Y+20,15,3,"#536b40");rect(X+8,Y+15,4,6+step,"#4d6573");rect(X+13,Y+15,4,6-step,"#4d6573");rect(X+8,Y+20+step,4,2,"#4e392d");rect(X+13,Y+20-step,4,2,"#4e392d");
-    rect(X+7,Y+10,11,8,"#b96a43");rect(X+5,Y+11,3,6,"#d1a17a");rect(X+18,Y+11,3,6,"#d1a17a");
-    rect(X+8,Y+5,10,7,"#d8ab7f");if(face!=="up"){rect(X+(face==="left"?9:face==="right"?15:10),Y+8,2,1,"#49392b");if(face==="down")rect(X+15,Y+8,2,1,"#49392b");}
-    rect(X+4,Y+4,18,3,"#956d3b");rect(X+8,Y+1,10,4,"#d6b46f");rect(X+8,Y+4,10,2,"#9d673a");
-  }
   function villageGround(x,y){
     const X=x*T,Y=y*T,stone=farm.villageTerrain(x,y)==="stonepath";
     rect(X,Y,T,T,stone?"#a6a096":["#83a65d","#8bac61","#80a15a"][hash(x,y)%3]);
@@ -120,11 +115,6 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     rect(X+2,Y+2,44,44,"#8b887e");rect(X+5,Y+5,38,38,"#c9bfac");rect(X+9,Y+9,30,30,"#78a9ae");rect(X+18,Y+17,12,12,"#bfb5a3");rect(X+22,Y+12,4,11,"#e7e2cd");
     for(let i=0;i<3;i++){const x=(7+i*2)*T,y=13*T;rect(x+2,y+9,44,13,"#866544");rect(x+4,y+3,40,7,farm.fairDay(s.day)?["#c87554","#d7b565","#789474"][i]:"#b6a78b");rect(x+3,y+3,3,20,"#6c5038");rect(x+42,y+3,3,20,"#6c5038");if(farm.fairDay(s.day)){rect(x+10,y+12,8,5,"#87a653");rect(x+25,y+12,9,5,"#c77b46");}}
     sign(10*T,13*T-3,farm.fairDay(s.day)?"FEIRA ABERTA":"FEIRA SEMANAL");
-    for(const p of Object.values(farm.residents)){
-      const x=p.x*T,y=p.y*T;rect(x+6,y+19,13,3,"#687449");rect(x+8,y+15,4,7,"#536271");rect(x+13,y+15,4,7,"#536271");
-      rect(x+6,y+9,13,9,p.color);rect(x+8,y+3,9,8,"#d5a47e");rect(x+7,y+2,11,3,"#71523e");rect(x+10,y+7,2,1,"#49392b");rect(x+14,y+7,2,1,"#49392b");
-      ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,x+12,y-2);
-    }
     rect(0,8*T+3,23,18,"#997a49");sign(11,8*T+15,"←");
   }
 
@@ -139,7 +129,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     }
     dirty=false;
   }
-  function draw(state,motion,now){
+  function draw(state,motion,now,effect=null){
     if(s!==state)dirty=true;
     s=state;if(dirty)drawStatic();
     const pos=motionPosition(s,reducedMotion?null:motion,now);
@@ -151,9 +141,32 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     if(tx>=0&&tx<farm.W&&ty>=0&&ty<farm.H){
       ctx.strokeStyle=i?"#fff0aa":"#ffffff66";ctx.lineWidth=1/view.scale;ctx.strokeRect(tx*T+1.5,ty*T+1.5,T-3,T-3);
     }
-    person(pos.x,pos.y,s.face,pos.walking,now);
+    drawCharacter(ctx,pos.x*T,pos.y*T,"player",{face:s.face,step:pos.walking?Math.round(Math.sin(now/35)*2):0});
+    const phase=reducedMotion?0:now/400;
+    // Pequenos detalhes ambientais, sem alterar colisões ou estado persistido.
+    if(s.area==="village"){
+      const x=10*T,y=10*T;
+      for(let j=0;j<3;j++){const p=(phase+j/3)%1;rect(x-1-j*2,y-2-p*12,2,2,"#d6eef0");rect(x+2+j*2,y-2-p*12,2,2,"#d6eef0");}
+    }else if(!farm.rainy(farm.weatherFor(s.day))){
+      for(let j=0;j<3;j++){const x=(2+j*7)*T+10+Math.sin(phase+j)*7,y=(5+j*2)*T+Math.cos(phase*1.7+j)*4;rect(x-2,y,2,2,"#f1d783");rect(x+1,y,2,2,"#f8e7b5");}
+    }
+    if(effect&&!reducedMotion&&effect.type!=="travel"){
+      const p=effectProgress(effect,now);
+      if(p<1){
+        const x=(effect.x+.5)*T,y=(effect.y+.5)*T,lift=Math.sin(p*Math.PI)*8;
+        ctx.save();ctx.globalAlpha=1-p*.6;
+        if(effect.type==="water"){rect(x-7,y-8-lift,9,6,"#668b9c");rect(x+1,y-8-lift,6,2,"#98c4d2");rect(x-9,y-7-lift,2,4,"#b2d4df");}
+        else if(["hoe","axe","pick"].includes(effect.type)){
+          ctx.translate(x,y-lift);ctx.rotate(-.8+1.7*p);rect(-1,-12,2,13,"#9b6d43");rect(-5,-13,10,3,effect.type==="axe"?"#d0d0bd":"#aeb9b9");if(effect.type==="axe")rect(1,-13,5,6,"#d0d0bd");
+        }else{rect(x-3,y-4-lift,6,5,effect.color);}
+        ctx.restore();
+        for(const q of particles(effect,now,T)){ctx.globalAlpha=q.alpha;rect(q.x,q.y,q.size,q.size,q.color);}ctx.globalAlpha=1;
+      }
+    }
     if(s.area==="village"){
       for(const [id,p] of Object.entries(farm.residents)){
+        drawCharacter(ctx,p.x*T,p.y*T,id);
+        ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,p.x*T+12,p.y*T-2);
         if(s.friends[id].lastTalk===s.day&&farm.orderStatus(s,id)!=="accepted"&&i?.id!==id)continue;
         const x=p.x*T+12,y=p.y*T-12;
         rect(x-7,y-7,14,9,"#fff0d0");rect(x-2,y+2,4,3,"#fff0d0");
@@ -165,9 +178,10 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     if(weather!=="sun"){
       rect(0,0,canvas.width,canvas.height,weather==="storm"?"rgba(30,44,63,.26)":weather==="rain"?"rgba(47,73,81,.15)":"rgba(70,75,77,.10)");
       if(farm.rainy(weather)){
-        for(let j=0;j<(weather==="storm"?64:36);j++){const a=(j*73+17)%canvas.width,b=(j*47+11)%canvas.height;rect(a,b,1,5,"rgba(210,235,247,.55)");rect(a+1,b-2,1,3,"rgba(210,235,247,.4)");}
+        for(const {x,y} of rainDrops(canvas.width,canvas.height,reducedMotion?0:now,weather==="storm")){rect(x,y,1,5,"rgba(210,235,247,.55)");rect(x+1,y-2,1,3,"rgba(210,235,247,.4)");}
       }
     }
+    if(effect?.type==="travel"&&!reducedMotion){const p=effectProgress(effect,now);if(p<1)rect(0,0,canvas.width,canvas.height,`rgba(28,45,34,${1-p})`);}
     return pos.walking;
   }
   return {draw,invalidate(){dirty=true;},setMode(value){mode=value;},getMode(){return mode;},

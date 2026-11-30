@@ -1,0 +1,44 @@
+# Desenvolvimento da Fazenda Deriva
+
+Decisão registrada na v0.5.2 — 30/11/2026.
+
+## Filosofia
+
+A Fazenda Deriva é um RPG rural recreativo inspirado no interior de Minas Gerais, feito em HTML, CSS e JavaScript puro. Priorizar prazer de jogar, identidade regional e aprendizado, sem complexidade tecnológica desnecessária.
+
+## Política de versões
+
+Adotamos dois ciclos complementares (numeração MAJOR.MINOR.PATCH enquanto estamos na série 0.x):
+
+| Ciclo | Exemplos | Finalidade |
+| --- | --- | --- |
+| Expansão de conteúdo | 0.6.0, 0.7.0, 0.8.0 | Novas mecânicas, mapas, personagens, narrativa e cadeias produtivas. |
+| Refinamento | 0.5.1, 0.5.2, 0.6.1, 0.7.1 | UX, fluidez, acessibilidade, identidade visual/sonora, correções, estabilidade e arquitetura. |
+
+As versões de refinamento devem consolidar o que já existe antes de ampliar o escopo; podemos publicar quantas forem necessárias. A política é uma convenção do projeto, não uma garantia formal de compatibilidade SemVer. O esquema do save possui versionamento independente da versão de release. Não incrementar o esquema sem necessidade.
+
+## Princípios técnicos
+
+- **Fonte única da verdade:** regras, preços, receitas, portas, interações e configurações ficam centralizadas; interfaces consomem essas definições em vez de recriá-las.
+- **Separação de responsabilidades:** domínio em farm.js, orquestração em fazenda-deriva.js, renderer e câmera separados, entrada em controls.js, componentes UI em ui.js, sprites, efeitos e áudio em módulos próprios.
+- **Reutilização e escala:** preferir descritores, funções pequenas e componentes parametrizados a cópias de código. Novos mapas e instalações devem reutilizar sistemas existentes. Extrair módulos de domínio quando a complexidade justificar.
+- **Estado e efeitos:** regras não dependem de DOM, Canvas ou áudio; animações e sons observam resultados, sem decidir regras ou alterar a economia. Estado transitório visual não pertence ao save.
+- **Fluidez:** respeitar limites de mapa, evitar refazer camadas estáticas a cada quadro, interromper trabalho desnecessário em abas ocultas e considerar movimento reduzido. Som opcional, sem bloquear o jogo.
+- **Persistência:** manter saves anteriores sempre que possível, validar migrações e preservar a chave antiga ao mudar o esquema. Preferências de interface são independentes do progresso.
+- **Simplicidade:** JavaScript modular nativo, sem dependências ou backend sem necessidade demonstrada. Arte e sons procedurais originais ou recursos com licença compatível documentada.
+
+## Fluxo de entrega
+
+1. Partir da main atualizada e criar branch específica; manter main intacta até revisão.
+2. Definir escopo da release e identificar módulos reutilizáveis; evitar regressões nas mecânicas existentes.
+3. Atualizar testes de regras, câmera, entradas e integração conforme o escopo. Executar npm test (Node 18+) e, idealmente, smoke tests em navegador real.
+4. Conferir desktop e celular, controles por toque/teclado, foco dos diálogos, tela cheia, acessibilidade, save e migrações. Documentar explicitamente o que não foi validado.
+5. Atualizar package.json, versão exibida no HTML, README/changelog e TODOS os sufixos de cache de CSS e importações JS. O versionamento de URLs não substitui a entrega do HTML atualizado.
+6. Abrir PR descrevendo mudanças, testes, riscos e limitações. Revisar, testar jogando e fazer merge quando aprovado.
+
+## Histórico e próximos ciclos
+
+- 0.5.0 — Prosa na vila: vila, NPCs, feira, encomendas.
+- 0.5.1 — Fluidez: câmera, tela cheia, controles, comércio em lote, componentes.
+- 0.5.2 — Identidade visual e experiência sensorial: sprites, efeitos, sons e ambiente.
+- 0.6.0 (planejada) — Memórias da roça: festas, histórias, relações e patrimônio cultural. Escopo a definir antes da implementação.
