@@ -1,6 +1,6 @@
-import { cameraView, project, motionPosition } from "./camera.js?v=0.5.2";
-import { drawCharacter } from "./sprites.js?v=0.5.2";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.5.2";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.6.0";
+import { drawCharacter } from "./sprites.js?v=0.6.0";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.6.0";
 // A camada estática é reconstruída só quando o estado do mundo muda; o viewport
 // redesenha apenas câmera, personagem, alvo e clima durante o movimento.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
@@ -116,11 +116,36 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     for(let i=0;i<3;i++){const x=(7+i*2)*T,y=13*T;rect(x+2,y+9,44,13,"#866544");rect(x+4,y+3,40,7,farm.fairDay(s.day)?["#c87554","#d7b565","#789474"][i]:"#b6a78b");rect(x+3,y+3,3,20,"#6c5038");rect(x+42,y+3,3,20,"#6c5038");if(farm.fairDay(s.day)){rect(x+10,y+12,8,5,"#87a653");rect(x+25,y+12,9,5,"#c77b46");}}
     sign(10*T,13*T-3,farm.fairDay(s.day)?"FEIRA ABERTA":"FEIRA SEMANAL");
     rect(0,8*T+3,23,18,"#997a49");sign(11,8*T+15,"←");
+    if(farm.festivalDay(s.day)){
+      for(let j=0;j<3;j++){const y=(6+j*2)*T;rect(6*T,y,8*T,1,"#6d5941");
+        for(let k=0;k<16;k++){const x=6*T+k*12;rect(x,y+1,7,5,["#ca6253","#e8bd61","#6689a4","#7e9b5e"][k%4]);rect(x+2,y+6,3,2,["#ca6253","#e8bd61","#6689a4","#7e9b5e"][k%4]);}}
+      sign(10*T,9*T-5,"FESTA DE SÃO JOÃO");
+    }
   }
 
+  function interior(){
+    const {left,right,top,bottom}=farm.roomBounds;
+    rect(0,0,worldWidth,worldHeight,"#293a32");
+    for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+      const X=x*T,Y=y*T,wall=x===left||x===right||y===top||y===bottom;
+      rect(X,Y,T,T,wall?"#ac9675":s.area==="chapel"?"#c1b5a0":"#b68960");
+      if(!wall){rect(X,Y+T-1,T,1,"#937659");rect(X+((y%2)*12),Y,1,T,"#a17e59");}
+      else{rect(X+2,Y+2,T-4,3,"#dfc7a2");}
+    }
+    rect(10*T+2,13*T,20,12,"#654a35");sign(10*T+12,13*T+9,"SAÍDA");
+    for(const f of farm.rooms[s.area].fixtures){
+      const x=f.x*T,y=f.y*T;
+      rect(x+2,y+3,20,19,"#694b37");
+      if(f.type==="bed"){rect(x+4,y+4,16,16,"#9c6555");rect(x+5,y+4,14,6,"#f1e6d3");rect(x+5,y+11,14,7,"#a86d65");}
+      else if(f.type==="chest"){rect(x+3,y+6,18,13,"#b17b47");rect(x+10,y+11,4,3,"#e5c17c");}
+      else if(f.type==="book"){rect(x+4,y+4,16,10,"#eee2bb");rect(x+11,y+4,1,10,"#987454");rect(x+5,y+7,5,1,"#987454");rect(x+13,y+7,5,1,"#987454");}
+      else if(f.type==="shelf"){for(let j=0;j<3;j++){rect(x+4+j*5,y+5,4,8,["#c49b5c","#a5a66b","#d6c6a1"][j]);}rect(x+3,y+14,18,3,"#bd986b");}
+      else {rect(x+3,y+4,18,9,"#c49867");rect(x+5,y+15,3,5,"#805635");rect(x+16,y+15,3,5,"#805635");}
+    }
+  }
   function drawStatic(){
     ctx=buffer.getContext("2d");ctx.clearRect(0,0,worldWidth,worldHeight);
-    if(s.area==="village")village();else{
+    if(farm.isRoom(s.area))interior();else if(s.area==="village")village();else{
       for(let y=0;y<farm.H;y++)for(let x=0;x<farm.W;x++)ground(x,y);
       house(2,1,false);
       for(const [kind,b] of Object.entries(farm.stations))ruralStation(kind,b);
@@ -147,7 +172,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     if(s.area==="village"){
       const x=10*T,y=10*T;
       for(let j=0;j<3;j++){const p=(phase+j/3)%1;rect(x-1-j*2,y-2-p*12,2,2,"#d6eef0");rect(x+2+j*2,y-2-p*12,2,2,"#d6eef0");}
-    }else if(!farm.rainy(farm.weatherFor(s.day))){
+    }else if(s.area==="farm"&&!farm.rainy(farm.weatherFor(s.day))){
       for(let j=0;j<3;j++){const x=(2+j*7)*T+10+Math.sin(phase+j)*7,y=(5+j*2)*T+Math.cos(phase*1.7+j)*4;rect(x-2,y,2,2,"#f1d783");rect(x+1,y,2,2,"#f8e7b5");}
     }
     if(effect&&!reducedMotion&&effect.type!=="travel"){
@@ -174,7 +199,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
       }
     }
     ctx.restore();
-    const weather=farm.weatherFor(s.day);
+    const weather=farm.isRoom(s.area)?"sun":farm.weatherFor(s.day);
     if(weather!=="sun"){
       rect(0,0,canvas.width,canvas.height,weather==="storm"?"rgba(30,44,63,.26)":weather==="rain"?"rgba(47,73,81,.15)":"rgba(70,75,77,.10)");
       if(farm.rainy(weather)){

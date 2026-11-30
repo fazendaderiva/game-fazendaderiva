@@ -1,8 +1,8 @@
-# 🌾 Fazenda Deriva — Prosa na vila
+# 🌾 Fazenda Deriva — Memórias da roça
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.5.2 — Identidade visual e experiência sensorial.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.6.0 — Memórias da roça.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Como jogar
 
@@ -16,12 +16,20 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 
 - WASD ou setas: mover e orientar o personagem.
 - 1: enxada; 2: sementes; 3: regador; 4: machado; 5: picareta; 6: mãos.
-- Espaço: interagir com o quadrado destacado, à frente do personagem.
+- E ou Espaço: interagir com o quadrado destacado à frente do personagem. F: tela cheia; M: visão geral.
 - No celular, use os botões de direção e Agir.
-- Casa: na frente da porta, olhe para cima e interaja para dormir.
-- Venda do Seu Zé: na frente da porta, olhe para cima e interaja para comprar sementes, tônico e vender materiais.
-- Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é vendida automaticamente.
+- Casa: diante da porta, olhe para cima e interaja para entrar. Use a cama para dormir e a saída ao sul para retornar ao sítio.
+- Venda do Seu Zé: na vila, entre pela porta e interaja com o balcão para comprar e vender.
+- Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é armazenada na despensa para venda, processamento, presentes ou encomendas.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
+
+## O que mudou na 0.6.0
+
+- Três interiores exploráveis: casa do sítio, Venda do Seu Zé e igreja. Olhe para cima e interaja com a porta; saia na borda sul do cômodo. Dormir agora acontece na cama da casa e o comércio no balcão da venda. Cozinha, curral e galinheiro continuam com os menus existentes.
+- Caderno de sete memórias colecionáveis: carta da casa, caderno da comunidade, quatro histórias de moradores e São João. As histórias de amizade são liberadas com 3 pontos. Os textos são ficcionais, inspirados no cotidiano rural mineiro.
+- Presentes: um produto comercializável por morador por dia; +2 amizade se preferido, +1 nos demais casos. A entrega consome uma unidade da despensa.
+- São João no dia 21 de cada ano fictício (durante a seca), com decoração da praça. Interaja com a fonte e compartilhe um milho ou uma broa; uma contribuição por ano concede +1 amizade a todos e registra uma memória. A feira semanal continua disponível.
+- story.js concentra descritores de interiores, memórias, presentes e festival. Portais, câmera, interface e efeitos existentes são reutilizados. Save v6 preserva o estado v5 e acrescenta dados narrativos; chaves antigas não são apagadas. Cache busting 0.6.0.
 
 ## O que mudou na 0.5.2
 
@@ -102,4 +110,4 @@ npm test
 
 ## Próximas ideias
 
-Festas da comunidade, histórias de família, eventos de amizade e patrimônio cultural. Ainda não implementados nesta versão.
+Refinar interiores, diálogo, eventos e acessibilidade na série 0.6.x; futuras expansões a definir.

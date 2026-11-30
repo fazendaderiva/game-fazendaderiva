@@ -1,21 +1,21 @@
-import { createFarm } from "./farm.js?v=0.5.2";
-import { createRenderer } from "./renderer.js?v=0.5.2";
-import { createControls } from "./controls.js?v=0.5.2";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.5.2";
-import { createAudio } from "./audio.js?v=0.5.2";
-import { effectFor, effectProgress } from "./effects.js?v=0.5.2";
-import { drawPortrait } from "./sprites.js?v=0.5.2";
+import { createFarm } from "./farm.js?v=0.6.0";
+import { createRenderer } from "./renderer.js?v=0.6.0";
+import { createControls } from "./controls.js?v=0.6.0";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.0";
+import { createAudio } from "./audio.js?v=0.6.0";
+import { effectFor, effectProgress } from "./effects.js?v=0.6.0";
+import { drawPortrait } from "./sprites.js?v=0.6.0";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world");
-  const SAVE="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
+  const SAVE="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
   const AUDIO_PREF="fazendaDeriva:audio";
   let soundEnabled=false;try{soundEnabled=localStorage.getItem(AUDIO_PREF)==="on";}catch{}
   const audio=createAudio({enabled:soundEnabled});
   function audioButton(){const b=$("audio-toggle");b.disabled=!audio.supported();b.textContent=!audio.supported()?"Áudio indisponível":audio.isEnabled()?"Som: ligado":"Som: desligado";b.setAttribute("aria-pressed",String(audio.isEnabled()));}
-  function syncAudio(){audio.setEnvironment({rainy:farm.rainy(farm.weatherFor(s.day)),visible:!document.hidden});}
+  function syncAudio(){audio.setEnvironment({rainy:!farm.isRoom(s.area)&&farm.rainy(farm.weatherFor(s.day)),visible:!document.hidden});}
   function sound(id){audio.play(id);}
 
   const weatherIcons={sun:"☀️",cloud:"☁️",rain:"🌧️",storm:"⛈️"};
@@ -24,7 +24,7 @@ import { drawPortrait } from "./sprites.js?v=0.5.2";
   let loadNotice="",storageFailed=false;
   function load(){
     try{const raw=localStorage.getItem(SAVE);if(raw){const s=JSON.parse(raw);if(farm.valid(s))return s;loadNotice="Save incompatível. Uma nova roça foi iniciada.";}
-      else {const previous=localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(THIRD)||localStorage.getItem(SECOND)||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso anterior foi trazido para a nova fazenda!";return migrated;}}}
+      else {const previous=localStorage.getItem(LAST)||localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(THIRD)||localStorage.getItem(SECOND)||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso anterior foi trazido para a nova fazenda!";return migrated;}}}
     }catch{loadNotice="Não foi possível ler o save. Uma nova roça foi iniciada.";}
     return farm.fresh();
   }
@@ -58,7 +58,7 @@ import { drawPortrait } from "./sprites.js?v=0.5.2";
     effect=effectFor(interaction,{energyBefore,energyAfter:s.energy,now:performance.now()});
     if(effect)sound(effect.sound);
   }
-  function arrived(){controls.clear();motion=null;startEffect({kind:"travel"},s.energy);tell(s.area==="village"?"Bem-vindo à Vila Deriva!":"De volta ao sítio.");sync();save();}
+  function arrived(){controls.clear();motion=null;startEffect({kind:"travel"},s.energy);tell("Você chegou: "+areaName()+".");sync();save();}
 
   const toolKeys=Object.keys(farm.tools);
   for(const [i,k] of toolKeys.entries()){
@@ -68,7 +68,7 @@ import { drawPortrait } from "./sprites.js?v=0.5.2";
     const b=document.createElement("button");b.type="button";b.dataset.seed=k;b.innerHTML=`<span>${cropIcons[k]} ${c.name}</span><b>0</b>`;b.addEventListener("click",()=>{if(locked())return;s.seed=k;selectTool("seed");});$("seeds").append(b);
   }
   let stationKind=null,npcId=null;
-  const dialogs=createDialogs({ids:["shop","station","npc","fair"],onOpen:()=>controls.clear()});
+  const dialogs=createDialogs({ids:["shop","station","npc","fair","journal","festival"],onOpen:()=>controls.clear()});
   function locked(){return sleeping||dialogs.locked();}
   function buyRows(){
     refreshRegion($("shop-items"),container=>{
@@ -136,6 +136,31 @@ import { drawPortrait } from "./sprites.js?v=0.5.2";
       const row=document.createElement("div");row.className="stock-row";const label=document.createElement("span");label.textContent=p.name;const n=document.createElement("b");n.textContent="♥ "+s.friends[id].points;row.append(label,n);$("friends").append(row);
     }
   }
+  function areaName(){return farm.rooms[s.area]?.name??(s.area==="farm"?"Sítio Deriva":"Vila Deriva");}
+  function journalRows(){
+    const list=$("journal-content");list.replaceChildren();
+    $("journal-progress").textContent=s.story.memories.length+" de "+Object.keys(farm.memories).length+" memórias descobertas";
+    for(const [id,m] of Object.entries(farm.memories)){
+      const article=document.createElement("article");article.className="memory-entry";
+      const title=document.createElement("h3"),p=document.createElement("p");const known=s.story.memories.includes(id);
+      title.textContent=known?m.title:"Memória por descobrir";p.textContent=known?m.text:id==="letter"?"Explore a casa do sítio.":id==="chapel"?"Visite a igreja.":id==="festa"?"Participe da festa de São João.":"Cultive suas amizades na vila.";
+      article.append(title,p);list.append(article);
+    }
+  }
+  function openJournal(){dialogs.open("journal",journalRows);}
+  function festivalRows(){
+    $("festival-status").textContent=s.story.festivalYear===farm.yearOf(s.day)?"Você já contribuiu com a festa deste ano.":"Traga milho ou broa para compartilhar. A feira continua aberta hoje.";
+    const c=$("festival-actions");c.replaceChildren();
+    for(const id of ["milho","broa"])c.append(button("Compartilhar "+farm.goods[id].name+" ("+s.stock[id]+")",()=>perform("festival",()=>farm.celebrate(s,id)),s.story.festivalYear===farm.yearOf(s.day)||s.stock[id]<1));
+  }
+  function renderGifts(){
+    const c=$("npc-gifts");c.replaceChildren();
+    if(s.story.lastGift[npcId]===s.day){c.textContent="Presente de hoje já entregue.";return;}
+    const select=document.createElement("select");select.setAttribute("aria-label","Escolher presente");
+    for(const [id,g] of Object.entries(farm.goods))if(g.sale!==undefined&&s.stock[id]>0){const opt=document.createElement("option");opt.value=id;opt.textContent=g.name+" ("+s.stock[id]+")";select.append(opt);}
+    if(!select.children.length){c.textContent="Nenhum produto disponível para presentear.";return;}
+    c.append(select,button("Presentear",()=>perform("npc",()=>farm.gift(s,npcId,select.value))));
+  }
   function renderNpc(){
     if(!npcId)return;
     const p=farm.residents[npcId],f=s.friends[npcId],o=p.order,status=farm.orderStatus(s,npcId);
@@ -145,6 +170,9 @@ import { drawPortrait } from "./sprites.js?v=0.5.2";
     if(status==="available")c.append(button("Aceitar encomenda",()=>perform("npc",()=>farm.acceptOrder(s,npcId))));
     else if(status==="accepted")c.append(button("Entregar encomenda",()=>perform("npc",()=>farm.deliverOrder(s,npcId)),s.stock[o.item]<o.qty));
     else c.textContent="Encomenda concluída nesta semana. Volte na próxima!";
+    renderGifts();const story=$("npc-story");story.replaceChildren();
+    if(farm.canHear(s,npcId))story.append(button(s.story.memories.includes(npcId)?"Relembrar história":"Ouvir história",()=>{const msg=farm.hear(s,npcId);$("npc-dialogue").textContent=msg;change("npc","História registrada no caderno.");}));
+    else story.textContent="História disponível a partir de "+farm.storyThreshold+" pontos de amizade.";
   }
   function sync(){
     const cal=farm.calendar(s.day),w=farm.weatherFor(s.day),next=farm.weatherFor(s.day+1);
@@ -155,12 +183,14 @@ import { drawPortrait } from "./sprites.js?v=0.5.2";
     document.body.dataset.season=cal.season;$("energy").textContent=s.energy;$("energy-bar").value=s.energy;$("money").textContent=money(s.money);$("wood").textContent=s.wood;$("stone").textContent=s.stone;$("shop-money").textContent=money(s.money);
     for(const b of $("tools").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.tool===s.tool));
     for(const b of $("seeds").querySelectorAll("button")){b.setAttribute("aria-pressed",String(b.dataset.seed===s.seed));b.querySelector("b").textContent=s.seeds[b.dataset.seed];}
-    $("area-name").textContent=s.area==="farm"?"● Sítio Deriva":"● Vila Deriva";
-    $("area-hint").textContent=s.area==="farm"?"Vila → saída leste":"← Fazenda · Venda ao norte · Feira ao sul";
-    $("travel-hint").textContent=s.area==="farm"?"Para a vila: siga a estrada de cima até a seta na borda direita.":"Para voltar à fazenda, atravesse a seta na borda esquerda, na rua central.";
+    $("area-name").textContent="● "+areaName();
+    $("area-hint").textContent=farm.isRoom(s.area)?"Saída ao sul":s.area==="farm"?"Vila → saída leste":"← Fazenda · Venda ao norte · Feira ao sul";
+    $("travel-hint").textContent=farm.isRoom(s.area)?"Explore os móveis com E. Saia pela porta ao sul.":s.area==="farm"?"Para a vila: siga a estrada de cima até a seta na borda direita.":"Para voltar à fazenda, atravesse a seta na borda esquerda, na rua central.";
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
+    $("memory-count").textContent=s.story.memories.length+"/"+Object.keys(farm.memories).length;
+    $("festival-day").textContent=farm.festivalDay(s.day)?"Festa de São João hoje! Visite a fonte da praça.":"São João em "+farm.daysToFestival(s.day)+" dia(s).";
     stockRows();socialRows();
-    const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);
+    const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="festival")festivalRows();
     syncAudio();renderer.invalidate();redraw();
   }
   function selectTool(k){if(locked())return;s.tool=k;tell(`Ferramenta: ${farm.tools[k]}.`);sync();save();}
@@ -171,6 +201,8 @@ import { drawPortrait } from "./sprites.js?v=0.5.2";
     if(r.kind==="travel"){arrived();return;}
     startEffect(interaction,energyBefore);
     if(r.kind==="npc"){npcId=r.id;dialogs.open("npc",()=>{$("npc-message").textContent="";$("npc-dialogue").textContent=farm.talk(s,npcId);drawPortrait($("npc-portrait"),npcId);renderNpc();sound("talk");});sync();save();return;}
+    if(r.kind==="memory"){const msg=farm.remember(s,r.id);tell(msg);openJournal();sync();save();sound("talk");return;}
+    if(r.kind==="festival"){dialogs.open("festival",()=>{$("festival-message").textContent="";festivalRows();});return;}
     if(r.kind==="fair"){dialogs.open("fair",()=>{$("fair-message").textContent="";marketRows("fair-stock",true);});return;}
     if(r.kind==="shop"){dialogs.open("shop",()=>{$("shop-message").textContent="";buyRows();marketRows("shop-stock");});return;}
     if(Object.hasOwn(farm.stations,r.kind)){stationKind=r.kind;dialogs.open("station",()=>{$("station-message").textContent="";renderStation();});return;}
@@ -183,6 +215,7 @@ import { drawPortrait } from "./sprites.js?v=0.5.2";
   $("npc").addEventListener("close",()=>{npcId=null;redraw();});
   $("station").addEventListener("close",()=>{stationKind=null;});
   $("act").addEventListener("click",act);
+  $("journal-open").addEventListener("click",()=>{if(!locked())openJournal();});
   $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
   function toggleView(){renderer.setMode(renderer.getMode()==="follow"?"overview":"follow");$("view-mode").textContent=renderer.getMode()==="follow"?"Visão geral":"Seguir jogador";$("view-mode").setAttribute("aria-pressed",String(renderer.getMode()==="overview"));redraw();}
   $("view-mode").addEventListener("click",toggleView);

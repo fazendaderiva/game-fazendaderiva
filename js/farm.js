@@ -1,4 +1,5 @@
-// Fazenda Deriva v0.5.1 — regras independentes da interface.
+import { rooms, roomBounds, isRoom, roomBlocked, roomPortals, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.6.0";
+// Fazenda Deriva v0.6 — regras independentes da interface.
 export function createFarm(){
   const W=20,H=19;
   const crops={milho:{name:"Milho",price:5,sale:12,days:1,color:"#e8b94e"},feijao:{name:"Feijão",price:8,sale:20,days:2,color:"#a7c85e"},tomate:{name:"Tomate",price:12,sale:30,days:2,color:"#d95745"},abobora:{name:"Abóbora",price:25,sale:65,days:3,color:"#e98c38"},mandioca:{name:"Mandioca",price:15,sale:44,days:3,color:"#d7b78b"},cafe:{name:"Café",price:30,sale:38,days:5,regrow:3,color:"#bb473e"}};
@@ -43,17 +44,17 @@ export function createFarm(){
   const irrigationCost=s=>calendar(s.day).season==="seca"&&weatherFor(s.day)==="sun"?7:5;
   function fresh(){
     const plots={}; for(let y=7;y<=9;y++)for(const x of [3,4,5,12,13,14])plots[key(x,y)]=null;
-    return {version:5,area:"farm",friends:friendship(),stock:Object.fromEntries(Object.keys(goods).map(k=>[k,0])),animals:{hen:[],cow:[]},keepHarvest:true,day:1,energy:100,money:20,x:4,y:5,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0,cafe:0},wood:0,stone:0,plots,objects:Object.fromEntries(objects.map(o=>[key(o.x,o.y),o.type]))};
+    return {version:6,area:"farm",friends:friendship(),story:freshStory(residents),stock:Object.fromEntries(Object.keys(goods).map(k=>[k,0])),animals:{hen:[],cow:[]},keepHarvest:true,day:1,energy:100,money:20,x:4,y:5,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0,cafe:0},wood:0,stone:0,plots,objects:Object.fromEntries(objects.map(o=>[key(o.x,o.y),o.type]))};
   }
-  function blocked(s,x,y){return !inside(x,y)||(s.area==="village"?villageBlocked(x,y):building(x,y)||!!s.objects[key(x,y)]);}
+  function blocked(s,x,y){return !inside(x,y)||(isRoom(s.area)?roomBlocked(s.area,x,y):s.area==="village"?villageBlocked(x,y):building(x,y)||!!s.objects[key(x,y)]);}
   const portals=[
     {area:"farm",x:19,y:4,face:"right",label:"Ir à vila",destination:{area:"village",x:0,y:8}},
-    {area:"village",x:0,y:8,face:"left",label:"Voltar ao sítio",destination:{area:"farm",x:19,y:4}}
+    {area:"village",x:0,y:8,face:"left",label:"Voltar ao sítio",destination:{area:"farm",x:19,y:4}},...roomPortals()
   ];
   function portalAt(s,face=s.face){return portals.find(p=>p.area===s.area&&p.x===s.x&&p.y===s.y&&p.face===face);}
   function move(s,face){
     if(!Object.hasOwn(direction,face))return false;s.face=face;
-    const portal=portalAt(s,face);if(portal){Object.assign(s,portal.destination);return true;}
+    const portal=portalAt(s,face);if(portal&&!portal.actionOnly){Object.assign(s,portal.destination);return true;}
     const [dx,dy]=direction[face];if(blocked(s,s.x+dx,s.y+dy))return false;s.x+=dx;s.y+=dy;return true;
   }
   function target(s){const [dx,dy]=direction[s.face];return [s.x+dx,s.y+dy];}
@@ -63,15 +64,19 @@ export function createFarm(){
     const [x,y]=target(s),k=key(x,y);
     const result=(kind,label,extra={})=>({kind,label,x,y,...extra});
     const portal=portalAt(s);if(portal)return result("travel",portal.label,{direction:portal.face,x:portal.x,y:portal.y});
+    if(isRoom(s.area)){
+      const f=rooms[s.area].fixtures.find(f=>f.x===x&&f.y===y);
+      return f?result(f.kind,f.label,{id:f.id,message:f.message}):null;
+    }
     if(s.area==="village"){
-      if(s.y===4&&s.face==="up"&&s.x===15)return result("shop","Venda do Seu Zé");
+      if(festivalDay(s.day)&&x>=9&&x<=10&&y>=9&&y<=10)return result("festival","Festa de São João");
       const npc=Object.entries(residents).find(([,p])=>p.x===x&&p.y===y);
       if(npc)return result("npc","Conversar com "+npc[1].name,{id:npc[0]});
       if(y===13&&x>=7&&x<=12)return result(fairDay(s.day)?"fair":"info",fairDay(s.day)?"Vender na feira":"Feira fechada",{message:"A feira acontece nos dias 7, 14, 21 e 28 do ano."});
       if(y>=1&&y<=4&&x>=8&&x<=11)return result("info","Igreja da comunidade",{message:"Igreja da comunidade. Um lugar de encontro e memória."});
       return null;
     }
-    if(s.y===4&&s.face==="up"&&s.x===4)return result("sleep","Dormir e avançar o dia");
+
     for(const [kind,b] of Object.entries(stations))if(s.x===b.door&&s.y===b.y+3&&s.face==="up")return result(kind,b.name);
     if(!inside(x,y)||building(x,y))return null;
     const o=s.objects[k],p=s.plots[k],has=Object.hasOwn(s.plots,k);
@@ -85,9 +90,10 @@ export function createFarm(){
   }
   function action(s){
     const [x,y]=target(s),k=key(x,y),i=interaction(s);
-    if(i?.kind==="travel"){move(s,i.direction);return {kind:"travel"};}
+    if(i?.kind==="travel"){Object.assign(s,portalAt(s).destination);return {kind:"travel"};}
     if(i?.kind==="info")return {message:i.message};
     if(i&&i.kind!=="work")return i;
+    if(isRoom(s.area))return {message:"Explore o interior e interaja com os móveis."};
     if(s.area==="village"){
       return {message:"Explore a praça, converse com os moradores ou visite a venda."};
     }
@@ -242,8 +248,9 @@ export function createFarm(){
   }
   function migrate(old){
     const s=fresh();if(!old||typeof old!=="object")return s;
+    if(old.version===5){const converted={...old,version:6,story:freshStory(residents)};return valid(converted)?converted:s;}
     if([2,3,4].includes(old.version)){
-      const converted={...old,version:5,area:"farm",friends:s.friends,seeds:{...s.seeds,...old.seeds},stock:old.version===4?old.stock:s.stock,animals:old.version===4?old.animals:s.animals,keepHarvest:true};
+      const converted={...old,version:6,area:"farm",friends:s.friends,story:s.story,seeds:{...s.seeds,...old.seeds},stock:old.version===4?old.stock:s.stock,animals:old.version===4?old.animals:s.animals,keepHarvest:true};
       if(valid(converted))return converted;
       return s;
     }
@@ -257,7 +264,7 @@ export function createFarm(){
   }
   function valid(s){
     const count=n=>Number.isInteger(n)&&n>=0;
-    return !!s&&s.version===5&&["farm","village"].includes(s.area)&&!!s.friends&&Object.keys(residents).every(k=>{const f=s.friends[k];return !!f&&count(f.points)&&count(f.lastTalk)&&f.lastTalk<=s.day&&typeof f.accepted==="boolean"&&Number.isInteger(f.completedWeek)&&f.completedWeek>=-1&&f.completedWeek<=week(s.day);})&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&typeof s.keepHarvest==="boolean"&&!!s.stock&&Object.keys(goods).every(k=>count(s.stock[k]))&&!!s.animals&&Object.entries(livestock).every(([k,d])=>Array.isArray(s.animals[k])&&s.animals[k].length<=d.capacity&&s.animals[k].every(a=>!!a&&typeof a.fed==="boolean"&&typeof a.cared==="boolean"&&count(a.pending)&&a.pending<=3))&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean"&&(p.established===undefined||(p.type==="cafe"&&p.established===true)));})&&Object.entries(s.objects).every(([k,o])=>objects.some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
+    return !!s&&s.version===6&&(["farm","village"].includes(s.area)||isRoom(s.area))&&validStory(s,residents)&&!!s.friends&&Object.keys(residents).every(k=>{const f=s.friends[k];return !!f&&count(f.points)&&count(f.lastTalk)&&f.lastTalk<=s.day&&typeof f.accepted==="boolean"&&Number.isInteger(f.completedWeek)&&f.completedWeek>=-1&&f.completedWeek<=week(s.day);})&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&typeof s.keepHarvest==="boolean"&&!!s.stock&&Object.keys(goods).every(k=>count(s.stock[k]))&&!!s.animals&&Object.entries(livestock).every(([k,d])=>Array.isArray(s.animals[k])&&s.animals[k].length<=d.capacity&&s.animals[k].every(a=>!!a&&typeof a.fed==="boolean"&&typeof a.cared==="boolean"&&count(a.pending)&&a.pending<=3))&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean"&&(p.established===undefined||(p.type==="cafe"&&p.established===true)));})&&Object.entries(s.objects).every(([k,o])=>objects.some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
   }
-  return {W,H,crops,tools,portals,interaction,maxBuy,purchasePrice,residents,villageBuildings,villageTerrain,fairDay,week,talk,orderStatus,acceptOrder,deliverOrder,fairPrice,fairSell,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
+  return {W,H,crops,tools,portals,rooms,roomBounds,isRoom,memories,preferences,storyThreshold,festivalDay,daysToFestival,yearOf,remember,canHear,hear,gift:(s,id,item)=>gift(s,id,item,goods),celebrate,interaction,maxBuy,purchasePrice,residents,villageBuildings,villageTerrain,fairDay,week,talk,orderStatus,acceptOrder,deliverOrder,fairPrice,fairSell,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
 }
