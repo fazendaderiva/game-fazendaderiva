@@ -70,5 +70,30 @@ test("cafezal produz novamente e pode ser removido",()=>{
 });
 test("migração v2 preserva recursos, posições e culturas",()=>{
   const s=farm.fresh();s.version=2;delete s.seeds.cafe;s.money=123;s.x=7;s.wood=4;s.stone=2;s.plots["3,7"]={type:"tomate",age:1,wet:true};
-  const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,3);assert.equal(m.money,123);assert.equal(m.x,7);assert.equal(m.wood,4);assert.equal(m.stone,2);assert.equal(m.seeds.cafe,0);assert.deepEqual(m.plots["3,7"],s.plots["3,7"]);assert.equal(s.version,2);
+  const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,4);assert.equal(m.money,123);assert.equal(m.x,7);assert.equal(m.wood,4);assert.equal(m.stone,2);assert.equal(m.seeds.cafe,0);assert.deepEqual(m.plots["3,7"],s.plots["3,7"]);assert.equal(s.version,2);
+});
+
+test("animais produzem só quando alimentados e cuidados; coleta não duplica",()=>{
+ const s=farm.fresh();s.money=200;farm.buyAnimal(s,"hen");farm.buyAnimal(s,"cow");assert.equal(s.money,45);
+ farm.buy(s,"racao");farm.buy(s,"capim");farm.animalAction(s,"hen",0,"feed");farm.animalAction(s,"cow",0,"feed");farm.animalAction(s,"hen",0,"care");farm.animalAction(s,"cow",0,"care");assert.equal(s.energy,90);
+ farm.animalAction(s,"hen",0,"care");assert.equal(s.energy,90);farm.sleep(s,()=>.99);assert.equal(s.animals.hen[0].pending,1);assert.equal(s.animals.cow[0].pending,1);
+ farm.sleep(s,()=>.99);assert.equal(s.animals.hen[0].pending,1);
+ farm.animalAction(s,"hen",0,"collect");farm.animalAction(s,"cow",0,"collect");farm.animalAction(s,"hen",0,"collect");assert.equal(s.stock.ovo,1);assert.equal(s.stock.leite,1);
+});
+test("limites do galinheiro, alimentação com milho e estoque pendente",()=>{
+ const s=farm.fresh();s.money=1000;for(let i=0;i<7;i++)farm.buyAnimal(s,"hen");assert.equal(s.animals.hen.length,6);assert.equal(s.money,790);
+ s.stock.milho=4;for(let i=0;i<4;i++){farm.animalAction(s,"hen",0,"feed","milho");farm.animalAction(s,"hen",0,"care");farm.sleep(s,()=>.99);}
+ assert.equal(s.stock.milho,0);assert.equal(s.animals.hen[0].pending,3);assert.ok(farm.valid(s));
+});
+test("despensa, cozinha e venda sem consumo em receita inválida",()=>{
+ const s=farm.fresh();s.keepHarvest=true;s.x=3;s.y=6;s.plots["3,7"]={type:"milho",age:1,wet:false};s.tool="hand";farm.action(s);assert.equal(s.stock.milho,1);assert.equal(s.money,20);
+ farm.craft(s,"fuba");assert.equal(s.stock.milho,1);assert.equal(s.energy,90);
+ s.stock.milho=2;s.stock.leite=5;s.stock.ovo=1;s.stock.acucar=1;farm.craft(s,"fuba");farm.craft(s,"queijo");farm.craft(s,"doce");farm.craft(s,"broa");
+ assert.equal(s.stock.milho,0);assert.equal(s.stock.leite,0);assert.equal(s.stock.ovo,0);assert.equal(s.stock.acucar,0);assert.equal(s.stock.queijo,1);assert.equal(s.stock.doce,1);assert.equal(s.stock.broa,1);
+ farm.sellGood(s,"broa");assert.equal(s.money,82);farm.sellGood(s,"broa");assert.equal(s.money,82);
+});
+test("novas estações acessíveis, colisões e migração v3",()=>{
+ const s=farm.fresh();for(const [kind,b] of Object.entries(farm.stations)){s.x=b.door;s.y=17;s.face="up";assert.equal(farm.action(s).kind,kind);assert.equal(farm.move(s,"up"),false);}
+ s.x=7;s.y=12;s.money=200;s.version=3;delete s.stock;delete s.animals;delete s.keepHarvest;
+ const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,4);assert.equal(m.x,7);assert.equal(m.money,200);assert.equal(m.animals.hen.length,0);assert.equal(m.keepHarvest,false);
 });
