@@ -1,14 +1,18 @@
-// Fazenda Deriva v0.3 — regras independentes da interface.
+// Fazenda Deriva v0.4 — regras independentes da interface.
 export function createFarm(){
-  const W=20,H=14;
+  const W=20,H=19;
   const crops={milho:{name:"Milho",price:5,sale:12,days:1,color:"#e8b94e"},feijao:{name:"Feijão",price:8,sale:20,days:2,color:"#a7c85e"},tomate:{name:"Tomate",price:12,sale:30,days:2,color:"#d95745"},abobora:{name:"Abóbora",price:25,sale:65,days:3,color:"#e98c38"},mandioca:{name:"Mandioca",price:15,sale:44,days:3,color:"#d7b78b"},cafe:{name:"Café",price:30,sale:38,days:5,regrow:3,color:"#bb473e"}};
+  const livestock={hen:{name:"Galinha",plural:"Galinhas",price:35,feed:"racao",product:"ovo",capacity:6},cow:{name:"Vaca",plural:"Vacas",price:120,feed:"capim",product:"leite",capacity:3}};
+  const goods={...Object.fromEntries(Object.entries(crops).map(([k,c])=>[k,{name:c.name,sale:c.sale}])),racao:{name:"Ração de galinha",price:3},capim:{name:"Capim",price:5},acucar:{name:"Açúcar",price:6},ovo:{name:"Ovo",sale:8},leite:{name:"Leite",sale:16},fuba:{name:"Fubá",sale:30},queijo:{name:"Queijo minas",sale:48},doce:{name:"Doce de leite",sale:60},broa:{name:"Broa de fubá",sale:62}};
+  const recipes={fuba:{ingredients:{milho:2},energy:5},queijo:{ingredients:{leite:2},energy:8},doce:{ingredients:{leite:2,acucar:1},energy:8},broa:{ingredients:{fuba:1,ovo:1,leite:1},energy:10}};
+  const stations={hen:{x:2,y:14,door:4,name:"Galinheiro"},kitchen:{x:8,y:14,door:10,name:"Cozinha"},cow:{x:14,y:14,door:16,name:"Curral"}};
   const tools={hoe:"Enxada",seed:"Sementes",water:"Regador",axe:"Machado",pick:"Picareta",hand:"Mãos"};
   const objects=[{x:1,y:6,type:"tree"},{x:2,y:11,type:"tree"},{x:7,y:11,type:"tree"},{x:18,y:6,type:"tree"},{x:17,y:11,type:"tree"},{x:6,y:7,type:"tree"},{x:15,y:9,type:"rock"},{x:4,y:10,type:"rock"},{x:18,y:9,type:"rock"},{x:8,y:2,type:"tree"},{x:11,y:2,type:"tree"}];
   const key=(x,y)=>`${x},${y}`;
   const inside=(x,y)=>Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<W&&y<H;
   const field=(x,y)=>y>=7&&y<=10&&((x>=3&&x<=7)||(x>=12&&x<=16));
-  const building=(x,y)=>y>=1&&y<=3&&((x>=2&&x<=5)||(x>=14&&x<=17));
-  const terrain=(x,y)=>building(x,y)?"building":y===4&&x>=1&&x<=18||((x===9||x===10)&&y>=4&&y<=12)||y===6&&x>=2&&x<=17?"path":field(x,y)?"field":"grass";
+  const building=(x,y)=>(y>=1&&y<=3&&((x>=2&&x<=5)||(x>=14&&x<=17)))||Object.values(stations).some(b=>x>=b.x&&x<b.x+4&&y>=b.y&&y<b.y+3);
+  const terrain=(x,y)=>building(x,y)?"building":y===4&&x>=1&&x<=18||((x===9||x===10)&&y>=4&&y<=13)||y===6&&x>=2&&x<=17||y===13&&x>=1&&x<=18||y===17&&x>=1&&x<=18||(x===6||x===12)&&y>=13&&y<=17?"path":field(x,y)?"field":"grass";
   const direction={down:[0,1],up:[0,-1],left:[-1,0],right:[1,0]};
   // Calendário ficcional: 14 dias chuvosos e 14 secos, repetidos a cada ano.
   const weatherNames={sun:"Sol",cloud:"Nublado",rain:"Chuva",storm:"Temporal"};
@@ -27,7 +31,7 @@ export function createFarm(){
   const irrigationCost=s=>calendar(s.day).season==="seca"&&weatherFor(s.day)==="sun"?7:5;
   function fresh(){
     const plots={}; for(let y=7;y<=9;y++)for(const x of [3,4,5,12,13,14])plots[key(x,y)]=null;
-    return {version:3,day:1,energy:100,money:20,x:4,y:5,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0,cafe:0},wood:0,stone:0,plots,objects:Object.fromEntries(objects.map(o=>[key(o.x,o.y),o.type]))};
+    return {version:4,stock:Object.fromEntries(Object.keys(goods).map(k=>[k,0])),animals:{hen:[],cow:[]},keepHarvest:false,day:1,energy:100,money:20,x:4,y:5,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0,cafe:0},wood:0,stone:0,plots,objects:Object.fromEntries(objects.map(o=>[key(o.x,o.y),o.type]))};
   }
   function blocked(s,x,y){return !inside(x,y)||building(x,y)||!!s.objects[key(x,y)];}
   function move(s,face){if(!direction[face])return false;s.face=face;const [dx,dy]=direction[face];if(blocked(s,s.x+dx,s.y+dy))return false;s.x+=dx;s.y+=dy;return true;}
@@ -37,6 +41,7 @@ export function createFarm(){
     const [x,y]=target(s),k=key(x,y);
     if(s.y===4&&s.face==="up"&&s.x===4)return {kind:"sleep"};
     if(s.y===4&&s.face==="up"&&s.x===15)return {kind:"shop"};
+    for(const [kind,b] of Object.entries(stations))if(s.x===b.door&&s.y===b.y+3&&s.face==="up")return {kind};
     if(!inside(x,y)||building(x,y))return {message:"Não há como interagir aqui."};
     const o=s.objects[k],p=s.plots[k],has=Object.hasOwn(s.plots,k);
     if(o){
@@ -55,9 +60,10 @@ export function createFarm(){
     if(p&&p.age>=crops[p.type].days){
       if(s.tool!=="hand")return {message:"Selecione Mãos para colher."};
       if(!spend(s,10))return {message:"Energia insuficiente."};
-      const c=crops[p.type];s.money+=c.sale;
-      if(c.regrow){p.age=c.days-c.regrow;p.established=true;return {message:`Colheu café por R$ ${c.sale}! O pé produzirá novamente após ${c.regrow} dias regados.`};}
-      s.plots[k]=null;return {message:`Colheu e vendeu ${c.name} por R$ ${c.sale}.`};
+      const c=crops[p.type],destination=s.keepHarvest?"guardou na despensa":`vendeu por R$ ${c.sale}`;
+      if(s.keepHarvest)s.stock[p.type]++;else s.money+=c.sale;
+      if(c.regrow){p.age=c.days-c.regrow;p.established=true;return {message:`Colheu café e ${destination}! O pé produzirá novamente após ${c.regrow} dias regados.`};}
+      s.plots[k]=null;return {message:`Colheu ${c.name} e ${destination}.`};
     }
     if(s.tool==="seed"&&!p){if(!s.seeds[s.seed])return {message:"Sem sementes desse tipo. Visite a venda."};if(!spend(s,10))return {message:"Energia insuficiente."};s.seeds[s.seed]--;s.plots[k]={type:s.seed,age:0,wet:rainy(weatherFor(s.day))};return {message:`Plantou ${crops[s.seed].name}. ${rainy(weatherFor(s.day))?"A chuva já regou!":"Agora regue!"}`};}
     if(s.tool==="water"&&p){if(p.wet)return {message:"Já está regada hoje."};const cost=irrigationCost(s);if(!spend(s,cost))return {message:`Energia insuficiente (regar custa ${cost}%).`};p.wet=true;return {message:`Terra molhada. Rega: ${cost}% de energia.`};}
@@ -76,6 +82,12 @@ export function createFarm(){
       const k=vulnerable[Math.min(vulnerable.length-1,Math.floor(random()*vulnerable.length))];
       s.plots[k]=null;plague=true;
     }
+    let produced=0,missed=0;
+    for(const group of Object.values(s.animals))for(const a of group){
+      if(a.fed&&a.cared){if(a.pending<3){a.pending++;produced++;}}
+      else missed++;
+      a.fed=false;a.cared=false;
+    }
     s.day++;s.energy=100;
     const tomorrow=weatherFor(s.day);
     for(const p of Object.values(s.plots))if(p)p.wet=rainy(tomorrow);
@@ -83,22 +95,67 @@ export function createFarm(){
     if(previous!==calendar(s.day).season)news.push(calendar(s.day).season==="seca"?"Começou o tempo da seca!":"Chegou o tempo das chuvas!");
     if(rainy(tomorrow))news.push("A chuva regou todas as plantações.");
     else if(calendar(s.day).season==="seca"&&tomorrow==="sun")news.push("Dia seco de sol: regar custa 7% de energia.");
+    if(produced)news.push(`${produced} produto(s) dos animais aguardam coleta.`);
+    if(missed)news.push(`${missed} animal(is) sem alimentação ou cuidado não produziram.`);
     if(plague)news.push("Uma praga atingiu uma muda durante a noite.");
     return news.join(" ")||"Bom dia! A roça está esperando por você.";
   }
   function buy(s,item){
-    const cost=item==="tonic"?15:crops[item]?.price;
+    const cost=item==="tonic"?15:Object.hasOwn(crops,item)?crops[item].price:Object.hasOwn(goods,item)?goods[item].price:undefined;
     if(cost===undefined)return "Item desconhecido.";
     if(item==="tonic"&&s.energy===100)return "Sua energia já está cheia.";
     if(s.money<cost)return "Dinheiro insuficiente.";
     s.money-=cost;if(item==="tonic"){s.energy=Math.min(100,s.energy+50);return "Energia recuperada.";}
+    if(!Object.hasOwn(crops,item)){s.stock[item]++;return `Comprou ${goods[item].name}.`;}
     s.seeds[item]++;s.seed=item;s.tool="seed";return `Comprou uma semente de ${crops[item].name}.`;
   }
   function sell(s,item){if(!["wood","stone"].includes(item)||s[item]<1)return "Sem material para vender.";s[item]--;s.money+=item==="wood"?3:4;return "Material vendido.";}
+  function buyAnimal(s,type){
+    if(!Object.hasOwn(livestock,type))return "Animal desconhecido.";
+    const d=livestock[type],group=s.animals[type];
+    if(group.length>=d.capacity)return "Instalação cheia.";
+    if(s.money<d.price)return "Dinheiro insuficiente.";
+    s.money-=d.price;group.push({fed:false,cared:false,pending:0});return `Comprou ${d.name}! Alimente e cuide hoje.`;
+  }
+  function animalAction(s,type,index,operation,food){
+    if(!Object.hasOwn(livestock,type)||!Number.isInteger(index))return "Animal desconhecido.";
+    const d=livestock[type],a=s.animals[type][index];if(!a)return "Animal desconhecido.";
+    if(operation==="feed"){
+      if(a.fed)return "Já recebeu alimento hoje.";
+      const item=food??d.feed;
+      if(item!==d.feed&&!(type==="hen"&&item==="milho"))return "Alimento inadequado.";
+      if(s.stock[item]<1)return `Falta ${goods[item].name} na despensa.`;
+      if(!spend(s,2))return "Energia insuficiente.";
+      s.stock[item]--;a.fed=true;return "Animal alimentado!";
+    }
+    if(operation==="care"){
+      if(a.cared)return "Já recebeu cuidado hoje.";
+      if(!spend(s,3))return "Energia insuficiente.";
+      a.cared=true;return "Animal cuidado com carinho!";
+    }
+    if(operation==="collect"){
+      if(!a.pending)return "Nada para coletar ainda.";
+      if(!spend(s,2))return "Energia insuficiente.";
+      const n=a.pending;s.stock[d.product]+=n;a.pending=0;return `Coletou ${n} × ${goods[d.product].name}!`;
+    }
+    return "Ação desconhecida.";
+  }
+  function sellGood(s,item){
+    if(!Object.hasOwn(goods,item)||goods[item].sale===undefined||s.stock[item]<1)return "Nada disponível para vender.";
+    s.stock[item]--;s.money+=goods[item].sale;return `Vendeu ${goods[item].name} por R$ ${goods[item].sale}.`;
+  }
+  function craft(s,item){
+    if(!Object.hasOwn(recipes,item))return "Receita desconhecida.";
+    const recipe=recipes[item];
+    if(!Object.entries(recipe.ingredients).every(([k,n])=>s.stock[k]>=n))return "Faltam ingredientes.";
+    if(!spend(s,recipe.energy))return "Energia insuficiente.";
+    for(const [k,n] of Object.entries(recipe.ingredients))s.stock[k]-=n;
+    s.stock[item]++;return `Preparou ${goods[item].name}!`;
+  }
   function migrate(old){
     const s=fresh();if(!old||typeof old!=="object")return s;
-    if(old.version===2){
-      const converted={...old,version:3,seeds:{...old.seeds,cafe:0}};
+    if(old.version===2||old.version===3){
+      const converted={...old,version:4,seeds:{...s.seeds,...old.seeds},stock:s.stock,animals:s.animals,keepHarvest:false};
       if(valid(converted))return converted;
       return s;
     }
@@ -112,7 +169,7 @@ export function createFarm(){
   }
   function valid(s){
     const count=n=>Number.isInteger(n)&&n>=0;
-    return !!s&&s.version===3&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean"&&(p.established===undefined||(p.type==="cafe"&&p.established===true)));})&&Object.entries(s.objects).every(([k,o])=>objects.some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
+    return !!s&&s.version===4&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&typeof s.keepHarvest==="boolean"&&!!s.stock&&Object.keys(goods).every(k=>count(s.stock[k]))&&!!s.animals&&Object.entries(livestock).every(([k,d])=>Array.isArray(s.animals[k])&&s.animals[k].length<=d.capacity&&s.animals[k].every(a=>!!a&&typeof a.fed==="boolean"&&typeof a.cared==="boolean"&&count(a.pending)&&a.pending<=3))&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean"&&(p.established===undefined||(p.type==="cafe"&&p.established===true)));})&&Object.entries(s.objects).every(([k,o])=>objects.some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
   }
-  return {W,H,crops,tools,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
+  return {W,H,crops,tools,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
 }

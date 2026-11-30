@@ -1,8 +1,8 @@
-# 🌾 Fazenda Deriva — Entre secas e chuvas
+# 🌾 Fazenda Deriva — Do terreiro à cozinha
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.3 — Entre secas e chuvas.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.4 — Do terreiro à cozinha.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Como jogar
 
@@ -22,6 +22,15 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 - Venda do Seu Zé: na frente da porta, olhe para cima e interaja para comprar sementes, tônico e vender materiais.
 - Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é vendida automaticamente.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
+
+## O que mudou na 0.4
+
+- Mapa de 20 × 19; galinheiro, cozinha e curral ao sul. As portas ficam na linha 17 (coordenadas iniciadas em zero), colunas 4, 10 e 16, respectivamente. Olhe para cima e use Espaço.
+- Galinhas (R$ 35, até 6) e vacas (R$ 120, até 3), compradas nas respectivas instalações. Alimente (2% de energia) e cuide (3%) de cada animal diariamente. Ao dormir, cada animal alimentado e cuidado produz um ovo ou leite. Sem cuidado, não produz; não morre. Até 3 produtos podem aguardar coleta por animal. Coletar custa 2% de energia.
+- Compre ração (R$ 3), capim (R$ 5) e açúcar (R$ 6) na Venda. Galinhas também aceitam milho colhido. Ovos vendem por R$ 8 e leite por R$ 16.
+- Marque Guardar colheitas na despensa para armazenar toda a produção vegetal em vez de vendê-la automaticamente (comportamento padrão mantido). Venda produtos individualmente na Venda do Seu Zé.
+- Na cozinha, prepare fubá (2 milho, 5% energia, R$ 30), queijo minas (2 leite, 8%, R$ 48), doce de leite (2 leite + 1 açúcar, 8%, R$ 60) e broa de fubá (1 fubá + 1 ovo + 1 leite, 10%, R$ 62). Receitas instantâneas e preços de jogo, não receitas reais.
+- Save v4: migração dos saves v3, v2 ou v1 da mesma origem, sem apagar os antigos. Mantém o progresso e acrescenta despensa e animais vazios.
 
 ## O que mudou na 0.3
 
@@ -56,4 +65,4 @@ npm test
 
 ## Próximas ideias
 
-Galinhas, produção de queijo, feira, personagens e histórias da comunidade. Ainda não implementados nesta versão.
+Feira, personagens, encomendas e histórias da comunidade. Ainda não implementados nesta versão.

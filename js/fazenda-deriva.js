@@ -2,14 +2,14 @@ import { createFarm } from "./farm.js";
 // Canvas, controles e persistência da Fazenda Deriva.
 (function boot(){
   const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
-  const SAVE="fazendaDeriva:v3",PREVIOUS="fazendaDeriva:v2",OLD="meuStardewSaveV2",T=24;
+  const SAVE="fazendaDeriva:v4",PREVIOUS="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2",T=24;
   const weatherIcons={sun:"☀️",cloud:"☁️",rain:"🌧️",storm:"⛈️"};
   const icons={hoe:"⛏",seed:"🌱",water:"💧",axe:"🪓",pick:"⛏",hand:"✋"};
   const cropIcons={milho:"🌽",feijao:"🫘",tomate:"🍅",abobora:"🎃",mandioca:"🌿",cafe:"☕"};
   let loadNotice="",storageFailed=false;
   function load(){
     try{const raw=localStorage.getItem(SAVE);if(raw){const s=JSON.parse(raw);if(farm.valid(s))return s;loadNotice="Save incompatível. Uma nova roça foi iniciada.";}
-      else {const previous=localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice=previous?"Seu progresso da v0.2 foi preservado. Começa uma nova estação!":"Seu progresso da v0.1 foi trazido para Minas!";return migrated;}}}
+      else {const previous=localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(SECOND)||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso anterior foi trazido para a nova fazenda!";return migrated;}}}
     }catch{loadNotice="Não foi possível ler o save. Uma nova roça foi iniciada.";}
     return farm.fresh();
   }
@@ -72,6 +72,23 @@ import { createFarm } from "./farm.js";
     else{rect(X+10,Y+55,9,8,"#b57947");rect(X+12,Y+49,5,8,"#54844a");}
     rect(door+1,Y+67,22,4,"#d4b88b");
   }
+  function ruralStation(kind,b){
+    const X=b.x*T,Y=b.y*T;
+    if(kind==="kitchen"){house(b.x,b.y,false);rect(X+25,Y+30,44,8,"#7f5238");ctx.fillStyle="#fff0c8";ctx.font="bold 6px monospace";ctx.textAlign="center";ctx.fillText("COZINHA",X+47,Y+36);return;}
+    // Cercado com abrigo de madeira e animais visíveis no terreiro.
+    rect(X+2,Y+3,92,66,"#ae9460");rect(X+4,Y+5,88,62,"#c9ac72");
+    rect(X+4,Y+3,88,22,kind==="hen"?"#9a5e42":"#806045");rect(X+2,Y+3,92,5,"#654b37");rect(X+7,Y+10,82,2,"#c58a5b");rect(X+6,Y+23,84,6,"#6e5038");
+    ctx.fillStyle="#fff0c8";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(kind==="hen"?"GALINHEIRO":"CURRAL",X+48,Y+19);
+    for(let a=2;a<96;a+=13){rect(X+a,Y+31,3,36,"#85603f");}
+    rect(X+2,Y+33,92,2,"#b98a54");rect(X+2,Y+62,92,3,"#91663e");
+    s.animals[kind].forEach((animal,i)=>{
+      const a=X+10+(i%3)*27, y=Y+37+Math.floor(i/3)*13;
+      if(kind==="hen"){rect(a,y+3,11,7,"#f4e5c4");rect(a+8,y,5,6,"#fff4d6");rect(a+9,y-2,3,2,"#bd5141");rect(a+13,y+3,3,2,"#e3aa4c");rect(a+4,y+10,2,3,"#976837");rect(a+8,y+10,2,3,"#976837");}
+      else{rect(a,y,17,10,"#eee2c7");rect(a+3,y+1,5,5,"#664e3c");rect(a+13,y+2,7,7,"#fff0d7");rect(a+15,y-2,2,3,"#b09572");rect(a+3,y+10,3,5,"#674d39");rect(a+12,y+10,3,5,"#674d39");}
+      if(animal.pending)rect(a+2,y-4,3,3,"#ffe39a");
+    });
+    const door=(b.door-b.x)*T;rect(X+door+2,Y+59,20,11,"#775338");rect(X+door+5,Y+61,14,3,"#d3a66a");
+  }
   function object(x,y,type){
     const X=x*T,Y=y*T;rect(X+3,Y+19,19,4,"#6d884c");
     if(type==="tree"){
@@ -90,6 +107,7 @@ import { createFarm } from "./farm.js";
   function render(t=performance.now()){
     for(let y=0;y<farm.H;y++)for(let x=0;x<farm.W;x++)ground(x,y);
     house(2,1,false);house(14,1,true);
+    for(const [kind,b] of Object.entries(farm.stations))ruralStation(kind,b);
     for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);object(x,y,type);}
     const [tx,ty]=farm.target(s);if(tx>=0&&tx<farm.W&&ty>=0&&ty<farm.H){ctx.strokeStyle="#fff0aa";ctx.lineWidth=1;ctx.strokeRect(tx*T+1.5,ty*T+1.5,T-3,T-3);}
     let x=s.x,y=s.y,walking=false;
@@ -117,7 +135,63 @@ import { createFarm } from "./farm.js";
     const row=document.createElement("div");row.className="shop-row";const desc=document.createElement("span");desc.textContent=k==="cafe"?"Muda de café":c.name;const sub=document.createElement("small");sub.textContent=k==="tonic"?"+50% de energia":`${c.days} dias · venda ${money(c.sale)}${c.regrow?` · rebrota em ${c.regrow} dias`:""}`;desc.append(sub);
     const b=document.createElement("button");b.type="button";b.textContent=`Comprar · ${money(c.price)}`;b.addEventListener("click",()=>shopChange(farm.buy(s,k)));row.append(desc,b);$("shop-items").append(row);
   }
-  function locked(){return sleeping||$("shop").open;}
+  for(const [k,g] of Object.entries(farm.goods))if(g.price!==undefined){
+    const row=document.createElement("div");row.className="shop-row";const desc=document.createElement("span");desc.textContent=g.name;
+    const b=button("Comprar · "+money(g.price),()=>shopChange(farm.buy(s,k)));row.append(desc,b);$("shop-items").append(row);
+  }
+  function button(label,action,disabled=false){
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.disabled=disabled;b.addEventListener("click",action);return b;
+  }
+  let stationKind=null;
+  function locked(){return sleeping||$("shop").open||$("station").open;}
+  function stockRows(){
+    $("pantry").replaceChildren();
+    for(const [k,g] of Object.entries(farm.goods))if(s.stock[k]){
+      const row=document.createElement("div");row.className="stock-row";const label=document.createElement("span");label.textContent=g.name;
+      const n=document.createElement("b");n.textContent=s.stock[k];row.append(label,n);$("pantry").append(row);
+    }
+    if(!$("pantry").children.length)$("pantry").textContent="Despensa vazia.";
+    $("harvest-mode").checked=s.keepHarvest;
+    $("animal-count").textContent=s.animals.hen.length+" galinha(s) · "+s.animals.cow.length+" vaca(s)";
+    const pending=[...s.animals.hen,...s.animals.cow].reduce((sum,a)=>sum+a.pending,0);
+    $("pending-count").textContent=pending?pending+" produto(s) para coletar":"Nenhum produto aguardando coleta";
+  }
+  function sellRows(){
+    $("shop-stock").replaceChildren();
+    for(const [k,g] of Object.entries(farm.goods))if(g.sale!==undefined&&s.stock[k]>0){
+      const row=document.createElement("div");row.className="shop-row";const label=document.createElement("span");label.textContent=g.name+" · "+s.stock[k]+" un.";
+      row.append(label,button("Vender 1 · "+money(g.sale),()=>shopChange(farm.sellGood(s,k))));$("shop-stock").append(row);
+    }
+    if(!$("shop-stock").children.length)$("shop-stock").textContent="Nenhum produto para vender.";
+  }
+  function stationChange(msg){$("station-message").textContent=msg;tell(msg);sync();save();}
+  function renderStation(){
+    if(!stationKind)return;
+    $("station-title").textContent=farm.stations[stationKind].name;
+    const content=$("station-content");content.replaceChildren();
+    if(stationKind==="kitchen"){
+      $("station-intro").textContent="Prepare alimentos na hora. Os produtos ficam na despensa e podem ser vendidos na Venda do Seu Zé.";
+      for(const [k,recipe] of Object.entries(farm.recipes)){
+        const row=document.createElement("div");row.className="shop-row";const label=document.createElement("span");label.textContent=farm.goods[k].name;
+        const info=document.createElement("small");info.textContent=Object.entries(recipe.ingredients).map(([id,n])=>n+" × "+farm.goods[id].name+" ("+s.stock[id]+" disponível)").join(" + ")+" · "+recipe.energy+"% energia · venda "+money(farm.goods[k].sale);label.append(info);
+        const ready=Object.entries(recipe.ingredients).every(([id,n])=>s.stock[id]>=n)&&s.energy>=recipe.energy;
+        row.append(label,button("Preparar",()=>stationChange(farm.craft(s,k)),!ready));content.append(row);
+      }
+      return;
+    }
+    const kind=stationKind,d=farm.livestock[kind],group=s.animals[kind];
+    $("station-intro").textContent="Alimente e cuide diariamente para receber "+farm.goods[d.product].name.toLowerCase()+" na manhã seguinte. Até 3 produtos ficam aguardando coleta por animal.";
+    content.append(button("Comprar "+d.name.toLowerCase()+" · "+money(d.price)+" ("+group.length+"/"+d.capacity+")",()=>stationChange(farm.buyAnimal(s,kind)),group.length>=d.capacity||s.money<d.price));
+    group.forEach((a,i)=>{
+      const row=document.createElement("div");row.className="animal-row";const title=document.createElement("strong");title.textContent=d.name+" "+(i+1);
+      const status=document.createElement("p");status.textContent=(a.fed?"Alimentada":"Com fome")+" · "+(a.cared?"Cuidada":"Precisa de cuidado")+" · "+a.pending+" para coletar";
+      const actions=document.createElement("div");actions.className="animal-actions";
+      actions.append(button(farm.goods[d.feed].name+" ("+s.stock[d.feed]+")",()=>stationChange(farm.animalAction(s,kind,i,"feed")),a.fed||s.stock[d.feed]<1||s.energy<2));
+      if(kind==="hen")actions.append(button("Milho ("+s.stock.milho+")",()=>stationChange(farm.animalAction(s,kind,i,"feed","milho")),a.fed||s.stock.milho<1||s.energy<2));
+      actions.append(button("Cuidar · 3%",()=>stationChange(farm.animalAction(s,kind,i,"care")),a.cared||s.energy<3),button("Coletar · 2%",()=>stationChange(farm.animalAction(s,kind,i,"collect")),!a.pending||s.energy<2));
+      row.append(title,status,actions);content.append(row);
+    });
+  }
   function sync(){
     const cal=farm.calendar(s.day),w=farm.weatherFor(s.day),next=farm.weatherFor(s.day+1);
     $("day").textContent=s.day;$("season").textContent=cal.season==="chuvas"?"Tempo das chuvas":"Tempo da seca";
@@ -127,6 +201,7 @@ import { createFarm } from "./farm.js";
     document.body.dataset.season=cal.season;$("energy").textContent=s.energy;$("energy-bar").value=s.energy;$("money").textContent=money(s.money);$("wood").textContent=s.wood;$("stone").textContent=s.stone;$("shop-money").textContent=money(s.money);
     for(const b of $("tools").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.tool===s.tool));
     for(const b of $("seeds").querySelectorAll("button")){b.setAttribute("aria-pressed",String(b.dataset.seed===s.seed));b.querySelector("b").textContent=s.seeds[b.dataset.seed];}
+    stockRows();if($("shop").open)sellRows();if($("station").open)renderStation();
     redraw();
   }
   function selectTool(k){if(locked())return;s.tool=k;tell(`Ferramenta: ${farm.tools[k]}.`);sync();save();}
@@ -135,13 +210,17 @@ import { createFarm } from "./farm.js";
   function act(){
     if(locked())return;
     const r=farm.action(s);
-    if(r.kind==="shop"){$("shop-message").textContent="";$("shop").showModal();return;}
+    if(r.kind==="shop"){$("shop-message").textContent="";sellRows();$("shop").showModal();return;}
+    if(Object.hasOwn(farm.stations,r.kind)) {stationKind=r.kind;$("station-message").textContent="";renderStation();$("station").showModal();return;}
     if(r.kind==="sleep"){
       sleeping=true;$("sleep").hidden=false;$("reset").disabled=true;motion=null;
       setTimeout(()=>{const msg=farm.sleep(s);sync();tell(msg);save();$("sleep").hidden=true;$("reset").disabled=false;sleeping=false;},650);return;
     }
     tell(r.message);sync();save();
   }
+  $("close-station").addEventListener("click",()=>$("station").close());
+  $("station").addEventListener("close",()=>{stationKind=null;});
+  $("harvest-mode").addEventListener("change",()=>{if(locked())return;s.keepHarvest=$("harvest-mode").checked;tell(s.keepHarvest?"Colheitas serão guardadas na despensa.":"Colheitas serão vendidas automaticamente.");sync();save();});
   $("close-shop").addEventListener("click",()=>$("shop").close());
   document.querySelectorAll("[data-sell]").forEach(b=>b.addEventListener("click",()=>shopChange(farm.sell(s,b.dataset.sell))));
   document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>move(b.dataset.move)));
