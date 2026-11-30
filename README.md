@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.5 — Prosa na vila.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.5.1 — Fluidez e refinamento.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Como jogar
 
@@ -22,6 +22,16 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 - Venda do Seu Zé: na frente da porta, olhe para cima e interaja para comprar sementes, tônico e vender materiais.
 - Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é vendida automaticamente.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
+
+## O que mudou na 0.5.1
+
+- Câmera com viewport de 384 × 264 pixels lógicos, acompanha a interpolação do personagem e respeita as bordas; M alterna entre seguir e visão geral. F alterna tela cheia (ou modo imersivo quando a API não está disponível). O botão de tela cheia e o de visão geral também funcionam por toque. O layout permanece rolável em telas pequenas.
+- Teclado e botões direcionais de toque usam o mesmo ciclo de movimento contínuo; E ou Espaço interagem. Soltar, perder foco ou abrir diálogo encerra o movimento. As setas do mapa também podem ser acionadas com E.
+- Descritor de interação compartilhado por HUD, destaque e regras; balões contextuais e marcadores de conversa/encomenda. Diálogos do NPC em formato de balão e painel inferior.
+- Compra e venda por quantidade, cálculo de total e botão Máx.; regras validam transações integralmente, sem execução parcial. A feira e a venda compartilham o mesmo componente de transação. Tônico permanece unitário.
+- Modais nativos reutilizáveis, foco devolvido ao fechar, ESC, cabeçalho e feedback fixos. Componentes reutilizados entre lojas e feira, com preservação de foco/rolagem nas listas de comércio.
+- A renderização do mundo foi separada em renderer.js, com buffer da camada estática; câmera em camera.js, controles em controls.js, componentes em ui.js. Regras continuam em farm.js. O módulo principal orquestra o estado. Sem frameworks.
+- Cache busting 0.5.1 em todas as importações e folhas de estilo. Save v5 mantido sem migração de esquema, pois não houve mudança na estrutura persistida.
 
 ## O que mudou na 0.5
 
@@ -62,7 +72,11 @@ Na v0.2, o save tinha chave própria no localStorage. Quando não houver save v2
 - index.html: interface e controles.
 - css/styles.css: identidade visual e layout responsivo.
 - js/farm.js: regras puras do jogo, mapa, economia, migração e validação.
-- js/fazenda-deriva.js: Canvas, interface, controles e persistência.
+- js/fazenda-deriva.js: orquestração, interface e persistência.
+- js/renderer.js: renderização e camada estática em Canvas.
+- js/camera.js: projeção e interpolação puras.
+- js/controls.js: entradas de teclado/toque.
+- js/ui.js: componentes de comércio, diálogos e tela cheia.
 - tests/farm.test.js: testes unitários do núcleo.
 
 ## Testes
