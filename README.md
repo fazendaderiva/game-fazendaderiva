@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.6.0 — Memórias da roça.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.6.1 — Ritmos da vila.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Como jogar
 
@@ -22,6 +22,14 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 - Venda do Seu Zé: na vila, entre pela porta e interaja com o balcão para comprar e vender.
 - Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é armazenada na despensa para venda, processamento, presentes ou encomendas.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
+
+## O que mudou na 0.6.1
+
+- Relógio começa às 06:00; 10 minutos de jogo a cada 5 segundos com aba visível e sem menus. Para às 23:50; não há desmaio, perda de energia ou avanço automático do dia. Dormir reinicia às 06:00. Iluminação gradual ao amanhecer, entardecer e noite; interiores iluminados.
+- Moradores têm três destinos (manhã, tarde e noite), caminham em passos com busca de caminhos e evitam paredes, outros moradores, jogador e entradas. Permanecem na vila, sem horários de fechamento da venda.
+- Conversas em grafo com escolhas, respostas, despedidas e digitação opcional. Escolhas não concedem pontos adicionais; amizade diária, presentes, encomendas e memórias seguem as regras anteriores.
+- Interiores com janelas, tapetes e detalhes de móveis; decoração não altera a colisão. Novos módulos clock.js, dialogue.js e production.js (catálogo, economia, animais e receitas); farm.js continua responsável por agricultura, mapa e composição do domínio.
+- Save v7 migra v6 e anteriores, preservando progresso, memórias e posição, inicializa horário às 06:00 e rotinas. Cache busting 0.6.1.
 
 ## O que mudou na 0.6.0
 

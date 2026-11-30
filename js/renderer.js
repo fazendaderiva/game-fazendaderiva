@@ -1,6 +1,6 @@
-import { cameraView, project, motionPosition } from "./camera.js?v=0.6.0";
-import { drawCharacter } from "./sprites.js?v=0.6.0";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.6.0";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.6.1";
+import { drawCharacter } from "./sprites.js?v=0.6.1";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.6.1";
 // A camada estática é reconstruída só quando o estado do mundo muda; o viewport
 // redesenha apenas câmera, personagem, alvo e clima durante o movimento.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
@@ -123,6 +123,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     }
   }
 
+  // Decoração de piso e paredes não adiciona obstáculos ao mapa.
   function interior(){
     const {left,right,top,bottom}=farm.roomBounds;
     rect(0,0,worldWidth,worldHeight,"#293a32");
@@ -132,6 +133,10 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
       if(!wall){rect(X,Y+T-1,T,1,"#937659");rect(X+((y%2)*12),Y,1,T,"#a17e59");}
       else{rect(X+2,Y+2,T-4,3,"#dfc7a2");}
     }
+    const theme=s.area==="chapel"?["#b6a58a","#796954"]:s.area==="store"?["#aa8255","#6c5338"]:["#b36e54","#7d4e3d"];
+    for(const x of [6,9,12]){rect(x*T+3,5*T+5,18,13,"#654c3a");rect(x*T+5,5*T+6,14,10,"#90b9b7");rect(x*T+11,5*T+6,2,10,"#e6d9be");rect(x*T+5,5*T+11,14,1,"#e6d9be");}
+    for(let y=9;y<=11;y++){rect(9*T,y*T,2*T,T,theme[0]);rect(9*T+3,y*T,2*T-6,T,theme[1]);rect(9*T+6,y*T,2*T-12,T,theme[0]);}
+    for(const x of [6,13]){rect(x*T+2,5*T+19,8,3,"#e0ba70");}
     rect(10*T+2,13*T,20,12,"#654a35");sign(10*T+12,13*T+9,"SAÍDA");
     for(const f of farm.rooms[s.area].fixtures){
       const x=f.x*T,y=f.y*T;
@@ -140,7 +145,11 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
       else if(f.type==="chest"){rect(x+3,y+6,18,13,"#b17b47");rect(x+10,y+11,4,3,"#e5c17c");}
       else if(f.type==="book"){rect(x+4,y+4,16,10,"#eee2bb");rect(x+11,y+4,1,10,"#987454");rect(x+5,y+7,5,1,"#987454");rect(x+13,y+7,5,1,"#987454");}
       else if(f.type==="shelf"){for(let j=0;j<3;j++){rect(x+4+j*5,y+5,4,8,["#c49b5c","#a5a66b","#d6c6a1"][j]);}rect(x+3,y+14,18,3,"#bd986b");}
-      else {rect(x+3,y+4,18,9,"#c49867");rect(x+5,y+15,3,5,"#805635");rect(x+16,y+15,3,5,"#805635");}
+      else {rect(x+3,y+4,18,9,"#c49867");rect(x+5,y+15,3,5,"#805635");rect(x+16,y+15,3,5,"#805635");
+        if(f.type==="table"){rect(x+7,y+5,10,6,"#e6d6b3");rect(x+10,y+5,5,4,"#8c6247");rect(x+15,y+6,2,2,"#8c6247");}
+        if(f.type==="counter"){rect(x+5,y+5,7,4,"#e0c795");rect(x+15,y+5,4,4,"#697b59");}
+        if(f.type==="bench"){rect(x+4,y+4,16,2,"#e0b580");}
+      }
     }
   }
   function drawStatic(){
@@ -154,7 +163,9 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     }
     dirty=false;
   }
+  let lastArea=null,npcFrames={};
   function draw(state,motion,now,effect=null){
+    if(lastArea!==state.area||s!==state){npcFrames={};lastArea=state.area;}
     if(s!==state)dirty=true;
     s=state;if(dirty)drawStatic();
     const pos=motionPosition(s,reducedMotion?null:motion,now);
@@ -189,11 +200,14 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
       }
     }
     if(s.area==="village"){
-      for(const [id,p] of Object.entries(farm.residents)){
-        drawCharacter(ctx,p.x*T,p.y*T,id);
-        ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,p.x*T+12,p.y*T-2);
+      for(const [id,p] of Object.entries(farm.residentPositions(s))){
+        let track=npcFrames[id];if(!track)track=npcFrames[id]={x:p.x,y:p.y,fromX:p.x,fromY:p.y,start:now-300};
+        if(track.x!==p.x||track.y!==p.y){track.fromX=track.x;track.fromY=track.y;track.x=p.x;track.y=p.y;track.start=now;}
+        const blend=reducedMotion?1:Math.min(1,Math.max(0,(now-track.start)/300)),xPos=track.fromX+(p.x-track.fromX)*blend,yPos=track.fromY+(p.y-track.fromY)*blend;
+        drawCharacter(ctx,xPos*T,yPos*T,id,{face:p.face,step:blend<1?Math.round(Math.sin(now/35)*2):0});
+        ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2);
         if(s.friends[id].lastTalk===s.day&&farm.orderStatus(s,id)!=="accepted"&&i?.id!==id)continue;
-        const x=p.x*T+12,y=p.y*T-12;
+        const x=xPos*T+12,y=yPos*T-12;
         rect(x-7,y-7,14,9,"#fff0d0");rect(x-2,y+2,4,3,"#fff0d0");
         ctx.fillStyle="#4e573a";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(farm.orderStatus(s,id)==="accepted"?"!":"…",x,y);
       }
@@ -206,6 +220,9 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         for(const {x,y} of rainDrops(canvas.width,canvas.height,reducedMotion?0:now,weather==="storm")){rect(x,y,1,5,"rgba(210,235,247,.55)");rect(x+1,y-2,1,3,"rgba(210,235,247,.4)");}
       }
     }
+    const light=farm.lightAt(s.clock.minute,farm.isRoom(s.area));
+    if(light.warm>0)rect(0,0,canvas.width,canvas.height,`rgba(237,154,77,${light.warm})`);
+    if(light.night>0)rect(0,0,canvas.width,canvas.height,`rgba(25,38,72,${light.night})`);
     if(effect?.type==="travel"&&!reducedMotion){const p=effectProgress(effect,now);if(p<1)rect(0,0,canvas.width,canvas.height,`rgba(28,45,34,${1-p})`);}
     return pos.walking;
   }

@@ -20,7 +20,7 @@ As versões de refinamento devem consolidar o que já existe antes de ampliar o 
 ## Princípios técnicos
 
 - **Fonte única da verdade:** regras, preços, receitas, portas, interações e configurações ficam centralizadas; interfaces consomem essas definições em vez de recriá-las.
-- **Separação de responsabilidades:** domínio em farm.js e story.js, orquestração em fazenda-deriva.js, renderer e câmera separados, entrada em controls.js, componentes UI em ui.js, sprites, efeitos e áudio em módulos próprios.
+- **Separação de responsabilidades:** domínio em farm.js, story.js, clock.js e production.js; diálogo em dialogue.js, orquestração em fazenda-deriva.js, renderer e câmera separados, entrada em controls.js, componentes UI em ui.js, sprites, efeitos e áudio em módulos próprios.
 - **Reutilização e escala:** preferir descritores, funções pequenas e componentes parametrizados a cópias de código. Novos mapas e instalações devem reutilizar sistemas existentes. Extrair módulos de domínio quando a complexidade justificar.
 - **Estado e efeitos:** regras não dependem de DOM, Canvas ou áudio; animações e sons observam resultados, sem decidir regras ou alterar a economia. Estado transitório visual não pertence ao save.
 - **Fluidez:** respeitar limites de mapa, evitar refazer camadas estáticas a cada quadro, interromper trabalho desnecessário em abas ocultas e considerar movimento reduzido. Som opcional, sem bloquear o jogo.
@@ -42,4 +42,4 @@ As versões de refinamento devem consolidar o que já existe antes de ampliar o 
 - 0.5.1 — Fluidez: câmera, tela cheia, controles, comércio em lote, componentes.
 - 0.5.2 — Identidade visual e experiência sensorial: sprites, efeitos, sons e ambiente.
 - 0.6.0 — Memórias da roça: interiores, presentes, caderno de memórias, histórias e São João.
-- 0.6.1 (planejada) — Refinamento da experiência narrativa e dos interiores após testes de jogo.
+- 0.6.1 — Ritmos da vila: relógio, rotinas, diálogo em grafo, interiores e extração do domínio de produção.

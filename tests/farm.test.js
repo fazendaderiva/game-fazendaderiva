@@ -70,7 +70,7 @@ test("cafezal produz novamente e pode ser removido",()=>{
 });
 test("migração v2 preserva recursos, posições e culturas",()=>{
   const s=farm.fresh();s.version=2;delete s.seeds.cafe;s.money=123;s.x=7;s.wood=4;s.stone=2;s.plots["3,7"]={type:"tomate",age:1,wet:true};
-  const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,6);assert.equal(m.money,123);assert.equal(m.x,7);assert.equal(m.wood,4);assert.equal(m.stone,2);assert.equal(m.seeds.cafe,0);assert.deepEqual(m.plots["3,7"],s.plots["3,7"]);assert.equal(s.version,2);
+  const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,7);assert.equal(m.money,123);assert.equal(m.x,7);assert.equal(m.wood,4);assert.equal(m.stone,2);assert.equal(m.seeds.cafe,0);assert.deepEqual(m.plots["3,7"],s.plots["3,7"]);assert.equal(s.version,2);
 });
 
 test("animais produzem só quando alimentados e cuidados; coleta não duplica",()=>{
@@ -95,7 +95,7 @@ test("despensa, cozinha e venda sem consumo em receita inválida",()=>{
 test("novas estações acessíveis, colisões e migração v3",()=>{
  const s=farm.fresh();for(const [kind,b] of Object.entries(farm.stations)){s.x=b.door;s.y=17;s.face="up";assert.equal(farm.action(s).kind,kind);assert.equal(farm.move(s,"up"),false);}
  s.x=7;s.y=12;s.money=200;s.version=3;delete s.stock;delete s.animals;delete s.keepHarvest;
- const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,6);assert.equal(m.x,7);assert.equal(m.money,200);assert.equal(m.animals.hen.length,0);assert.equal(m.keepHarvest,true);
+ const m=farm.migrate(s);assert.ok(farm.valid(m));assert.equal(m.version,7);assert.equal(m.x,7);assert.equal(m.money,200);assert.equal(m.animals.hen.length,0);assert.equal(m.keepHarvest,true);
 });
 
 test("viagem ida e volta e venda somente na vila",()=>{

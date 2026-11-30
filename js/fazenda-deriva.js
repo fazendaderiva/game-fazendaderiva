@@ -1,14 +1,16 @@
-import { createFarm } from "./farm.js?v=0.6.0";
-import { createRenderer } from "./renderer.js?v=0.6.0";
-import { createControls } from "./controls.js?v=0.6.0";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.0";
-import { createAudio } from "./audio.js?v=0.6.0";
-import { effectFor, effectProgress } from "./effects.js?v=0.6.0";
-import { drawPortrait } from "./sprites.js?v=0.6.0";
+import { createFarm } from "./farm.js?v=0.6.1";
+import { createRenderer } from "./renderer.js?v=0.6.1";
+import { createControls } from "./controls.js?v=0.6.1";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.1";
+import { createAudio } from "./audio.js?v=0.6.1";
+import { effectFor, effectProgress } from "./effects.js?v=0.6.1";
+import { drawPortrait } from "./sprites.js?v=0.6.1";
+import { TICK_MS } from "./clock.js?v=0.6.1";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.1";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world");
-  const SAVE="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
+  const SAVE="fazendaDeriva:v7",SIXTH="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
   const AUDIO_PREF="fazendaDeriva:audio";
@@ -24,7 +26,7 @@ import { drawPortrait } from "./sprites.js?v=0.6.0";
   let loadNotice="",storageFailed=false;
   function load(){
     try{const raw=localStorage.getItem(SAVE);if(raw){const s=JSON.parse(raw);if(farm.valid(s))return s;loadNotice="Save incompatível. Uma nova roça foi iniciada.";}
-      else {const previous=localStorage.getItem(LAST)||localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(THIRD)||localStorage.getItem(SECOND)||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso anterior foi trazido para a nova fazenda!";return migrated;}}}
+      else {const previous=localStorage.getItem(SIXTH)||localStorage.getItem(LAST)||localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(THIRD)||localStorage.getItem(SECOND)||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso anterior foi trazido para a nova fazenda!";return migrated;}}}
     }catch{loadNotice="Não foi possível ler o save. Uma nova roça foi iniciada.";}
     return farm.fresh();
   }
@@ -67,7 +69,8 @@ import { drawPortrait } from "./sprites.js?v=0.6.0";
   for(const [k,c] of Object.entries(farm.crops)){
     const b=document.createElement("button");b.type="button";b.dataset.seed=k;b.innerHTML=`<span>${cropIcons[k]} ${c.name}</span><b>0</b>`;b.addEventListener("click",()=>{if(locked())return;s.seed=k;selectTool("seed");});$("seeds").append(b);
   }
-  let stationKind=null,npcId=null;
+  let stationKind=null,npcId=null,conversation=null;
+  const typewriter=createTypewriter({instant:reducedMotion,write:text=>{$("npc-dialogue").textContent=text;updateContext();}});
   const dialogs=createDialogs({ids:["shop","station","npc","fair","journal","festival"],onOpen:()=>controls.clear()});
   function locked(){return sleeping||dialogs.locked();}
   function buyRows(){
@@ -161,6 +164,15 @@ import { drawPortrait } from "./sprites.js?v=0.6.0";
     if(!select.children.length){c.textContent="Nenhum produto disponível para presentear.";return;}
     c.append(select,button("Presentear",()=>perform("npc",()=>farm.gift(s,npcId,select.value))));
   }
+  function showSpeech(text,animate=true){typewriter.show(text,animate&&!$("npc-instant").checked);}
+  function conversationRows(){
+    const c=$("npc-choices");c.replaceChildren();
+    if(!conversation)return;
+    const node=conversation.node();
+    node.choices.forEach((choice,i)=>c.append(button(choice.label,()=>{if(conversation.choose(i)){showSpeech(conversation.node().text);conversationRows();sound("talk");}})));
+  }
+  function startConversation(id){conversation=createConversation(id,farm.talk(s,id));showSpeech(conversation.node().text);conversationRows();}
+  function renderClock(){ $("clock").textContent=farm.clockLabel(s.clock.minute);$("day-period").textContent=farm.periodLabel(s.clock.minute); }
   function renderNpc(){
     if(!npcId)return;
     const p=farm.residents[npcId],f=s.friends[npcId],o=p.order,status=farm.orderStatus(s,npcId);
@@ -171,10 +183,11 @@ import { drawPortrait } from "./sprites.js?v=0.6.0";
     else if(status==="accepted")c.append(button("Entregar encomenda",()=>perform("npc",()=>farm.deliverOrder(s,npcId)),s.stock[o.item]<o.qty));
     else c.textContent="Encomenda concluída nesta semana. Volte na próxima!";
     renderGifts();const story=$("npc-story");story.replaceChildren();
-    if(farm.canHear(s,npcId))story.append(button(s.story.memories.includes(npcId)?"Relembrar história":"Ouvir história",()=>{const msg=farm.hear(s,npcId);$("npc-dialogue").textContent=msg;change("npc","História registrada no caderno.");}));
+    if(farm.canHear(s,npcId))story.append(button(s.story.memories.includes(npcId)?"Relembrar história":"Ouvir história",()=>{const msg=farm.hear(s,npcId);conversation=null;conversationRows();showSpeech(msg);change("npc","História registrada no caderno.");}));
     else story.textContent="História disponível a partir de "+farm.storyThreshold+" pontos de amizade.";
   }
   function sync(){
+    renderClock();
     const cal=farm.calendar(s.day),w=farm.weatherFor(s.day),next=farm.weatherFor(s.day+1);
     $("day").textContent=s.day;$("season").textContent=cal.season==="chuvas"?"Tempo das chuvas":"Tempo da seca";
     $("season-date").textContent=`Ano ${cal.year} · ${cal.date}/14`;$("season-progress").value=cal.date;
@@ -200,7 +213,7 @@ import { drawPortrait } from "./sprites.js?v=0.6.0";
     const interaction=farm.interaction(s),energyBefore=s.energy,r=farm.action(s);
     if(r.kind==="travel"){arrived();return;}
     startEffect(interaction,energyBefore);
-    if(r.kind==="npc"){npcId=r.id;dialogs.open("npc",()=>{$("npc-message").textContent="";$("npc-dialogue").textContent=farm.talk(s,npcId);drawPortrait($("npc-portrait"),npcId);renderNpc();sound("talk");});sync();save();return;}
+    if(r.kind==="npc"){npcId=r.id;dialogs.open("npc",()=>{$("npc-message").textContent="";startConversation(npcId);drawPortrait($("npc-portrait"),npcId);renderNpc();sound("talk");});sync();save();return;}
     if(r.kind==="memory"){const msg=farm.remember(s,r.id);tell(msg);openJournal();sync();save();sound("talk");return;}
     if(r.kind==="festival"){dialogs.open("festival",()=>{$("festival-message").textContent="";festivalRows();});return;}
     if(r.kind==="fair"){dialogs.open("fair",()=>{$("fair-message").textContent="";marketRows("fair-stock",true);});return;}
@@ -212,7 +225,10 @@ import { drawPortrait } from "./sprites.js?v=0.6.0";
     }
     tell(r.message);sync();save();
   }
-  $("npc").addEventListener("close",()=>{npcId=null;redraw();});
+  $("npc").addEventListener("close",()=>{typewriter.stop();conversation=null;npcId=null;redraw();});
+  $("npc-skip").addEventListener("click",()=>typewriter.finish());
+  try{$("npc-instant").checked=localStorage.getItem("fazendaDeriva:instantText")==="on"||reducedMotion;}catch{$("npc-instant").checked=reducedMotion;}
+  $("npc-instant").addEventListener("change",()=>{if($("npc-instant").checked)typewriter.finish();try{localStorage.setItem("fazendaDeriva:instantText",$("npc-instant").checked?"on":"off");}catch{}});
   $("station").addEventListener("close",()=>{stationKind=null;});
   $("act").addEventListener("click",act);
   $("journal-open").addEventListener("click",()=>{if(!locked())openJournal();});
@@ -225,4 +241,5 @@ import { drawPortrait } from "./sprites.js?v=0.6.0";
   for(const event of ["pointerdown","keydown"])document.addEventListener(event,()=>{if(audio.isEnabled())void audio.unlock();},{capture:true});
   document.addEventListener("visibilitychange",()=>{syncAudio();if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;motion=null;effect=null;}else redraw();});
   audioButton();sync();if(loadNotice)tell(loadNotice);save();
+  setInterval(()=>{if(document.hidden||locked())return;if(farm.tick(s)){renderClock();redraw();save();}},TICK_MS);
 })();
