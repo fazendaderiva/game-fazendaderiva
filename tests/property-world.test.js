@@ -1,3 +1,4 @@
+import { fencedProperty,gatePixels } from "../js/property-map.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPropertyFarm,propertyPlotMap,propertyObjectMap,convertPropertySave,parsePropertyImport } from "../js/property-world.js";
@@ -83,4 +84,44 @@ test("renderer e minimapa trocam áreas e reutilizam chunks (Canvas simulado)",(
   travel(s,"exit-player-farm");r.draw(s,null,20);mini.draw(s);assert.ok(alloc>first);assert.equal(mini.stats().rebuilds,2);assert.ok(r.cacheStats().size<=48);
   travel(s,"enter-player-farm");r.draw(s,null,30);mini.draw(s);assert.equal(mini.stats().rebuilds,3);
  }finally{if(original===undefined)delete globalThis.document;else globalThis.document=original;}
+});
+
+test("perímetro reutilizável: quatro orientações, uma única abertura, arte sem barreira no centro",()=>{
+ for(const side of ["north","south","east","west"]){
+  const r=fencedProperty(48,40,{side,offset:11});
+  const expected={north:[11,2,"up"],south:[11,37,"down"],east:[45,11,"right"],west:[2,11,"left"]}[side];
+  assert.deepEqual([r.gate.x,r.gate.y,r.face],expected);
+  const solid=(x,y)=>r.fences.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
+  for(let y=2;y<=37;y++)for(let x=2;x<=45;x++)if(x===2||x===45||y===2||y===37)assert.equal(solid(x,y),x!==r.gate.x||y!==r.gate.y,side+" "+x+","+y);
+  const pixels=gatePixels(r.face);
+  assert.ok(pixels.every(p=>p.x>=0&&p.y>=0&&p.x+p.w<=24&&p.y+p.h<=24&&p.w>0&&p.h>0));
+  for(const p of pixels.filter(p=>p.color!=="#d9c09a"&&p.color!=="#bdab80"))assert.ok(r.face==="left"||r.face==="right"?p.y+p.h<=5||p.y>=19:p.x+p.w<=5||p.x>=19,"vão central deve ficar livre");
+ }
+ assert.deepEqual(fencedProperty(48,40,23).gate,{x:23,y:37});
+ assert.throws(()=>fencedProperty(48,40,{side:"east",offset:2}));
+});
+test("porteira nordeste: conexão leste/oeste, acesso conectado sem ramal antigo",()=>{
+ const s=farm.fresh(),leave=farm.portals.find(p=>p.id==="exit-player-farm"),enter=farm.portals.find(p=>p.id==="enter-player-farm");
+ assert.deepEqual([leave.x,leave.y,leave.face],[45,11,"right"]);assert.deepEqual([enter.x,enter.y,enter.face],[13,22,"left"]);
+ assert.equal(leave.destination.face,"right");assert.equal(enter.destination.face,"left");
+ for(let x=22;x<=45;x++)assert.equal(farm.world.terrain("farm",x,11),"path");
+ for(let x=13;x<=20;x++)assert.equal(farm.world.terrain("lopes",x,22),"path");
+ assert.notEqual(farm.world.terrain("lopes",17,27),"path");assert.ok(farm.world.staticBlocked("farm",23,37));
+ travel(s,"exit-player-farm");assert.deepEqual([s.x,s.y,s.face],[13,22,"right"]);
+ const path=findPath(s,(x,y)=>x===46&&y===22,(x,y)=>farm.blocked(s,x,y)||farm.world.terrain("lopes",x,y)!=="path",9856);assert.ok(path);
+ travel(s,"enter-player-farm");assert.deepEqual([s.x,s.y,s.face],[45,11,"left"]);
+});
+test("v9 antigo: salva na antiga porteira sul ou onde entrou a nova cerca, sem perder progresso",()=>{
+ for(const [area,x,y,expected] of [["farm",23,37,[23,36]],["lopes",13,24,[14,22]]]){
+  const s=farm.fresh();Object.assign(s,{area,x,y,money:721});s.stock.queijo=4;s.nature.seen.push("birds");
+  const raw=JSON.stringify(s);assert.equal(farm.valid(s),false);
+  const result=parsePropertyImport(exportSave(s),farm);assert.ok(result.ok,result.error);assert.equal(result.backupSuffix,":before-0.7.2");
+  assert.deepEqual([result.state.x,result.state.y],expected);assert.ok(farm.valid(result.state));assert.equal(result.state.version,9);
+  const {x:a,y:b,face:c,...old}=s,{x:d,y:e,face:f,...next}=result.state;assert.deepEqual(next,old);assert.equal(JSON.stringify(s),raw);
+  const db=new Map([[LOPES_SAVE,raw]]),store={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
+  assert.equal(loadLopesRelease(store,farm).blocked,false);assert.equal(db.get(LOPES_SAVE+":before-0.7.2"),raw);assert.equal(db.get(LOPES_SAVE),raw);
+  const denied={getItem:k=>db.get(k)??null,setItem(){throw Error("quota");}};assert.ok(loadLopesRelease(denied,farm).blocked);
+ }
+ const s=farm.fresh();s.money=444;const r=parsePropertyImport(exportSave(s),farm);assert.deepEqual(r.state,s);assert.equal(r.upgraded,undefined);
+ assert.equal(parsePropertyImport(exportSave({...s,x:23,y:37,money:-1}),farm).ok,false);
 });
