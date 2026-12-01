@@ -1,3 +1,4 @@
+import { overviewTiles, terrainColor } from "./overview.js?v=0.6.3";
 import { visibleChunks, createChunkCache } from "./chunks.js?v=0.6.3";
 import { overlaps } from "./world.js?v=0.6.3";
 import { tileAt } from "./navigation.js?v=0.6.3";
@@ -7,7 +8,7 @@ import { effectProgress, particles, rainDrops } from "./effects.js?v=0.6.3";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const T=tile,cache=createChunkCache(48);
-  const screen=canvas.getContext("2d");let ctx=screen,s,dirty=true,mode="follow",view=null,worldWidth,worldHeight,map;
+  const screen=canvas.getContext("2d");let ctx=screen,s,dirty=true,mode="follow",view=null,worldWidth,worldHeight,map,overviewBuffer=null;
   const intersects=(b,c,pad=1)=>overlaps({x:b.x-pad,y:b.y-pad,w:(b.w??1)+pad*2,h:(b.h??1)+pad*2},c);
   canvas.width=384;canvas.height=264;
   screen.imageSmoothingEnabled=false;
@@ -179,12 +180,25 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     if(lastArea!==state.area||s!==state){npcFrames={};lastArea=state.area;}
     if(s!==state||s?.area!==state.area||map?.id!==state.area)dirty=true;
     s=state;map=farm.map(s.area);worldWidth=map.width*T;worldHeight=map.height*T;
-    if(dirty){cache.clear();dirty=false;}
+    if(dirty){cache.clear();overviewBuffer=null;dirty=false;}
     const pos=motionPosition(s,reducedMotion?null:motion,now);
     view=cameraView({worldWidth,worldHeight,width:canvas.width,height:canvas.height,x:(pos.x+.5)*T,y:(pos.y+.5)*T,mode});
     ctx=screen;ctx.setTransform(1,0,0,1,0,0);rect(0,0,canvas.width,canvas.height,"#263b2e");
     ctx.save();ctx.translate(view.offsetX,view.offsetY);ctx.scale(view.scale,view.scale);ctx.imageSmoothingEnabled=false;
-    for(const chunk of visibleChunks(map,view,T)){
+    if(mode==="overview"&&view.scale<.25){
+      // Panorama distante: resolução limitada ao viewport, sem preencher o cache
+      // de chunks com um mundo inteiro. Marcadores/personagens seguem dinâmicos.
+      if(!overviewBuffer){
+        const image=document.createElement("canvas"),scale=Math.min(canvas.width/map.width,canvas.height/map.height,1);
+        image.width=Math.max(1,Math.ceil(map.width*scale));image.height=Math.max(1,Math.ceil(map.height*scale));
+        const c=image.getContext("2d");
+        for(const t of overviewTiles(farm,s,{staticOnly:true,maxAxis:192})){
+          c.fillStyle=terrainColor(t);c.fillRect(t.x*image.width/map.width,t.y*image.height/map.height,t.w*image.width/map.width,t.h*image.height/map.height);
+        }
+        overviewBuffer=image;
+      }
+      ctx.drawImage(overviewBuffer,0,0,worldWidth,worldHeight);
+    }else for(const chunk of visibleChunks(map,view,T)){
       const buffer=cache.get(chunk.key,()=>drawChunk(chunk));ctx=screen;ctx.drawImage(buffer,chunk.x*T,chunk.y*T);
     }
     const i=farm.interaction(s),[tx,ty]=farm.target(s);
@@ -195,7 +209,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     const phase=reducedMotion?0:now/400;
     // Pequenos detalhes ambientais, sem alterar colisões ou estado persistido.
     if(s.area==="village"){
-      const x=10*T,y=10*T;
+      const x=(map.fountain.x+1)*T,y=(map.fountain.y+1)*T;
       for(let j=0;j<3;j++){const p=(phase+j/3)%1;rect(x-1-j*2,y-2-p*12,2,2,"#d6eef0");rect(x+2+j*2,y-2-p*12,2,2,"#d6eef0");}
     }else if(s.area==="farm"&&!farm.rainy(farm.weatherFor(s.day))){
       for(let j=0;j<3;j++){const x=(2+j*7)*T+10+Math.sin(phase+j)*7,y=(5+j*2)*T+Math.cos(phase*1.7+j)*4;rect(x-2,y,2,2,"#f1d783");rect(x+1,y,2,2,"#f8e7b5");}
