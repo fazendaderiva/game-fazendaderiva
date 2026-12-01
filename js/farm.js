@@ -1,16 +1,16 @@
-import { createNature,natureGoods } from "./nature.js?v=0.7.0";
-import { createWorld, contains, tileKey } from "./world.js?v=0.7.0";
-import { worldContent } from "./world-content.js?v=0.7.0";
-import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.7.0";
-import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.7.0";
-import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.7.0";
+import { createNature,natureGoods } from "./nature.js?v=0.7.1";
+import { createWorld, contains, tileKey } from "./world.js?v=0.7.1";
+import { worldContent } from "./world-content.js?v=0.7.1";
+import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.7.1";
+import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.7.1";
+import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.7.1";
 // Fazenda Deriva v0.6.3 — regras independentes da interface.
 export function createFarm(content=worldContent){
   const world=createWorld(content),{width:W,height:H}=world.dimensions("farm"); // compatibilidade de consumidores anteriores
   const dimensions=area=>world.dimensions(area),map=area=>world.get(area),isRoom=area=>map(area)?.kind==="interior";
-  const natureNodes=map("farm").natureNodes??[],goods=natureNodes.length?{...baseGoods,...natureGoods}:baseGoods;
+  const communityArea=content.find(m=>m.npcSchedules)?.id??"village",communityMap=map(communityArea),routines=communityMap.npcSchedules??schedules;
+  const natureNodes=communityMap.natureNodes??[],goods=natureNodes.length?{...baseGoods,...natureGoods}:baseGoods;
   const saveVersion=map("farm").saveVersion??7;
-  const communityArea=map("farm").npcSchedules?"farm":"village",communityMap=map(communityArea),routines=communityMap.npcSchedules??schedules;
   const stations=map("farm").stations,villageBuildings=map("village").buildings;
   const residents={
     ze:{name:"Seu Zé",role:"Comerciante",x:12,y:6,color:"#b97548",lines:["Bão demais ver ocê por aqui! A venda agora fica na vila.","Quem planta com paciência colhe boas histórias.","Se precisar de sementes, minha venda está logo ali."],order:{item:"milho",qty:2,reward:32}},
@@ -44,7 +44,7 @@ export function createFarm(content=worldContent){
     if(calendar(day).season==="chuvas")return u<.1?"storm":u<.55?"rain":u<.75?"cloud":"sun";
     return u<.02?"storm":u<.12?"rain":u<.35?"cloud":"sun";
   }
-  const nature=natureNodes.length?createNature(world,"farm",natureNodes,spend,weatherFor):null;
+  const nature=natureNodes.length?createNature(world,communityArea,natureNodes,spend,weatherFor):null;
   const rainy=w=>w==="rain"||w==="storm";
   const irrigationCost=s=>calendar(s.day).season==="seca"&&weatherFor(s.day)==="sun"?7:5;
   const villageSolid=(x,y)=>villageBlocked(x,y)||(map("village").npcReserved??[]).some(p=>p.x===x&&p.y===y);
@@ -85,7 +85,7 @@ export function createFarm(content=worldContent){
     }
 
     const natural=nature?.interaction(s,x,y);if(natural)return natural;
-    if(map(s.area)?.kind!=="farm")return null;
+    if(s.area!=="farm")return null;
     for(const [kind,b] of Object.entries(map(s.area).stations??{}))if(s.x===b.door&&s.y===b.y+b.h&&s.face==="up")return result(kind,b.name);
     if(!inside(x,y)||building(x,y))return null;
     const o=s.objects[k],p=s.plots[k],has=Object.hasOwn(s.plots,k);
@@ -107,7 +107,7 @@ export function createFarm(content=worldContent){
     if(s.area==="village"){
       return {message:"Explore a praça, converse com os moradores ou visite a venda."};
     }
-    if(map(s.area)?.kind!=="farm"||!inside(x,y)||building(x,y))return {message:"Não há como interagir aqui."};
+    if(s.area!=="farm"||!inside(x,y)||building(x,y))return {message:"Não há como interagir aqui."};
     const o=s.objects[k],p=s.plots[k],has=Object.hasOwn(s.plots,k);
     if(o){
       const right=o==="tree"?"axe":"pick";
