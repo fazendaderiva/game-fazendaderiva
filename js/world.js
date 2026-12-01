@@ -10,6 +10,7 @@ export function createWorld(descriptors){
     const m=JSON.parse(JSON.stringify(raw));
     if(typeof m.id!=="string"||!m.id||maps.has(m.id)||!Number.isSafeInteger(m.width)||!Number.isSafeInteger(m.height)||m.width<1||m.height<1||m.width>4096||m.height>4096)throw Error("Mapa inválido: "+m.id);
     if(typeof m.base!=="string"||typeof m.kind!=="string"||!inside(m,m.spawn?.x,m.spawn?.y))throw Error("Base ou spawn inválido: "+m.id);
+    for(const layer of m.layers??[])if(typeof layer.type!=="string"||!Array.isArray(layer.regions))throw Error("Camada inválida: "+m.id);
     for(const r of [...(m.layers??[]).flatMap(l=>l.regions),...(m.solids??[]),...(m.walkable??[]),...(m.fields??[]),...(m.buildings??[])]){
       if(![r.x,r.y,r.w,r.h].every(Number.isSafeInteger)||r.w<1||r.h<1||!inside(m,r.x,r.y)||!inside(m,r.x+r.w-1,r.y+r.h-1))throw Error("Geometria inválida: "+m.id);
     }
@@ -20,17 +21,20 @@ export function createWorld(descriptors){
     }
     for(const f of m.fixtures??[]){const k=tileKey(f.x,f.y);if(fixtureTiles.has(k))throw Error("Móveis sobrepostos");fixtureTiles.add(k);}
     for(const e of [...(m.objects??[]),...(m.initialPlots??[]),...(m.npcReserved??[])])if(!inside(m,e.x,e.y))throw Error("Ponto fora do mapa: "+m.id);
+    for(const p of m.initialPlots??[])if(!(m.fields??[]).some(r=>contains(r,p.x,p.y)))throw Error("Canteiro fora de área cultivável: "+m.id);
+    for(const key of ["objects","initialPlots"]){const seen=new Set();for(const p of m[key]??[]){const k=tileKey(p.x,p.y);if(seen.has(k))throw Error("Ponto duplicado: "+m.id);seen.add(k);}}
     maps.set(m.id,m);
   }
   const get=id=>maps.get(id);
   const staticBlocked=(id,x,y)=>{const m=get(id);return !inside(m,x,y)||!!(m.walkable&&!m.walkable.some(r=>contains(r,x,y)))||(m.solids??[]).some(r=>contains(r,x,y))||(m.fixtures??[]).some(f=>f.x===x&&f.y===y);};
+  const initialBlocked=(id,x,y)=>staticBlocked(id,x,y)||(get(id)?.objects??[]).some(o=>o.x===x&&o.y===y);
   const allPortals=[];
   for(const m of maps.values()){
-    if(staticBlocked(m.id,m.spawn.x,m.spawn.y)||(m.objects??[]).some(o=>o.x===m.spawn.x&&o.y===m.spawn.y))throw Error("Spawn bloqueado: "+m.id);
+    if(initialBlocked(m.id,m.spawn.x,m.spawn.y))throw Error("Spawn bloqueado: "+m.id);
     const origins=new Set();
     for(const p of m.portals??[]){
       const k=tileKey(p.x,p.y)+":"+p.face,d=p.destination;
-      if(typeof p.id!=="string"||!p.id||portalIds.has(p.id)||origins.has(k)||p.area!==m.id||!faces.includes(p.face)||staticBlocked(m.id,p.x,p.y)||!d||staticBlocked(d.area,d.x,d.y)||(d.face!==undefined&&!faces.includes(d.face)))throw Error("Portal inválido: "+p.id);
+      if(typeof p.id!=="string"||!p.id||portalIds.has(p.id)||origins.has(k)||p.area!==m.id||!faces.includes(p.face)||initialBlocked(m.id,p.x,p.y)||!d||initialBlocked(d.area,d.x,d.y)||(d.face!==undefined&&!faces.includes(d.face)))throw Error("Portal inválido: "+p.id);
       origins.add(k);portalIds.add(p.id);allPortals.push(p);
     }
   }
