@@ -1,13 +1,13 @@
-import { gatePixels } from "./property-map.js?v=0.7.2";
-import { drawTerrainTile } from "./terrain-render.js?v=0.7.2";
-import { drawBuilding } from "./buildings.js?v=0.7.2";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.7.2";
-import { visibleChunks, createChunkCache } from "./chunks.js?v=0.7.2";
-import { overlaps } from "./world.js?v=0.7.2";
-import { tileAt } from "./navigation.js?v=0.7.2";
-import { cameraView, project, motionPosition } from "./camera.js?v=0.7.2";
-import { drawCharacter } from "./sprites.js?v=0.7.2";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.7.2";
+import { gatePixels } from "./property-map.js?v=0.8.0-alpha.1";
+import { drawTerrainTile } from "./terrain-render.js?v=0.8.0-alpha.1";
+import { drawBuilding } from "./buildings.js?v=0.8.0-alpha.1";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.8.0-alpha.1";
+import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.0-alpha.1";
+import { overlaps } from "./world.js?v=0.8.0-alpha.1";
+import { tileAt } from "./navigation.js?v=0.8.0-alpha.1";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.8.0-alpha.1";
+import { drawCharacter } from "./sprites.js?v=0.8.0-alpha.1";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.0-alpha.1";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const T=tile,cache=createChunkCache(48);
@@ -175,7 +175,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         if(map.kind==="farm")for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);if(intersects({x,y},chunk))object(x,y,type);}
       }
       for(const p of map.portals??[])if((!p.actionOnly||map.layout)&&intersects(p,chunk)){
-        if(p.id==="enter-player-farm"||p.id==="exit-player-farm"){
+        if(p.gate||p.id==="enter-player-farm"||p.id==="exit-player-farm"){
           for(const r of gatePixels(p.face))rect(p.x*T+r.x*T/24,p.y*T+r.y*T/24,r.w*T/24,r.h*T/24,r.color);
         }else{rect(p.x*T,p.y*T,T,T,"#caa373");rect(p.x*T+1,p.y*T+3,T-2,17,"#997a49");sign(p.x*T+12,p.y*T+15,{right:"→",left:"←",up:"↑",down:"↓"}[p.face]);}
       }
