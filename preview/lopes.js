@@ -1,7 +1,7 @@
-import { lopesContent } from "../js/lopes-content.js?v=4";
-import { createBlockout,createBlockoutRenderer,blockoutColors } from "../js/blockout.js?v=7";
-import { conditionFor } from "../js/buildings.js?v=4";
-import { createControls } from "../js/controls.js?v=0.6.3";
+import { lopesContent } from "../js/lopes-content.js?v=0.7.0";
+import { createBlockout,createBlockoutRenderer,blockoutColors } from "../js/blockout.js?v=0.7.0";
+import { conditionFor } from "../js/buildings.js?v=0.7.0";
+import { createControls } from "../js/controls.js?v=0.7.0";
 const $=id=>document.getElementById(id),canvas=$("world"),model=createBlockout(lopesContent),renderer=createBlockoutRenderer(canvas,model);
 let route=[],timer=null,goal=null,steps=0;
 function notice(text){$("status").textContent=text;}
