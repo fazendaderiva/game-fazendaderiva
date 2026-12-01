@@ -37,13 +37,14 @@ const farm={
 // Mantém todos os POIs, travessias e demais edifícios. Retira só a casa e a
 // mancha de cultivo inicial; a faixa entre a porteira e a estrada volta a ser rural.
 const isHouse=b=>b.id==="farm-house";
+const entranceFences=[rect(12,21,5,1),rect(18,21,5,1)];
 const community={
  ...lopesContent,id:"lopes",name:"Lopes",kind:"outdoor",layout:"community",spawn:communityGate,
  natureNodes:old.natureNodes,npcSchedules:old.npcSchedules,eventSchedules:old.eventSchedules,fair:old.fair,festival:old.festival,
  npcReserved:old.npcReserved,
  buildings:lopesContent.buildings.filter(b=>!isHouse(b)),
- solids:lopesContent.solids.filter(b=>!isHouse(b)),
- layers:lopesContent.layers.map(l=>({...l,regions:l.regions.filter(r=>!isHouse(r)&&!(l.type==="field"&&r.x===11&&r.y===25&&r.w===12&&r.h===8))})),
+ solids:[...lopesContent.solids.filter(b=>!isHouse(b)),...entranceFences],
+ layers:[...lopesContent.layers.map(l=>({...l,regions:l.regions.filter(r=>!isHouse(r)&&!(l.type==="field"&&r.x===11&&r.y===25&&r.w===12&&r.h===8))})),{type:"fence",regions:entranceFences}],
  points:lopesContent.points.map(p=>p.id==="player-farm"?{...p,name:"Porteira da Fazenda Deriva",description:"Acesso à propriedade em mapa próprio.",kind:"gate"}:p),
  portals:[...old.portals.filter(p=>p.destination.area!=="home").map(p=>({...p,area:"lopes"})),...portals.filter(p=>p.area==="lopes")]
 };
@@ -67,6 +68,7 @@ export function convertPropertySave(oldState,nextFarm=createPropertyFarm()){
     s.area="lopes";if(nextFarm.blocked(s,s.x,s.y))Object.assign(s,communityGate,{face:"down"});
    }
   }
+  if(Object.values(s.clock.npcs).some(p=>nextFarm.world.staticBlocked("lopes",p.x,p.y)))s.clock=nextFarm.clockFor(s,s.clock.minute);
   if(!nextFarm.valid(s))return {ok:false,error:"A migração da propriedade não passou na validação."};
   return {ok:true,state:s,upgraded:true};
  }catch(e){return {ok:false,error:"Falha na migração: "+e.message};}
