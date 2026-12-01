@@ -11,7 +11,7 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | 0.6.1 | Ritmos da vila | Relógio, rotinas, diálogo, produção modular | Baseline entregue |
 | 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Entregue; CI aprovado |
 | 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Entregue; CI aprovado |
-| 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | Blockout experimental em revisão |
+| 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | Alpha 1 funcional em revisão |
 | 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Horizonte |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
 | 0.10.0 | Além dos Lopes | Ermida física, mobilidade regional, festa e conexões | Horizonte |
@@ -63,6 +63,10 @@ Primeira entrega vertical: propriedade inicial -> caminho -> núcleo comunitári
 Lopes exterior contínuo, interiores independentes, Serra e água como elementos estruturantes. Encomendas regionais simples podem sustentar itens essenciais antes da agropecuária física, sem deslocamentos obrigatórios. Adiar restauração completa, economia de agentes, transporte avançado e festivais grandes.
 
 Aceite: percursos reais de gameplay medidos, objetivos acessíveis, caminhos legíveis, travessias/retorno seguros, renderização fluida, progressão anterior preservada, assets autorais ou licenciados. Teste manual de uma jornada completa de produção/comércio/exploração. Publicar como expansão só após verificar regressões.
+
+### Integração incremental — alpha 1
+
+[Recorte funcional e migração experimental](LOPES_INTEGRACAO.md): agricultura, produção, casa, venda, igreja e save v8 isolado. Os 27 pontos e 13 construções anteriores permanecem; três instalações foram adicionadas na propriedade inicial. Não substitui a versão estável. Próximos ciclos: NPCs e rotinas no núcleo, feira e festividades, recursos naturais, playtest em navegador e migração de publicação. A v0.7.0 não está lançada.
 
 ## 6. Horizontes de expansão
 
