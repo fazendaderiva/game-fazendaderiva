@@ -1,0 +1,88 @@
+# Roadmap — Da fazenda ao território
+
+Revisão 0.1 — 01/12/2026. Baseline v0.6.1. Ordem de trabalho proposta, sem datas ou compromisso rígido de escopo. Mudanças maiores exigem revisão dos documentos afetados.
+
+A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor para expansão; patch para refinamento, estabilidade e arquitetura. Esquema do save independente. Não crescer conteúdo antes da base necessária.
+
+## 1. Sequência de releases
+
+| Versão | Nome de trabalho | Objetivo | Estado |
+| --- | --- | --- | --- |
+| 0.6.1 | Ritmos da vila | Relógio, rotinas, diálogo, produção modular | Baseline entregue |
+| 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Planejada |
+| 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Planejada |
+| 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | Planejada |
+| 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Horizonte |
+| 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
+| 0.10.0 | Além dos Lopes | Ermida física, mobilidade regional, festa e conexões | Horizonte |
+| 1.0.0 | Um lugar para chamar de lar | Experiência inicial coesa e estável | Horizonte |
+
+Divinópolis explorável e ferrovia completa não têm release definida. Referências e serviços remotos podem entrar antes de seus mapas físicos. Festas, cavalos e campeonato podem ser fatiados após seus pré-requisitos; não prometer tudo em uma release. A cada expansão, quantos patches forem necessários.
+
+## 2. Pré-produção (etapa atual)
+
+- Consolidar GDD, World Design, Systems Design e Roadmap.
+- Manter cartografia original privada; preparar inventário funcional e topologia anonimizados.
+- Definir croqui autoral, nomenclatura ficcional, escopo de cada recorte, questões de licença e privacidade.
+- Validar a proposta com o autor antes de congelar decisões de escala, calendário ou arte.
+
+Saída: visão e prioridades revisadas, sem alteração de gameplay, e documentação vinculada ao README.
+
+## 3. v0.6.2 — Preparando o terreno
+
+Escopo-alvo, priorizado; dividir em mais patches se necessário:
+1. CI: executar suite real Node em PR, sem disparos duplicados; baseline desktop/móvel, save e acessibilidade.
+2. Inventário visual e diário de atividades, reaproveitando catálogo, despensa, memórias e encomendas.
+3. Configurações: preferências atuais, texto, câmera, backup/exportação e importação validada.
+4. Interação inteligente por clique/toque compartilhando busca de caminhos dos NPCs; manter controles atuais.
+5. Minimapa dos mapas existentes, preparado para consumir descritores.
+
+Fora do escopo: novos territórios, grandes eventos e refazer economia. Aceite: regras existentes passam, jogo navegável por teclado/toque, clique cancelável, dados inválidos não sobrescrevem save, minimapa consistente; testar navegação real.
+
+## 4. v0.6.3 — Fundamentos do território
+
+- Extrair registro de mapas, descritores de terreno, dimensões próprias, camadas, colisões, entidades e portais.
+- Migrar fazenda/vila/interiores atuais sem regressão antes de expandir.
+- Introduzir chunks técnicos, renderização da área visível, cache com limites e navegação entre chunks; simulação distante discreta. Medir desempenho em mapa sintético antes de fixar tamanho de chunk.
+- Validar conteúdo, spawns, IDs, destinos de portais, dimensões e geometrias.
+- Especificar estratégia de migração de saves e parcelas; preservar backup e testar versões anteriores.
+- Estudar pipeline autoral/JSON e eventual Tiled sem obrigar dependências.
+
+Aceite: mapas existentes funcionam na nova abstração; mapa sintético maior não quebra câmera/colisões/pathfinding; ida e volta de portais; migração testada; benchmark documentado; sem perda de estado. Não ampliar mapa real antes de cumprir esse gate.
+
+## 5. Prévia territorial e v0.7.0 — Pelos caminhos dos Lopes
+
+Dependências: motor territorial validado, croqui autoral, regras de privacidade/licença, estratégia de migração.
+
+Primeira entrega vertical: propriedade inicial -> caminho -> núcleo comunitário -> travessia -> área natural. Venda local, igreja, antiga escola, centro social e esporte como pontos reconhecíveis, com funções existentes preservadas. Representar acesso e atividades produtivas sem simular todas as fazendas ainda. Introduzir um recurso natural coletável com reposição; pesca somente se caber com qualidade. Reservar saídas para Ermida e outras comunidades sem prometer destinos já jogáveis.
+
+Lopes exterior contínuo, interiores independentes, Serra e água como elementos estruturantes. Encomendas regionais simples podem sustentar itens essenciais antes da agropecuária física, sem deslocamentos obrigatórios. Adiar restauração completa, economia de agentes, transporte avançado e festivais grandes.
+
+Aceite: percursos reais de gameplay medidos, objetivos acessíveis, caminhos legíveis, travessias/retorno seguros, renderização fluida, progressão anterior preservada, assets autorais ou licenciados. Teste manual de uma jornada completa de produção/comércio/exploração. Publicar como expansão só após verificar regressões.
+
+## 6. Horizontes de expansão
+
+- 0.8: primeiro produtor independente e rede comercial pequena; primeiro projeto de mutirão no centro social; depois ampliar perfis e reciprocidade. Depende de transações e simulação agregada.
+- 0.9: escola como arco de memória, acervo com perspectivas, saberes e motor de eventos; decidir calendário de 84 dias após protótipo e migração. Introduzir eventos locais em recortes.
+- 0.10: Ermida com agropecuária, duas rotas e núcleo central; primeiro festival regional em recorte (Santo Antônio), mobilidade gradual; leilão depende de economia e inventário, parque depende de motor de eventos. Campeonato e ferrovia podem vir em ciclos próprios.
+- 1.0: consolidar narrativa, balanceamento, acessibilidade, testes, desempenho, arte e documentação. Não exige implementar todas as ideias do horizonte.
+
+## 7. Registro de decisões e riscos
+
+| Assunto | Diretriz atual | Pendência |
+| --- | --- | --- |
+| Cartografia | Fidelidade territorial, liberdade lúdica; sem KML privado no Git | Croqui autoral, atribuição/licença, ficcionalização |
+| Agropecuária | Manter em Ermida | Catálogo, encomendas e preços |
+| Mundo | Arquitetura híbrida | Escala, chunks, métricas e ferramentas |
+| Calendário | Manter 28 dias no baseline | Protótipo 84 dias, balanceamento/migração |
+| Comunidade | Mutirão e NPCs com agência | Regras e primeira entrega vertical |
+| Transporte | Caminhada primeiro | Prioridade e custo dos demais meios |
+| Memórias | Relatos e perspectivas | Arcos, verificação histórica e cuidado com pessoas reais |
+
+Riscos: escopo excessivo, mapa vazio, tempo de deslocamento, performance, regressão de save, dados/nomes privados, duplicação de regras. Mitigar com recortes verticais, testes, conteúdo orientado a dados, feedback do autor, e revisão antes de cada expansão.
+
+## 8. Gate permanente de entrega
+
+Revisar escopo e dependências; executar npm test em Node e registrar resultado real; validar em navegador, foco, teclado/toque, performance e save; atualizar documentação, versão e cache quando houver release de código; PR revisada antes de merge. Mudanças só de documentação não incrementam versão nem esquema do save. Explicitar testes não executados. Revisar documentos vivos quando uma hipótese for confirmada, alterada ou descartada.
+
+Ver [GDD](GAME_DESIGN.md), [World Design](WORLD_DESIGN.md), [Systems Design](SYSTEMS_DESIGN.md) e [Desenvolvimento](DESENVOLVIMENTO.md).
