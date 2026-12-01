@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.7.2 — Da porteira para dentro: acesso nordeste.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.8.0-alpha.1 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
@@ -19,6 +19,10 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 ## Prévia territorial dos Lopes
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
+
+## O que mudou na 0.8 Alpha 1
+
+Visite a Horta norte e a Fazenda leiteira sul pelas entradas correspondentes nos Lopes. Ambas possuem mapa próprio, balcão de comércio, caixa e estoque. A horta colhe tomate e capim; a fazenda compra capim da horta e produz leite. A cada manhã os produtores vendem pequenas quantidades a uma demanda regional agregada, independentemente de visitas. Use E ou clique no balcão para negociar; consulte o Diário de atividades para acompanhar a rede. O save v10 migra o v9 com backup; as versões anteriores também são aceitas. [Economia dos vizinhos](docs/PRODUTORES.md). Alpha, não lançamento final; mutirão e outros produtores ficam para os próximos recortes.
 
 ## O que mudou na 0.7.2
 
