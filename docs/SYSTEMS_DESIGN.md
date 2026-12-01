@@ -101,3 +101,7 @@ Rede de quatro produtores, reciprocidade e projeto comunitário integrados ao ca
 ## Contratos de evolução narrativa e comunitária
 
 O registro de comunidades v0.8.1 indexa áreas e identidades sem alterar o save. As próximas versões introduzem eventos semânticos, memórias e marcos; efeitos são propostas tipadas, aplicadas pelo domínio de modo idempotente e limitado. Não enviar save integral nem dados pessoais a provedores. A simulação social multiárea permanece futura. Ver [Comunidades](COMUNIDADES.md) e [Narrative Design](NARRATIVE_DESIGN.md).
+
+## Registro semântico inicial (0.8.2)
+
+O domínio registra fatos confirmados em um log local de janela limitada, com tipo, sujeito, ator, área/comunidade, dia, minuto e sequência. A UI registra escolhas pelo grafo de diálogo através da API de domínio e salva imediatamente; não interpreta textos de sucesso. Ver [contrato](EVENTOS_SEMANTICOS.md). Não há memória comportamental consolidada, efeitos generativos nem API externa.

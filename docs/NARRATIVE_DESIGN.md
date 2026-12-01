@@ -33,3 +33,7 @@ Provedor intercambiável (Groq como candidato experimental), gateway backend com
 - 0.12: expansão física de Ermida após gate do motor local e validação sintética multicomunidades; IA pode permanecer desativada.
 
 Testar isolamento entre saves, comunidades e NPCs, conhecimento limitado, decisões e consequências, expiração, duplicidade, falhas, resposta inválida, prompt injection, migração e fallback. Playtest real obrigatório para experiência e latência. Não registrar um plano como implementação.
+
+## Primeiro recorte implementado em 0.8.2 (em revisão)
+
+O [contrato de eventos semânticos](EVENTOS_SEMANTICOS.md) estabelece uma janela local de fatos e escolhas com referências estáveis. Não confundir com o motor futuro de memória: não há síntese de longo prazo, inferência de personalidade, marcos, seleção de contexto ou IA. Compromissos e entregas são separados; conclusão de etapa de mutirão tem ator comunitário. A falta de registro não constitui evidência de recusa.

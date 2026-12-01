@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.8.1 — Raízes do mundo.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.8.2 — Fundamentos técnicos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
@@ -11,6 +11,7 @@ Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho)
 - [Game Design Document](docs/GAME_DESIGN.md) — identidade, pilares, narrativa e diferenciais.
 - [World Design](docs/WORLD_DESIGN.md) — Lopes, Ermida, Divinópolis e arquitetura territorial.
 - [Systems Design](docs/SYSTEMS_DESIGN.md) — economia, comunidade, eventos, natureza, mobilidade e integração.
+- [Eventos semânticos](docs/EVENTOS_SEMANTICOS.md) — contrato factual, validação e persistência.
 - [Narrativa e memória](docs/NARRATIVE_DESIGN.md) — marcos, consequências e IA opcional.
 - [Roadmap](docs/ROADMAP.md) — prioridades, dependências e critérios de aceitação.
 - [Desenvolvimento](docs/DESENVOLVIMENTO.md) — política de releases, arquitetura e qualidade.
@@ -20,6 +21,10 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 ## Prévia territorial dos Lopes
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
+
+## O que mudou na 0.8.2 — Fundamentos técnicos
+
+Primeiro registro semântico local de escolhas significativas, compromissos e entregas de encomendas, partilhas, contribuições e conclusão de etapas de mutirão. Eventos tipados por JSDoc, referências validadas e janela limitada a 128 registros. Extensão opcional e versionada do save v13, sem reconstrução retroativa. Nenhuma IA externa, pontuação comportamental ou consequência nova. [Contrato](docs/EVENTOS_SEMANTICOS.md).
 
 ## O que mudou na 0.8.1 — Raízes do mundo
 
