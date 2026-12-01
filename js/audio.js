@@ -9,12 +9,14 @@ const cues={
 };
 export function createAudio({Context=globalThis.AudioContext??globalThis.webkitAudioContext,enabled=false}={}){
   let ctx=null,master=null,rain=null,rainGain=null,wantedRain=false,wantedWater=false,loopKind=null,visible=true,lastStep=-Infinity,active=!!enabled;
+  const buffers=new Map();
   function stopRain(){if(rain){try{rain.stop();}catch{}rain.disconnect();rainGain?.disconnect();rain=null;rainGain=null;loopKind=null;}}
   function updateRain(){
     if(!active||!visible||(!wantedRain&&!wantedWater)||!ctx||ctx.state!=="running"){stopRain();return;}
     const kind=wantedRain?"rain":"water";if(rain&&loopKind===kind)return;stopRain();
-    const buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),data=buffer.getChannelData(0);
+    let buffer=buffers.get(kind);if(!buffer){buffer=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const data=buffer.getChannelData(0);
     let value=0;for(let i=0;i<data.length;i++){value=(value+.04*(Math.random()*2-1))/.1e1;value*=kind==="water"?.985:.96;data[i]=kind==="water"?value*(.75+.25*Math.sin(i/ctx.sampleRate*Math.PI*2)):value;}
+    buffers.set(kind,buffer);}
     rain=ctx.createBufferSource();rain.buffer=buffer;rain.loop=true;rainGain=ctx.createGain();rainGain.gain.value=kind==="water"?.10:.19;loopKind=kind;rain.connect(rainGain);rainGain.connect(master);rain.start();
   }
   async function unlock(){
@@ -25,7 +27,7 @@ export function createAudio({Context=globalThis.AudioContext??globalThis.webkitA
   }
   function play(id){
     if(!active||!visible||!ctx||ctx.state!=="running"||!Object.hasOwn(cues,id))return false;
-    if(id==="step"&&ctx.currentTime-lastStep<.12)return false;
+    if(id==="step"&&ctx.currentTime-lastStep<.095)return false;
     if(id==="step")lastStep=ctx.currentTime;
     let t=ctx.currentTime;
     for(const [hz,duration,type] of cues[id]){
