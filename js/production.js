@@ -4,7 +4,7 @@ export const livestock={hen:{name:"Galinha",plural:"Galinhas",price:35,feed:"rac
 export const goods={...Object.fromEntries(Object.entries(crops).map(([k,c])=>[k,{name:c.name,sale:c.sale}])),racao:{name:"Ração de galinha",price:3},capim:{name:"Capim",price:5},acucar:{name:"Açúcar",price:6},ovo:{name:"Ovo",sale:8},leite:{name:"Leite",sale:16},fuba:{name:"Fubá",sale:30},queijo:{name:"Queijo minas",sale:48},doce:{name:"Doce de leite",sale:60},broa:{name:"Broa de fubá",sale:62}};
 export const recipes={fuba:{ingredients:{milho:2},energy:5},queijo:{ingredients:{leite:2},energy:8},doce:{ingredients:{leite:2,acucar:1},energy:8},broa:{ingredients:{fuba:1,ovo:1,leite:1},energy:10}};
 export const spend=(s,n)=>{if(s.energy<n)return false;s.energy-=n;return true;};
-export function createProduction(fairDay){
+export function createProduction(fairDay,communityArea="village"){
   const quantityOk=n=>Number.isSafeInteger(n)&&n>0;
   function purchasePrice(item){return item==="tonic"?15:Object.hasOwn(crops,item)?crops[item].price:Object.hasOwn(goods,item)?goods[item].price:undefined;}
   function maxBuy(s,item){const cost=purchasePrice(item);return cost===undefined?0:item==="tonic"?Math.min(s.energy<100?1:0,Math.floor(s.money/cost)):Math.floor(s.money/cost);}
@@ -71,7 +71,7 @@ export function createProduction(fairDay){
   function fairPrice(item){return Object.hasOwn(goods,item)&&goods[item].sale!==undefined?Math.ceil(goods[item].sale*1.25):null;}
   function fairSell(s,item,qty=1){
     const price=fairPrice(item);
-    if(s.area!=="village"||!fairDay(s.day))return "A feira está fechada.";
+    if(s.area!==communityArea||!fairDay(s.day))return "A feira está fechada.";
     if(price===null)return "Nada para vender.";
     return sellFrom(s,s.stock,item,qty,price,goods[item].name+" na feira");
   }

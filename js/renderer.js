@@ -1,8 +1,8 @@
 import { drawTerrainTile } from "./terrain-render.js?v=0.7-alpha1";
 import { drawBuilding } from "./buildings.js?v=4";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.7-alpha1.1";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.7-alpha2";
 import { visibleChunks, createChunkCache } from "./chunks.js?v=0.6.3";
-import { overlaps } from "./world.js?v=0.7-alpha1.1";
+import { overlaps } from "./world.js?v=0.7-alpha2";
 import { tileAt } from "./navigation.js?v=0.6.3";
 import { cameraView, project, motionPosition } from "./camera.js?v=0.6.3";
 import { drawCharacter } from "./sprites.js?v=0.6.3";
@@ -212,6 +212,18 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     if(tx>=0&&tx<map.width&&ty>=0&&ty<map.height){
       ctx.strokeStyle=i?"#fff0aa":"#ffffff66";ctx.lineWidth=1/view.scale;ctx.strokeRect(tx*T+1.5,ty*T+1.5,T-3,T-3);
     }
+    // Áreas de convivência são marcadores de chão, sem bloqueios ou cache novo.
+    if(map.npcSchedules){
+      for(const [r,label,active,color] of [[map.fair,"FEIRA",farm.fairDay(s.day),"#bb7853"],[map.festival,"SÃO JOÃO",farm.festivalDay(s.day),"#b88753"]]){
+        if(!r)continue;
+        if(view.scale<.25){rect(r.x*T,r.y*T,r.w*T,r.h*T,active?color:"#c8b58c");continue;}
+        const p=project(view,r.x*T,r.y*T);
+        if(p.x>canvas.width||p.y>canvas.height||p.x+r.w*T*view.scale<0||p.y+r.h*T*view.scale<0)continue;
+        rect(r.x*T+2,r.y*T+2,r.w*T-4,r.h*T-4,active?"#e7c39388":"#bcae8e66");
+        for(let j=0;j<r.w;j++){const x=(r.x+j)*T+4,y=r.y*T+4;rect(x,y,16,3,active?["#c87554","#d7b565","#789474"][j%3]:"#a99b80");}
+        ctx.fillStyle="#493f2f";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(label+(active?" ABERTA":" · FECHADA"),(r.x+r.w/2)*T,(r.y+.9)*T);
+      }
+    }
     drawCharacter(ctx,pos.x*T,pos.y*T,"player",{face:s.face,step:pos.walking?Math.round(Math.sin(now/35)*2):0});
     const phase=reducedMotion?0:now/400;
     // Pequenos detalhes ambientais, sem alterar colisões ou estado persistido.
@@ -234,11 +246,14 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         for(const q of particles(effect,now,T)){ctx.globalAlpha=q.alpha;rect(q.x,q.y,q.size,q.size,q.color);}ctx.globalAlpha=1;
       }
     }
-    if(s.area==="village"){
+    if(s.area===farm.communityArea){
       for(const [id,p] of Object.entries(farm.residentPositions(s))){
         let track=npcFrames[id];if(!track)track=npcFrames[id]={x:p.x,y:p.y,fromX:p.x,fromY:p.y,start:now-300};
         if(track.x!==p.x||track.y!==p.y){track.fromX=track.x;track.fromY=track.y;track.x=p.x;track.y=p.y;track.start=now;}
         const blend=reducedMotion?1:Math.min(1,Math.max(0,(now-track.start)/300)),xPos=track.fromX+(p.x-track.fromX)*blend,yPos=track.fromY+(p.y-track.fromY)*blend;
+        const point=project(view,(xPos+.5)*T,(yPos+.5)*T);
+        if(point.x<-32||point.x>canvas.width+32||point.y<-32||point.y>canvas.height+32)continue;
+        if(view.scale<.25){rect(xPos*T,yPos*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
         drawCharacter(ctx,xPos*T,yPos*T,id,{face:p.face,step:blend<1?Math.round(Math.sin(now/35)*2):0});
         ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2);
         if(s.friends[id].lastTalk===s.day&&farm.orderStatus(s,id)!=="accepted"&&i?.id!==id)continue;

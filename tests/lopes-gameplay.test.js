@@ -75,7 +75,8 @@ test("migração v7 é injetiva, preserva estado e não modifica original",()=>{
  s.animals.hen.push({fed:true,cared:false,pending:2});s.plots["3,7"]={type:"cafe",age:4,wet:true,established:true};s.plots["16,10"]={type:"milho",age:1,wet:false};delete s.objects["1,6"];
  const old=JSON.stringify(s);assert.ok(legacy.valid(s));const result=convertLopesSave(s);assert.ok(result.ok,result.error);
  const n=result.state;assert.equal(JSON.stringify(s),old);assert.equal(n.version,8);assert.ok(farm.valid(n));
- for(const k of ["day","money","energy","stock","clock","friends","story","animals","seeds","wood","stone","seed","tool","keepHarvest"])assert.deepEqual(n[k],s[k],k);
+ for(const k of ["day","money","energy","stock","friends","story","animals","seeds","wood","stone","seed","tool","keepHarvest"])assert.deepEqual(n[k],s[k],k);
+ assert.equal(n.clock.minute,s.clock.minute);assert.equal(n.clock.layout,"lopes");
  assert.deepEqual(n.plots,Object.fromEntries(Object.entries(s.plots).map(([k,v])=>[plotMap[k],v])));
  assert.deepEqual(n.objects,Object.fromEntries(Object.entries(s.objects).map(([k,v])=>[objectMap[k],v])));
  assert.deepEqual([n.x,n.y],[17,22]);

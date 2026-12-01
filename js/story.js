@@ -32,17 +32,17 @@ export function remember(s,id){
   return memories[id].text;
 }
 export function canHear(s,id){return Object.hasOwn(preferences,id)&&s.friends[id].points>=storyThreshold;}
-export function hear(s,id){if(s.area!=="village"||!canHear(s,id))return "Conversem mais um pouco primeiro.";return remember(s,id);}
-export function gift(s,id,item,goods){
-  if(s.area!=="village"||!Object.hasOwn(preferences,id)||!Object.hasOwn(goods,item)||goods[item].sale===undefined)return "Presente indisponível.";
+export function hear(s,id,area="village"){if(s.area!==area||!canHear(s,id))return "Conversem mais um pouco primeiro.";return remember(s,id);}
+export function gift(s,id,item,goods,area="village"){
+  if(s.area!==area||!Object.hasOwn(preferences,id)||!Object.hasOwn(goods,item)||goods[item].sale===undefined)return "Presente indisponível.";
   if(s.story.lastGift[id]===s.day)return "Já entregou um presente hoje.";
   if(s.stock[item]<1)return "Produto indisponível.";
   const points=preferences[id].includes(item)?2:1;
   s.stock[item]--;s.friends[id].points+=points;s.story.lastGift[id]=s.day;
   return "Presente recebido com carinho! +"+points+" amizade.";
 }
-export function celebrate(s,item){
-  if(s.area!=="village"||!festivalDay(s.day))return "A festa acontece no dia 21 de cada ano.";
+export function celebrate(s,item,area="village"){
+  if(s.area!==area||!festivalDay(s.day))return "A festa acontece no dia 21 de cada ano.";
   if(s.story.festivalYear===yearOf(s.day))return "Você já participou da festa deste ano.";
   if(!["milho","broa"].includes(item)||s.stock[item]<1)return "Traga um milho ou uma broa para a mesa comunitária.";
   s.stock[item]--;s.story.festivalYear=yearOf(s.day);for(const f of Object.values(s.friends))f.points++;

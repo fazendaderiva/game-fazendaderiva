@@ -10,7 +10,7 @@ export function inventorySlots(farm,s){
 }
 export function journalSummary(farm,s){
   return {orders:Object.entries(farm.residents).map(([id,p])=>({id,name:p.name,item:farm.goods[p.order.item].name,qty:p.order.qty,have:s.stock[p.order.item],reward:p.order.reward,status:farm.orderStatus(s,id)})),
-    events:[{id:"fair",name:"Feira da vila",inDays:(7-s.day%7)%7},{id:"festival",name:"Festa de São João",inDays:farm.daysToFestival(s.day),complete:s.story.festivalYear===farm.yearOf(s.day)}],
+    events:[{id:"fair",name:farm.communityArea==="farm"?"Feira dos Lopes":"Feira da vila",inDays:(7-s.day%7)%7},{id:"festival",name:"Festa de São João",inDays:farm.daysToFestival(s.day),complete:s.story.festivalYear===farm.yearOf(s.day)}],
     memories:s.story.memories.length,totalMemories:Object.keys(farm.memories).length};
 }
 export function overviewTiles(farm,s,{staticOnly=false,maxAxis=96}={}){
@@ -26,7 +26,8 @@ export function overviewTiles(farm,s,{staticOnly=false,maxAxis=96}={}){
 export function mapMarkers(farm,s){
   const markers=farm.portals.filter(p=>p.area===s.area).map(p=>({x:p.x,y:p.y,kind:"exit",name:p.label}));
   if(farm.map(s.area).kind==="farm")for(const p of Object.values(farm.map(s.area).stations??{}))markers.push({x:p.door,y:p.y+p.h,kind:"facility",name:p.name});
-  if(s.area==="village")for(const p of Object.values(farm.residentPositions(s)))markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
+  if(s.area===farm.communityArea)for(const p of Object.values(farm.residentPositions(s)))markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
+  if(farm.map(s.area).npcSchedules)for(const [r,name] of [[farm.map(s.area).fair,"Feira"],[farm.map(s.area).festival,"Terreiro de São João"]])markers.push({x:r.x,y:r.y,kind:"facility",name});
   markers.push({x:s.x,y:s.y,kind:"player",name:"Você"});
   return markers;
 }

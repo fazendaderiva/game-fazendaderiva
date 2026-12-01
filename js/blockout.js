@@ -2,7 +2,7 @@ import { drawBuilding,conservationStates } from "./buildings.js?v=4";
 import { drawTerrainTile,blockoutColors } from "./terrain-render.js?v=0.7-alpha1";
 export { blockoutColors };
 // Ferramenta reutilizável de pré-produção. Nenhum vínculo com save/economia.
-import { createWorld } from "./world.js?v=0.7-alpha1.1";
+import { createWorld } from "./world.js?v=0.7-alpha2";
 import { findPath,directions,tileAt } from "./navigation.js?v=0.6.3";
 import { cameraView,project } from "./camera.js?v=0.6.3";
 import { visibleChunks,createChunkCache } from "./chunks.js?v=0.6.3";
