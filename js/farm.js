@@ -49,7 +49,7 @@ export function createFarm(content=worldContent){
   const communitySolid=(x,y)=>world.staticBlocked(communityArea,x,y)||(communityMap.npcReserved??[]).some(p=>p.x===x&&p.y===y);
   const npcSolid=(s,x,y)=>communitySolid(x,y)||(communityArea==="farm"&&!!s.objects?.[key(x,y)]);
   const clockFor=(s,minute=DAWN)=>initialClock(routines,minute,(x,y)=>communitySolid(x,y)||(s&&((communityArea==="farm"&&!!s.objects[key(x,y)])||(s.area===communityArea&&s.x===x&&s.y===y))),communityMap.npcSchedules?"lopes":undefined);
-  const tick=s=>advanceClock(s,(x,y)=>npcSolid(s,x,y),{routines,area:communityArea,cached:!!communityMap.npcSchedules,goalFor:(id,phase)=>communityMap.eventSchedules&&phase==="afternoon"&&fairDay(s.day)?communityMap.eventSchedules[id]:routines[id][phase]});
+  const tick=s=>advanceClock(s,(x,y)=>npcSolid(s,x,y),{routines,area:communityArea,cached:!!communityMap.npcSchedules,goalFor:(id,phase)=>communityMap.eventSchedules&&s.clock.minute>=480&&phase!=="evening"&&fairDay(s.day)?communityMap.eventSchedules[id]:routines[id][phase]});
   function fresh(){
     const plots=Object.fromEntries((map("farm").initialPlots??[]).map(p=>[key(p.x,p.y),null]));
     return {version:saveVersion,clock:clockFor(),area:"farm",friends:friendship(),story:freshStory(residents),stock:Object.fromEntries(Object.keys(goods).map(k=>[k,0])),animals:{hen:[],cow:[]},keepHarvest:true,day:1,energy:100,money:20,...map("farm").spawn,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0,cafe:0},wood:0,stone:0,plots,objects:Object.fromEntries((map("farm").objects??[]).map(o=>[key(o.x,o.y),o.type]))};
@@ -72,6 +72,7 @@ export function createFarm(content=worldContent){
       return f?result(f.kind,f.label,{id:f.id,message:f.message}):null;
     }
     if(s.area===communityArea){
+      if(communityMap.festival&&!festivalDay(s.day)&&contains(communityMap.festival,x,y))return result("info","Terreiro da festa",{message:"A festa de São João acontece no dia 21 de cada ano."});
       if(festivalDay(s.day)&&contains(communityMap.festival??communityMap.fountain,x,y))return result("festival","Festa de São João");
       const npc=Object.entries(residentPositions(s)).find(([,p])=>p.x===x&&p.y===y);
       if(npc)return result("npc","Conversar com "+npc[1].name,{id:npc[0]});
