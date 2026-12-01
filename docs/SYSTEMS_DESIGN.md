@@ -82,3 +82,8 @@ A rede inicial de dois produtores evolui ao descanso (um ciclo por dia, idempote
 ### Recorte entregue em Alpha 3 (proposta em PR)
 
 Reciprocidade inicial: partilha voluntária, transferência finita de excedentes, vínculo diário e ajuda semanal autônoma. Representantes de produtores têm encontros em áreas distintas, determinados por horário; sem deslocamento físico contínuo. Separação entre economia, relações e conteúdo. [Contrato implementado](RECIPROCIDADE.md). Mutirão e motor narrativo abrangente continuam em recortes futuros.
+
+
+### Recorte Alpha 4 — mutirão coletivo
+
+Primeiro projeto no Centro Social: dois estágios, aportes autônomos de famílias, contribuição voluntária de materiais, dinheiro ou trabalho, progresso individual/coletivo e condição visual da construção. Conclusão independe do jogador. Aportes externos às reservas domésticas não alteram caixas/estoques dos produtores. [Contrato](MUTIROES.md). Deliberação narrativa e interior independente são expansões futuras.

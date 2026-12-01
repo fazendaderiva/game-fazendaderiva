@@ -1,16 +1,25 @@
-import { lopesNeighborRelations } from "./neighbor-relations-content.js?v=0.8.0-alpha.3";
-import { createFarm } from "./farm.js?v=0.8.0-alpha.3";
-import { propertyWorldContent,createPropertyFarm,parsePropertyImport } from "./property-world.js?v=0.8.0-alpha.3";
-import { addNeighbors,alpha1Profiles } from "./neighbors-content.js?v=0.8.0-alpha.3";
-import { parseSave } from "./persistence.js?v=0.8.0-alpha.3";
+import { lopesCommunityProjects } from "./community-projects-content.js?v=0.8.0-alpha.4";
+import { lopesNeighborRelations } from "./neighbor-relations-content.js?v=0.8.0-alpha.4";
+import { createFarm } from "./farm.js?v=0.8.0-alpha.4";
+import { propertyWorldContent,createPropertyFarm,parsePropertyImport } from "./property-world.js?v=0.8.0-alpha.4";
+import { addNeighbors,alpha1Profiles } from "./neighbors-content.js?v=0.8.0-alpha.4";
+import { parseSave } from "./persistence.js?v=0.8.0-alpha.4";
 export const alpha2Content=addNeighbors(propertyWorldContent);
 export const createAlpha2Farm=()=>createFarm(alpha2Content);
-export const neighborsContent=addNeighbors(propertyWorldContent,{saveVersion:12}).map(m=>m.id==="lopes"?{...m,neighborRelations:lopesNeighborRelations}:m);
+export const alpha3Content=addNeighbors(propertyWorldContent,{saveVersion:12}).map(m=>m.id==="lopes"?{...m,neighborRelations:lopesNeighborRelations}:m);
+export const createAlpha3Farm=()=>createFarm(alpha3Content);
+export const neighborsContent=alpha3Content.map(m=>m.id==="farm"?{...m,saveVersion:13}:m.id==="lopes"?{...m,communityProjects:lopesCommunityProjects}:m);
 export const createNeighborsFarm=()=>createFarm(neighborsContent);
-let previous,alpha1,alpha2;
+let previous,alpha1,alpha2,alpha3;
 export const createAlpha1Farm=()=>createFarm(addNeighbors(propertyWorldContent,{profiles:alpha1Profiles,saveVersion:10}));
 export function parseNeighborsImport(text,farm){
  const current=parseSave(text,farm);if(current.ok)return current;
+ if(farm.saveVersion===13){
+  const historical=parseNeighborsImport(text,alpha3??=createAlpha3Farm());
+  if(!historical.ok||Object.hasOwn(historical.state,"communityProjects"))return current;
+  const s=historical.state;s.version=13;s.communityProjects=farm.projects.fresh(s.day);
+  return farm.valid(s)?{ok:true,state:s,upgraded:true,backupSuffix:":before-0.8-alpha4"}:current;
+ }
  if(farm.saveVersion===12){
   const historical=parseNeighborsImport(text,alpha2??=createAlpha2Farm());
   if(!historical.ok||Object.hasOwn(historical.state,"neighbors"))return current;

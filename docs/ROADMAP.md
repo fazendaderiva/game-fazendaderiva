@@ -128,3 +128,8 @@ A ordem é proposta, revisável conforme dependências e playtests. Antes de dec
 ### v0.8 Alpha 3 — Prosa e partilha
 
 Representantes dos quatro produtores, encontros agregados por horário nas propriedades e núcleo dos Lopes, vínculo, partilha voluntária, excedentes limitados e ajuda semanal autônoma entre produtores. Save v12 com backup e leitores históricos; contrato de [reciprocidade](RECIPROCIDADE.md). Caminhada física intermapas e generalização integral da comunidade ficam para consolidação. Próximo recorte: primeiro mutirão coletivo do Centro Social, seguido de beta de equilíbrio e experiência.
+
+
+### v0.8 Alpha 4 — De muitas mãos
+
+Primeiro mutirão do Centro Social: etapas e metas orientadas a dados, contribuições materiais/financeiras/trabalho, autonomia diária comunitária, registro individual e fachada com estados de conservação. Save v13 com migrações e backup. O interior e usos narrativos futuros não fazem parte deste recorte. [Mutirões](MUTIROES.md). Próximo: Beta de integração, equilíbrio, UX, estabilidade e revisão de desempenho; release final somente após aceite.

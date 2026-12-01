@@ -82,3 +82,8 @@ Toda proposta de expansão deve declarar: pilar atendido, experiência do jogado
 - [Systems Design](SYSTEMS_DESIGN.md): contratos e mecânicas.
 - [Roadmap](ROADMAP.md): sequência e portas de qualidade.
 - [Desenvolvimento](DESENVOLVIMENTO.md): normas técnicas e fluxo de entrega.
+
+
+### Primeiro mutirão — Alpha 4
+
+O Centro Social começa a ser recuperado por iniciativa da comunidade, com participação opcional do jogador. O mural guarda contribuições; a obra segue até a conclusão mesmo sem sua intervenção. Recuperação da escola e decisões narrativas sobre o uso dos espaços permanecem em planejamento. [Mutirões](MUTIROES.md).

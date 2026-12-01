@@ -51,3 +51,8 @@ Testes de acesso, simulação, processamento sequencial e migrações incluídos
 ## Alpha 3 — relações e reciprocidade
 
 As quatro propriedades têm representantes ficcionais e encontros por horário. A ajuda semanal gratuita é distinta das compras diárias: transfere uma unidade de capim apenas quando há excedente na horta e necessidade na leiteira. Estado em `neighbors`, estoque e caixa permanecem em `producers`. Save v12 valida v11 antes de migrar; v7–v10 passam pelos leitores anteriores. [Contrato de reciprocidade e encontros](RECIPROCIDADE.md). Comércio segue no balcão, inclusive se o representante estiver na comunidade. Mutirão coletivo ainda pendente.
+
+
+## Alpha 4 — mutirão
+
+O primeiro mutirão do Centro Social integra o ciclo diário após produção e reciprocidade. As contribuições de famílias representam aportes externos aos estoques e caixas modelados, sem confundi-los com transações da rede produtiva. O jogador contribui voluntariamente de seus próprios recursos. Save v13 conserva a economia v12. [Mutirões](MUTIROES.md).

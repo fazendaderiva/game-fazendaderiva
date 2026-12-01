@@ -1,10 +1,10 @@
-import { lopesNature } from "./lopes-nature.js?v=0.8.0-alpha.3";
-import { natureGoods } from "./nature.js?v=0.8.0-alpha.3";
+import { lopesNature } from "./lopes-nature.js?v=0.8.0-alpha.4";
+import { natureGoods } from "./nature.js?v=0.8.0-alpha.4";
 // Primeiro recorte funcional dos Lopes. O mundo estável v7 permanece intacto.
-import { lopesContent } from "./lopes-content.js?v=0.8.0-alpha.3";
-import { worldContent } from "./world-content.js?v=0.8.0-alpha.3";
-import { createFarm } from "./farm.js?v=0.8.0-alpha.3";
-import { parseSave } from "./persistence.js?v=0.8.0-alpha.3";
+import { lopesContent } from "./lopes-content.js?v=0.8.0-alpha.4";
+import { worldContent } from "./world-content.js?v=0.8.0-alpha.4";
+import { createFarm } from "./farm.js?v=0.8.0-alpha.4";
+import { parseSave } from "./persistence.js?v=0.8.0-alpha.4";
 const rect=(x,y,w,h)=>({x,y,w,h});
 const key=(x,y)=>x+","+y;
 const legacy=worldContent.find(m=>m.id==="farm");
