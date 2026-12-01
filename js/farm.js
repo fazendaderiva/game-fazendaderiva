@@ -72,10 +72,10 @@ export function createFarm(content=worldContent){
       return f?result(f.kind,f.label,{id:f.id,message:f.message}):null;
     }
     if(s.area===communityArea){
-      if(communityMap.festival&&!festivalDay(s.day)&&contains(communityMap.festival,x,y))return result("info","Terreiro da festa",{message:"A festa de São João acontece no dia 21 de cada ano."});
-      if(festivalDay(s.day)&&contains(communityMap.festival??communityMap.fountain,x,y))return result("festival","Festa de São João");
       const npc=Object.entries(residentPositions(s)).find(([,p])=>p.x===x&&p.y===y);
       if(npc)return result("npc","Conversar com "+npc[1].name,{id:npc[0]});
+      if(communityMap.festival&&!festivalDay(s.day)&&contains(communityMap.festival,x,y))return result("info","Terreiro da festa",{message:"A festa de São João acontece no dia 21 de cada ano."});
+      if(festivalDay(s.day)&&contains(communityMap.festival??communityMap.fountain,x,y))return result("festival","Festa de São João");
       if(contains(communityMap.fair,x,y))return result(fairDay(s.day)?"fair":"info",fairDay(s.day)?"Vender na feira":"Feira fechada",{message:"A feira acontece nos dias 7, 14, 21 e 28 do ano."});
       if(communityArea==="village"&&map("village").buildings.some(b=>b.type==="church"&&contains(b,x,y)))return result("info","Igreja da comunidade",{message:"Igreja da comunidade. Um lugar de encontro e memória."});
       if(communityArea==="village")return null;
