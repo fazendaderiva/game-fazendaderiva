@@ -77,3 +77,6 @@ Consolidação incremental após v0.8.0 conforme Roadmap: contratos, tipagem gra
 
 
 - v0.8 Beta 1: guarda compartilhada de quantidades inteiras seguras, validação antes de consumir recursos, projeções do domínio para explicar indisponibilidade, manutenção do esquema v13. Regressão sintética de quatro anos não equivale a benchmark de navegador. [Checklist Beta](BETA_08.md).
+
+
+- v0.8.0 — Entre vizinhos: promoção da Beta mergeada, sem alteração de regras ou schema v13. Atualização de todos os sufixos de cache, entrada HTML, pacote, docs e teste de abertura sem migração. [Registro de lançamento](RELEASE_08.md). Próxima etapa: v0.8.1, separação de motor e conteúdo. Licença open source segue pendente de decisão explícita.

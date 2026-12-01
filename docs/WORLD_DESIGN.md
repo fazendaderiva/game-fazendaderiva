@@ -124,3 +124,8 @@ A revisão 0.7.2 corrige a orientação da entrada da Fazenda Deriva para leste/
 ### Centro Social — Alpha 4
 
 Primeira restauração coletiva no footprint aprovado, com mural na fachada e acesso existente. Estados fechado, reparo e restaurado reutilizam a arte modular. Sem alteração de geografia, colisões ou interior jogável; usos futuros permanecem em aberto. [Mutirões](MUTIROES.md).
+
+
+### Baseline v0.8.0 — rede territorial
+
+Além da propriedade do jogador, quatro mapas produtivos independentes conectam-se ao exterior dos Lopes por portais recíprocos. Economia, relações e projetos permanecem globais. Representantes aparecem por horário em suas propriedades ou na comunidade; não há viagem física contínua. A fachada do Centro Social muda de conservação sem alterar colisões ou habilitar interior. [Registro de lançamento](RELEASE_08.md).

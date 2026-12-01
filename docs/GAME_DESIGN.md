@@ -87,3 +87,8 @@ Toda proposta de expansão deve declarar: pilar atendido, experiência do jogado
 ### Primeiro mutirão — Alpha 4
 
 O Centro Social começa a ser recuperado por iniciativa da comunidade, com participação opcional do jogador. O mural guarda contribuições; a obra segue até a conclusão mesmo sem sua intervenção. Recuperação da escola e decisões narrativas sobre o uso dos espaços permanecem em planejamento. [Mutirões](MUTIROES.md).
+
+
+### Entre vizinhos — baseline v0.8.0
+
+Produção autônoma, relações de partilha e recuperação coletiva do Centro Social concretizam Terra, Comunidade e Pertencimento. Memória e Território continuam presentes nos sistemas anteriores. A participação não é condição para o mundo evoluir. [Registro de lançamento](RELEASE_08.md).
