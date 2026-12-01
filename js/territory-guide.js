@@ -1,13 +1,13 @@
 // Orientação territorial: projeções do mesmo registro usado pelo motor.
-import { findPath } from "./navigation.js?v=0.7.0";
+import { findPath } from "./navigation.js?v=0.7.1";
 export const walkPaces=Object.freeze({relaxed:180,normal:140,quick:110});
 export function paceMs(pace){return Object.hasOwn(walkPaces,pace)?walkPaces[pace]:walkPaces.normal;}
 export function destinations(farm,s){
- if(s.area!=="farm"||!farm.map(s.area).layout)return [];
+ if(!farm.map(s.area).layout||farm.isRoom(s.area))return [];
  const map=farm.map(s.area);
- return [...(map.points??[]).map(p=>({...p,group:p.kind==="exit"?"Saídas futuras":p.kind==="nature"||p.kind==="bridge"?"Paisagem e travessias":"Comunidade e propriedades"})),
+ return [...(map.points??[]).map(p=>({...p,group:p.kind==="gate"?"Acessos":p.kind==="exit"?"Saídas futuras":p.kind==="nature"||p.kind==="bridge"?"Paisagem e travessias":"Comunidade e propriedades"})),
  ...Object.entries(map.stations??{}).map(([id,b])=>({id:"station:"+id,name:b.name,x:b.door,y:b.y+b.h,group:"Instalações da fazenda"})),
- ...(farm.nature?.nodes??[]).filter(n=>n.kind!=="observe").map(n=>({...n,id:"nature:"+n.id,name:(n.kind==="fish"?"Pesca · ":"Coleta · ")+n.name,group:"Recursos naturais"}))];
+ ...(farm.nature?.area===s.area?farm.nature.nodes:[]).filter(n=>n.kind!=="observe").map(n=>({...n,id:"nature:"+n.id,name:(n.kind==="fish"?"Pesca · ":"Coleta · ")+n.name,group:"Recursos naturais"}))];
 }
 export function planDestination(farm,s,id){
  const target=destinations(farm,s).find(p=>p.id===id);if(!target)return null;
@@ -19,7 +19,7 @@ export function planDestination(farm,s,id){
  const path=findPath(s,goal,blocked,limit);return path===null?null:{area:s.area,path,pose:null,interaction:null,destination:target.name,total:path.length};
 }
 export function nearbyPlace(farm,s){
- if(s.area!=="farm"||!farm.map(s.area).layout)return null;
+ if(!farm.map(s.area).layout||farm.isRoom(s.area))return null;
  let best=null,distance=Infinity;
  for(const p of farm.map(s.area).points??[]){const d=Math.abs(p.x-s.x)+Math.abs(p.y-s.y);if(d<distance){best=p;distance=d;}}
  return distance<=8?best:null;

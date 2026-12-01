@@ -95,3 +95,7 @@ Política de abertura em `release-state.js`:
 3. Importação e cópia manual permanecem explícitas, com backup. Em caso de save protegido, oferecer exportação do original e proteger a cópia antes de substituição confirmada. Os modos mantêm progressos independentes e não sincronizam alterações. Sem migração reversa de v8 para v7.
 
 A PR de lançamento atualiza package, HTML, documentação e sufixos de cache dos módulos. Testes de armazenamento simulado cobrem primeira abertura, recarga, prioridade, proteção e falha de backup. O autor aprovou a beta; não há relatório detalhado de todos os testes manuais do checklist, nem medição independente de navegador real nesta entrega. A publicação depende do merge da PR. Próximo ciclo de refinamento 0.7.x e expansão 0.8 — Entre vizinhos.
+
+## v0.7.1 — propriedade separada
+
+O mapa principal agora é composto por Lopes (ID lopes) e Fazenda Deriva (ID farm), conectados por porteira. A geografia comunitária permanece; os canteiros e instalações ficam na propriedade. Save v9 na mesma chave histórica, backup :before-0.7.1 antes de migrar, importação de v8 e v7 por cópia. Veja [Propriedades](PROPRIEDADES.md) para as coordenadas ficcionais, regras e limites.

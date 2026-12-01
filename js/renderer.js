@@ -1,12 +1,12 @@
-import { drawTerrainTile } from "./terrain-render.js?v=0.7.0";
-import { drawBuilding } from "./buildings.js?v=0.7.0";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.7.0";
-import { visibleChunks, createChunkCache } from "./chunks.js?v=0.7.0";
-import { overlaps } from "./world.js?v=0.7.0";
-import { tileAt } from "./navigation.js?v=0.7.0";
-import { cameraView, project, motionPosition } from "./camera.js?v=0.7.0";
-import { drawCharacter } from "./sprites.js?v=0.7.0";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.7.0";
+import { drawTerrainTile } from "./terrain-render.js?v=0.7.1";
+import { drawBuilding } from "./buildings.js?v=0.7.1";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.7.1";
+import { visibleChunks, createChunkCache } from "./chunks.js?v=0.7.1";
+import { overlaps } from "./world.js?v=0.7.1";
+import { tileAt } from "./navigation.js?v=0.7.1";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.7.1";
+import { drawCharacter } from "./sprites.js?v=0.7.1";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.7.1";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const T=tile,cache=createChunkCache(48);
@@ -18,7 +18,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const hash=(x,y,i=0)=>((x*79+y*137+i*43+x*y*13)%97+97)%97;
   function ground(x,y){
     const X=x*T,Y=y*T,k=farm.key(x,y),type=farm.world.terrain(s.area,x,y),p=map.kind==="farm"?s.plots[k]:null,has=map.kind==="farm"&&Object.hasOwn(s.plots,k);
-    if(map.layout==="lopes-alpha1"){drawTerrainTile(ctx,map,(a,b)=>farm.world.terrain(s.area,a,b),x,y,T);if(!has)return;}
+    if(map.layout){drawTerrainTile(ctx,map,(a,b)=>farm.world.terrain(s.area,a,b),x,y,T);if(!has)return;}
     const dry=farm.calendar(s.day).season==="seca";
     const greens=dry?["#b0a363","#b6aa69","#a49a5d","#b2a568"]:["#83a65d","#8bac61","#80a15a","#87a75f"];
     rect(X,Y,T,T,greens[hash(x,y)%4]);
@@ -166,15 +166,21 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     else if(map.kind==="village")village(chunk);
     else{
       for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(x,y);
-      if(map.kind==="farm"){
+      if(map.kind==="farm"||map.layout){
         for(const b of map.buildings??[])if(intersects(b,chunk)){
-          if(map.layout==="lopes-alpha1"&&!Object.hasOwn(map.stations,b.type))drawBuilding(ctx,b,{tile:T});
+          if(map.layout&&!Object.hasOwn(map.stations??{},b.type))drawBuilding(ctx,b,{tile:T});
           else if(b.type==="home")house(b.x,b.y,false);else ruralStation(b.type,b);
         }
-        for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);if(intersects({x,y},chunk))object(x,y,type);}
+        if(map.kind==="farm")for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);if(intersects({x,y},chunk))object(x,y,type);}
       }
-      for(const p of map.portals??[])if((!p.actionOnly||map.layout==="lopes-alpha1")&&intersects(p,chunk)){
-        rect(p.x*T,p.y*T,T,T,"#caa373");rect(p.x*T+1,p.y*T+3,T-2,17,"#997a49");sign(p.x*T+12,p.y*T+15,{right:"→",left:"←",up:"↑",down:"↓"}[p.face]);
+      for(const p of map.portals??[])if((!p.actionOnly||map.layout)&&intersects(p,chunk)){
+        if(p.id==="enter-player-farm"||p.id==="exit-player-farm"){
+          const x=p.x*T,y=p.y*T;
+          rect(x,y,T,T,"#c9b58c");rect(x+1,y+2,4,20,"#6d4d32");rect(x+19,y+2,4,20,"#6d4d32");
+          rect(x+2,y+1,3,3,"#c3a36d");rect(x+19,y+1,3,3,"#c3a36d");
+          rect(x+5,y+6,14,3,"#9b7848");rect(x+5,y+14,14,3,"#9b7848");
+          sign(x+12,y+13,p.face==="up"?"↑":"↓");
+        }else{rect(p.x*T,p.y*T,T,T,"#caa373");rect(p.x*T+1,p.y*T+3,T-2,17,"#997a49");sign(p.x*T+12,p.y*T+15,{right:"→",left:"←",up:"↑",down:"↓"}[p.face]);}
       }
     }
     return buffer;

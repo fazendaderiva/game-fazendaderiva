@@ -94,3 +94,7 @@ Riscos: escopo excessivo, mapa vazio, tempo de deslocamento, performance, regres
 Revisar escopo e dependências; executar npm test em Node e registrar resultado real; validar em navegador, foco, teclado/toque, performance e save; atualizar documentação, versão e cache quando houver release de código; PR revisada antes de merge. Mudanças só de documentação não incrementam versão nem esquema do save. Explicitar testes não executados. Revisar documentos vivos quando uma hipótese for confirmada, alterada ou descartada.
 
 Ver [GDD](GAME_DESIGN.md), [World Design](WORLD_DESIGN.md), [Systems Design](SYSTEMS_DESIGN.md) e [Desenvolvimento](DESENVOLVIMENTO.md).
+
+### 0.7.1 — Da porteira para dentro
+
+Revisão de layout após aceite da v0.7.0: propriedade inicial em mapa próprio, porteira e limites físicos, faixa pública junto à escola/Choro desocupada, guia local e migração v9. A v0.8 deverá aproveitar o contrato de acesso e evoluir o estado por propriedade, em vez de duplicar a lógica da fazenda. [Critérios](PROPRIEDADES.md). PR de revisão antes de merge; playtest real ainda necessário.

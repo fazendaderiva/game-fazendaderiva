@@ -1,6 +1,6 @@
 // Paisagem compartilhada entre a prévia cartográfica e o jogo funcional.
-import { tileNoise } from "./terrain-shapes.js?v=0.7.0";
-export const blockoutColors={grass:"#94ae73",forest:"#527953",riparian:"#668e60",pasture:"#b0bb80",hill:"#82966a",ridge:"#697d57",field:"#b89c63",plaza:"#c5c2ac",sport:"#89a36b",path:"#d9c09a",water:"#659faa",bridge:"#a97c51",building:"#a56c4c"};
+import { tileNoise } from "./terrain-shapes.js?v=0.7.1";
+export const blockoutColors={grass:"#94ae73",forest:"#527953",riparian:"#668e60",pasture:"#b0bb80",hill:"#82966a",ridge:"#697d57",field:"#b89c63",plaza:"#c5c2ac",sport:"#89a36b",path:"#d9c09a",water:"#659faa",bridge:"#a97c51",building:"#a56c4c",fence:"#9aa77b"};
 export function drawTerrainTile(ctx,map,terrain,x,y,scale=24){
   const type=terrain(x,y),X=x*scale,Y=y*scale,noise=tileNoise(x,y,3);
   const fill=(color,a,b,w,h)=>{ctx.fillStyle=color;ctx.fillRect(X+a*scale/24,Y+b*scale/24,w*scale/24,h*scale/24);};
@@ -17,6 +17,11 @@ export function drawTerrainTile(ctx,map,terrain,x,y,scale=24){
     if(neighbors.s!==type){fill(shades[1],0,21,24,3);fill(shades[0],0,19,24,2);}
     if(noise>.84){fill("#aaa78a",u,v,5,3);fill("#737965",u,v+3,5,2);}
    }
+  }
+  if(type==="fence"){
+   const horizontal=neighbors.w==="fence"||neighbors.e==="fence";
+   if(horizontal){fill("#745639",0,7,24,3);fill("#a68a5e",0,15,24,3);fill("#715239",10,3,4,18);fill("#b29a70",10,3,3,3);}
+   else{fill("#745639",8,0,3,24);fill("#a68a5e",15,0,3,24);fill("#715239",5,10,16,4);}
   }
   if(type==="forest"||type==="riparian"){
    const dark=type==="forest"?"#3f6746":"#52794d",light=type==="forest"?"#759463":"#88a875";
