@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test && node scripts/render-lopes-croqui.mjs --check",
+    "croqui": "node scripts/render-lopes-croqui.mjs"
   },
   "engines": {
     "node": ">=18"
