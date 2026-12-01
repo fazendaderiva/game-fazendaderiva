@@ -50,3 +50,7 @@ Cache máximo teórico de pixels dos chunks: 48 × (16×24)^2 = 7.077.888 pixels
 Antes do blockout público: validar navegador real desktop/móvel, câmera e zoom, interações, bordas de chunks, transições e save; medir FPS e memória com mapa maior. A simulação atual ainda é discreta pelo relógio com quatro moradores na vila; não implementamos streaming de chunks de disco/rede, cache seletivo por tile, novos perfis de NPC, simulação agregada multi-região ou pipeline Tiled. Esses são desdobramentos conforme o conteúdo exigir, não recursos entregues.
 
 Ver [World Design](WORLD_DESIGN.md), [Roadmap](ROADMAP.md) e [Desenvolvimento](DESENVOLVIMENTO.md).
+
+## Alpha 1 dos Lopes
+
+O registro do mapa continua estável. A variante funcional usa o ID farm para o exterior contínuo, com layout lopes-alpha1 e saveVersion 8; a antiga vila fica apenas como descritor legado para validação e preservação do relógio/NPCs. As regras agrícolas continuam em farm.js; o novo módulo terrain-render.js compartilha o desenho do chão com o blockout. A conversão explícita de v7 para v8 está documentada em [LOPES_INTEGRACAO.md](LOPES_INTEGRACAO.md), sem substituição automática do save estável.
