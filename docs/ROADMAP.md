@@ -9,7 +9,7 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | Versão | Nome de trabalho | Objetivo | Estado |
 | --- | --- | --- | --- |
 | 0.6.1 | Ritmos da vila | Relógio, rotinas, diálogo, produção modular | Baseline entregue |
-| 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Planejada |
+| 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Implementada em PR; validação em navegador pendente |
 | 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Planejada |
 | 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | Planejada |
 | 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Horizonte |
