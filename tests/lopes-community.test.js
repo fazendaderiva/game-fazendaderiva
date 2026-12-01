@@ -34,11 +34,11 @@ test("feira e São João reutilizam calendário, economia e contribuição comun
  Object.assign(s,{day:21,x:m.festival.x,y:m.festival.y-1,face:"down"});assert.equal(farm.interaction(s).kind,"festival");farm.celebrate(s,"milho");assert.equal(s.story.festivalYear,1);assert.ok(s.story.memories.includes("festa"));assert.ok(Object.values(s.friends).every(p=>p.points===1));farm.celebrate(s,"milho");assert.equal(s.story.festivalYear,1);
 });
 test("migração alpha 1.1 v8 mantém toda a fazenda e reposiciona apenas moradores",()=>{
- const previous=createFarm(lopesGameplayContent.map(m=>{if(m.id!=="farm")return m;const {npcSchedules,eventSchedules,fair,festival,npcReserved,...old}=m;return old;}));
+ const previous=createFarm(lopesGameplayContent.map(m=>{if(m.id!=="farm")return m;const {npcSchedules,eventSchedules,fair,festival,npcReserved,natureNodes,...old}=m;return old;}));
  const old=previous.fresh();old.clock.minute=810;old.money=987;old.friends.ze.points=9;old.story.memories.push("letter");old.x=44;old.y=39;
  const serialized=JSON.stringify(old);assert.ok(previous.valid(old));assert.ok(!farm.valid(old));
  const result=upgradeLopesState(old,farm);assert.ok(result.ok,result.error);assert.ok(result.upgraded);assert.ok(farm.valid(result.state));assert.equal(JSON.stringify(old),serialized);
- const {clock:before,...a}=old,{clock:after,...b}=result.state;assert.deepEqual(a,b);assert.equal(before.minute,after.minute);assert.equal(after.layout,"lopes");assert.ok(!farm.blocked(result.state,old.x,old.y));
+ const {clock:before,stock:oldStock,...a}=old,{clock:after,stock:newStock,nature,...b}=result.state;assert.deepEqual(a,b);assert.deepEqual(newStock,{...oldStock,wildFruit:0,riverFish:0});assert.deepEqual(nature,{taken:{},seen:[]});assert.equal(before.minute,after.minute);assert.equal(after.layout,"lopes");assert.ok(!farm.blocked(result.state,old.x,old.y));
  assert.deepEqual(parseLopesImport(exportSave(old),farm).state,result.state);assert.deepEqual(parseLopesImport(exportSave(result.state),farm).state,result.state);
  assert.equal(parseLopesImport(exportSave({...old,money:-1}),farm).ok,false);
 });
