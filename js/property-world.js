@@ -76,7 +76,7 @@ export function convertPropertySave(oldState,nextFarm=createPropertyFarm()){
     s.area="lopes";if(nextFarm.blocked(s,s.x,s.y))Object.assign(s,communityGate,{face:"down"});
    }
   }
-  if(Object.values(s.clock.npcs).some(p=>nextFarm.world.staticBlocked("lopes",p.x,p.y)))s.clock=nextFarm.clockFor(s,s.clock.minute);
+  if(Object.values(s.clock.npcs).some(p=>nextFarm.world.staticBlocked("lopes",p.x,p.y)||(p.x===communityGate.x&&p.y===communityGate.y)))s.clock=nextFarm.clockFor(s,s.clock.minute);
   if(!nextFarm.valid(s))return {ok:false,error:"A migração da propriedade não passou na validação."};
   return {ok:true,state:s,upgraded:true};
  }catch(e){return {ok:false,error:"Falha na migração: "+e.message};}
