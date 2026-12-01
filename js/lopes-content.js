@@ -23,7 +23,7 @@ export const lopesRoads=[
  // Eixo secundário acima do centro: sítio a oeste, propriedade e Ermida a leste.
  {id:"secondary-ermida",nodes:[[17,22],[46,22],[110,22]]},
  {id:"north-producers",nodes:[[46,4],[69,4]]},
- {id:"spring-trail",width:1,nodes:[[69,4],[108,4],[108,10]]},
+ {id:"spring-trail",width:1,nodes:[[64,4],[64,10],[108,10]]},
  {id:"farm-access",width:1,nodes:[[17,22],[17,27]]},
  {id:"school-access",width:1,nodes:[[27,40],[27,38]]},
  {id:"store-access",width:1,nodes:[[40,40],[40,38]]},
