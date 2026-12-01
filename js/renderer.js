@@ -9,7 +9,7 @@ import { cameraView, project, motionPosition } from "./camera.js?v=0.8.3";
 import { drawCharacter } from "./sprites.js?v=0.8.3";
 import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.3";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
-export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
+export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null}){
   const T=tile,cache=createChunkCache(48);
   const screen=canvas.getContext("2d");let ctx=screen,s,dirty=true,mode="follow",view=null,worldWidth,worldHeight,map,overviewBuffer=null;
   const intersects=(b,c,pad=1)=>overlaps({x:b.x-pad,y:b.y-pad,w:(b.w??1)+pad*2,h:(b.h??1)+pad*2},c);
@@ -19,7 +19,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const hash=(x,y,i=0)=>((x*79+y*137+i*43+x*y*13)%97+97)%97;
   function ground(x,y){
     const X=x*T,Y=y*T,k=farm.key(x,y),type=farm.world.terrain(s.area,x,y),p=map.kind==="farm"?s.plots[k]:null,has=map.kind==="farm"&&Object.hasOwn(s.plots,k);
-    if(map.layout){drawTerrainTile(ctx,map,(a,b)=>farm.world.terrain(s.area,a,b),x,y,T);if(!has)return;}
+    if(map.layout){const terrain=(a,b)=>farm.world.terrain(s.area,a,b);if(!art?.drawGround?.(ctx,map,terrain,x,y,T))drawTerrainTile(ctx,map,terrain,x,y,T);if(!has)return;}
     const dry=farm.calendar(s.day).season==="seca";
     const greens=dry?["#b0a363","#b6aa69","#a49a5d","#b2a568"]:["#83a65d","#8bac61","#80a15a","#87a75f"];
     rect(X,Y,T,T,greens[hash(x,y)%4]);
@@ -169,7 +169,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
       for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(x,y);
       if(map.kind==="farm"||map.layout){
         for(const b of map.buildings??[])if(intersects(b,chunk)){
-          if(map.layout&&!Object.hasOwn(map.stations??{},b.type))drawBuilding(ctx,b,{tile:T,condition:farm.projects?.condition(s,s.area,b.id)});
+          if(map.layout&&!Object.hasOwn(map.stations??{},b.type)){if(!art?.drawBuilding?.(ctx,map,b,T))drawBuilding(ctx,b,{tile:T,condition:farm.projects?.condition(s,s.area,b.id)});}
           else if(b.type==="home")house(b.x,b.y,false);else ruralStation(b.type,b);
         }
         if(map.kind==="farm")for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);if(intersects({x,y},chunk))object(x,y,type);}
@@ -304,6 +304,6 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     if(effect?.type==="travel"&&!reducedMotion){const p=effectProgress(effect,now);if(p<1)rect(0,0,canvas.width,canvas.height,`rgba(28,45,34,${1-p})`);}
     return pos.walking;
   }
-  return {draw,invalidate(){dirty=true;},setMode(value){mode=value;},getMode(){return mode;},
+  return {draw,invalidate(){dirty=true;},setArt(value){if(art!==value){art=value;dirty=true;}},setMode(value){mode=value;},getMode(){return mode;},
     anchor(x,y){return view?project(view,(x+.5)*T,y*T):null;},tileAt(x,y){return map?tileAt(view,x,y,T,map.width,map.height):null;},cacheStats:()=>cache.stats()};
 }
