@@ -28,7 +28,7 @@ const farm={
  layers:[
   {type:"pasture",regions:[rect(30,5,13,15),rect(5,5,8,15)]},
   {type:"field",regions:fields},
-  {type:"path",regions:[rect(22,30,3,8),rect(10,29,25,2),rect(21,10,1,3),rect(21,12,2,1),rect(22,13,1,17),rect(10,28,1,2),rect(34,28,1,2)]},
+  {type:"path",regions:[rect(22,30,3,8),rect(10,29,25,2),rect(21,10,1,3),rect(21,12,1,1),rect(21,13,1,17),rect(10,28,1,2),rect(34,28,1,2)]},
   {type:"fence",regions:perimeter.fences},{type:"building",regions:buildings}
  ],
  points:[{id:"house",name:"Casa",...homeEntry},{id:"gate",name:"Porteira · saída para Lopes",...gate,kind:"gate"},{id:"orchard-space",name:"Área livre para futuro pomar",x:35,y:12},{id:"expansion-space",name:"Área livre para expansão",x:7,y:20}],
