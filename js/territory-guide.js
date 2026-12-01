@@ -1,5 +1,5 @@
 // Orientação territorial: projeções do mesmo registro usado pelo motor.
-import { findPath } from "./navigation.js?v=0.8.0-alpha.2";
+import { findPath } from "./navigation.js?v=0.8.0-alpha.3";
 export const walkPaces=Object.freeze({relaxed:180,normal:140,quick:110});
 export function paceMs(pace){return Object.hasOwn(walkPaces,pace)?walkPaces[pace]:walkPaces.normal;}
 export function destinations(farm,s){

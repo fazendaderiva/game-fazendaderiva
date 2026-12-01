@@ -1,13 +1,13 @@
-import { gatePixels } from "./property-map.js?v=0.8.0-alpha.2";
-import { drawTerrainTile } from "./terrain-render.js?v=0.8.0-alpha.2";
-import { drawBuilding } from "./buildings.js?v=0.8.0-alpha.2";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.8.0-alpha.2";
-import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.0-alpha.2";
-import { overlaps } from "./world.js?v=0.8.0-alpha.2";
-import { tileAt } from "./navigation.js?v=0.8.0-alpha.2";
-import { cameraView, project, motionPosition } from "./camera.js?v=0.8.0-alpha.2";
-import { drawCharacter } from "./sprites.js?v=0.8.0-alpha.2";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.0-alpha.2";
+import { gatePixels } from "./property-map.js?v=0.8.0-alpha.3";
+import { drawTerrainTile } from "./terrain-render.js?v=0.8.0-alpha.3";
+import { drawBuilding } from "./buildings.js?v=0.8.0-alpha.3";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.8.0-alpha.3";
+import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.0-alpha.3";
+import { overlaps } from "./world.js?v=0.8.0-alpha.3";
+import { tileAt } from "./navigation.js?v=0.8.0-alpha.3";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.8.0-alpha.3";
+import { drawCharacter } from "./sprites.js?v=0.8.0-alpha.3";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.0-alpha.3";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const T=tile,cache=createChunkCache(48);
@@ -279,6 +279,14 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         rect(x-7,y-7,14,9,"#fff0d0");rect(x-2,y+2,4,3,"#fff0d0");
         ctx.fillStyle="#4e573a";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(farm.orderStatus(s,id)==="accepted"?"!":"…",x,y);
       }
+    }
+    for(const p of farm.neighbors?.positions(s)??[]){
+      const point=project(view,(p.x+.5)*T,(p.y+.5)*T);
+      if(point.x<-32||point.x>canvas.width+32||point.y<-32||point.y>canvas.height+32)continue;
+      if(view.scale<.25){rect(p.x*T,p.y*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
+      // Encontro agregado: sem bloqueio dinâmico nem interpolação entre mapas.
+      if(p.x!==s.x||p.y!==s.y)drawCharacter(ctx,p.x*T,p.y*T-(p.visiting?0:5),p.id,{face:"down"});
+      ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,p.x*T+12,p.y*T-5);
     }
     ctx.restore();
     const weather=farm.isRoom(s.area)?"sun":farm.weatherFor(s.day);

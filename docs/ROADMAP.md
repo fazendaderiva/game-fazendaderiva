@@ -123,3 +123,8 @@ Preservar HTML, CSS, JavaScript modular, Canvas 2D e hospedagem estática. Não 
 - 0.10.0 — Além dos Lopes: expansão física para Ermida, validação multicomunidades.
 
 A ordem é proposta, revisável conforme dependências e playtests. Antes de declarar o projeto open source, decidir licença explícita, contribuições e política de recursos de terceiros com o autor. O objetivo é que adicionar comunidade seja predominantemente trabalho de conteúdo e design, sem reimplementar sistemas.
+
+
+### v0.8 Alpha 3 — Prosa e partilha
+
+Representantes dos quatro produtores, encontros agregados por horário nas propriedades e núcleo dos Lopes, vínculo, partilha voluntária, excedentes limitados e ajuda semanal autônoma entre produtores. Save v12 com backup e leitores históricos; contrato de [reciprocidade](RECIPROCIDADE.md). Caminhada física intermapas e generalização integral da comunidade ficam para consolidação. Próximo recorte: primeiro mutirão coletivo do Centro Social, seguido de beta de equilíbrio e experiência.

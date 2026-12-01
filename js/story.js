@@ -1,4 +1,4 @@
-import { rooms, roomBounds, roomSpawn, roomPortals } from "./world-content.js?v=0.8.0-alpha.2";
+import { rooms, roomBounds, roomSpawn, roomPortals } from "./world-content.js?v=0.8.0-alpha.3";
 // Conteúdo narrativo e regras puras. Novos capítulos usam os mesmos descritores.
 export const memories={
   letter:{title:"A carta da casa",text:"Quem vier depois de mim, cuide desta terra sem pressa. A roça guarda os nomes de quem plantou, de quem colheu e de quem repartiu a mesa."},

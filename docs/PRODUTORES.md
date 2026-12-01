@@ -46,3 +46,8 @@ A horta leste colhe 4 capins/4 milhos nas chuvas e 2/2 na seca, vende até 2 mil
 Save v11: leitor histórico v10 valida os dois produtores originais antes de acrescentar novos. Caixa, estoque, resumo, dia e demais dados são mantidos; novos produtores começam no dia atual. V7–v9 continuam migráveis sem retroatividade. Backup :before-0.8-alpha2; não reinicializar save corrompido. A chave histórica e o modo legado são mantidos.
 
 Testes de acesso, simulação, processamento sequencial e migrações incluídos. Playtest real e balanceamento ainda necessários. Próximo recorte: relações/reciprocidade e rotinas multiárea, depois mutirão do Centro Social.
+
+
+## Alpha 3 — relações e reciprocidade
+
+As quatro propriedades têm representantes ficcionais e encontros por horário. A ajuda semanal gratuita é distinta das compras diárias: transfere uma unidade de capim apenas quando há excedente na horta e necessidade na leiteira. Estado em `neighbors`, estoque e caixa permanecem em `producers`. Save v12 valida v11 antes de migrar; v7–v10 passam pelos leitores anteriores. [Contrato de reciprocidade e encontros](RECIPROCIDADE.md). Comércio segue no balcão, inclusive se o representante estiver na comunidade. Mutirão coletivo ainda pendente.

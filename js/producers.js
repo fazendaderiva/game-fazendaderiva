@@ -73,5 +73,5 @@ export function createProducerNetwork(profiles,world,goods){
   s.money-=sign*total;f.cash+=sign*total;s.stock[item]+=sign*qty;f.stock[item]-=sign*qty;
   return (side==="buy"?"Comprou ":"Vendeu ")+qty+" × "+goods[item].name+" · R$ "+total+".";
  }
- return {profiles,fresh,valid,advance,interaction,quotes,trade};
+ return {profiles,fresh,valid,advance,interaction,quotes,trade,atMarket};
 }

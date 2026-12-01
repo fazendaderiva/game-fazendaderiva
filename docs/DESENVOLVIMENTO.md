@@ -68,3 +68,6 @@ Próximos ciclos planejados: 0.6.2 (UX, navegação e CI), 0.6.3 (motor territor
 Motor e conteúdo devem evoluir separadamente, com registros e IDs estáveis. Novas comunidades devem reutilizar os mesmos contratos de território, produção, narrativa, calendário e persistência. A Alpha 2 inicia esse caminho no domínio produtivo: implantação parametrizada e registro agregado de perfis dos mapas. Não representa uma migração completa do motor nem altera as regras narrativas.
 
 Consolidação incremental após v0.8.0 conforme Roadmap: contratos, tipagem gradual, validação, estado territorial e simulação distante. Preservar execução nativa no navegador, sem exigir build nesta etapa; avaliar mudanças com testes e medidas. A licença open source e diretrizes de contribuição precisam de decisão explícita do autor.
+
+
+- v0.8 Alpha 3: domínio de reciprocidade separado de conteúdo de encontros, rede econômica e apresentação. Presença multiarea agregada pelo calendário existente; sem timers próprios, busca de caminhos distante ou novo cache estático. Save v12 com migração histórica. Ver [Reciprocidade](RECIPROCIDADE.md).
