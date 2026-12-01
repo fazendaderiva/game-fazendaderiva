@@ -11,7 +11,7 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | 0.6.1 | Ritmos da vila | Relógio, rotinas, diálogo, produção modular | Baseline entregue |
 | 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Entregue; CI aprovado |
 | 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Entregue; CI aprovado |
-| 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | Beta — refinamento e playtest em revisão |
+| 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | 0.7.0 — candidata de lançamento (Beta aprovada pelo autor) |
 | 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Horizonte |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
 | 0.10.0 | Além dos Lopes | Ermida física, mobilidade regional, festa e conexões | Horizonte |
@@ -66,7 +66,7 @@ Aceite: percursos reais de gameplay medidos, objetivos acessíveis, caminhos leg
 
 ### Integração incremental — alpha 1 a beta
 
-[Recorte funcional e migração experimental](LOPES_INTEGRACAO.md): agricultura, produção, casa, venda, igreja e save v8 isolado. Os 27 pontos e 13 construções anteriores permanecem; três instalações foram adicionadas na propriedade inicial. Não substitui a versão estável. Alpha 1.1: desempenho territorial, fluidez confirmada pelo autor em playtest. Alpha 2: quatro moradores, rotinas com rotas reaproveitadas, feira, São João, relações sociais e migração das posições dos NPCs. Alpha 3: exploração, coleta renovável, pesca e caderno de campo. Beta: guia territorial, ritmos de caminhada, áudio de margem, feedback de coleta e revisão econômica com cenários automatizados. Próximos gates: playtest de navegador, balanceamento com uso real e migração de publicação. Nenhum novo território ou sistema de progressão adicionado. A v0.7.0 não está lançada.
+[Recorte funcional e migração experimental](LOPES_INTEGRACAO.md): agricultura, produção, casa, venda, igreja e save v8 isolado. Os 27 pontos e 13 construções anteriores permanecem; três instalações foram adicionadas na propriedade inicial. Na v0.7.0, Lopes passa a ser o território padrão; o modo legado permanece acessível. Alpha 1.1: desempenho territorial, fluidez confirmada pelo autor em playtest. Alpha 2: quatro moradores, rotinas com rotas reaproveitadas, feira, São João, relações sociais e migração das posições dos NPCs. Alpha 3: exploração, coleta renovável, pesca e caderno de campo. Beta: guia territorial, ritmos de caminhada, áudio de margem, feedback de coleta e revisão econômica com cenários automatizados. Beta aprovada pelo autor; PR de lançamento promove o mapa e protege a migração. A publicação ocorre após revisão e merge. Não foram adicionados novos sistemas de progressão. Testes de navegador específicos, FPS e áudio não foram medidos independentemente nesta revisão; registrar regressões no ciclo de refinamento.
 
 ## 6. Horizontes de expansão
 
