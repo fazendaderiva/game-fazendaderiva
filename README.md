@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.7.1 — Da porteira para dentro.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.7.2 — Da porteira para dentro: acesso nordeste.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
@@ -20,7 +20,11 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
-## O que mudou na 0.7.1
+## O que mudou na 0.7.2
+
+A porteira fica na lateral leste da Fazenda Deriva, próxima ao norte. Nos Lopes, o acesso abre para oeste no final da via secundária, com caminho de chegada, cercas alinhadas e vão livre. A saída antiga ao sul foi fechada. Cultivos, instalações e save v9 permanecem; posições antigas agora bloqueadas são adaptadas após validação e backup. [Detalhes](docs/PROPRIEDADES.md).
+
+## O que mudou na 0.7.1 (histórico)
 
 A Fazenda Deriva possui um mapa próprio de 48×40 tiles, cercado, com porteira ao sul. Os Lopes continuam com 112×88 tiles, cruzamento, caminhos, pontes, vizinhos e natureza; as instalações e os canteiros da propriedade não ocupam mais a faixa próxima à estrada da escola/Choro. Use E diante da porteira ou clique nela para mudar de mapa. O guia orienta dentro da área ativa. A casa, a venda e a igreja mantêm seus interiores.
 
