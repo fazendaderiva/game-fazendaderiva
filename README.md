@@ -4,6 +4,18 @@ Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para 
 
 **Versão 0.6.1 — Ritmos da vila.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
+## Visão e pré-produção
+
+Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho). A próxima expansão territorial está em planejamento; a versão jogável continua sendo a 0.6.1.
+
+- [Game Design Document](docs/GAME_DESIGN.md) — identidade, pilares, narrativa e diferenciais.
+- [World Design](docs/WORLD_DESIGN.md) — Lopes, Ermida, Divinópolis e arquitetura territorial.
+- [Systems Design](docs/SYSTEMS_DESIGN.md) — economia, comunidade, eventos, natureza, mobilidade e integração.
+- [Roadmap](docs/ROADMAP.md) — prioridades, dependências e critérios de aceitação.
+- [Desenvolvimento](docs/DESENVOLVIMENTO.md) — política de releases, arquitetura e qualidade.
+
+Os documentos de pré-produção são vivos: propostas não equivalem a funcionalidades implementadas. A cartografia privada não integra o repositório.
+
 ## Como jogar
 
 Clone o repositório e inicie um servidor HTTP estático na raiz (módulos JavaScript não são compatíveis com abertura direta via file://):
