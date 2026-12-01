@@ -25,5 +25,5 @@ export function createControls({keyboard=window,documentRef=document,move,act,se
     for(const event of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(event,e=>release("pointer:"+e.pointerId));
     b.addEventListener("click",e=>{if(e.detail===0&&!locked())move(b.dataset.move);});
   }
-  return {clear};
+  return {clear,setStepMs(value){if(!Number.isFinite(value)||value<80||value>250)return false;stepMs=value;clear();return true;}};
 }
