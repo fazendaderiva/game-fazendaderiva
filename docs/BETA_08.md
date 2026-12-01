@@ -23,3 +23,8 @@ Suite anterior mais teste integrado de navegação, comércio, prosa, partilha, 
 6. Medir tempo de carregamento, FPS e travamentos em dispositivo real; registrar cenário, navegador e dispositivo. Avaliar se preços, excedentes e duração do mutirão parecem coerentes.
 
 Não considerar os itens manuais aprovados apenas porque CI está verde. Próximo gate: aceite do autor e eventuais correções Beta antes de v0.8.0. Depois, consolidação v0.8.1 conforme roadmap.
+
+
+## Encerramento da Beta
+
+PR #28 mergeada pelo autor. CI da main concluído com sucesso ([execução](https://github.com/fazendaderiva/game-fazendaderiva/actions/runs/46737362092)). O autor solicitou a próxima etapa; promoção da v0.8.0 em PR, preservando o código de gameplay. Itens manuais acima não foram confirmados individualmente nem medidos de forma independente. Ver [registro de lançamento](RELEASE_08.md).

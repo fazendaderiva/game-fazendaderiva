@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.8.0-beta.1 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.8.0 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
@@ -20,7 +20,15 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
-## O que mudou na 0.8 Beta 1
+## O que mudou na 0.8.0 — Entre vizinhos
+
+A versão reúne as quatro alphas e o refinamento da Beta: quatro propriedades de produtores independentes, oito moradores/representantes com rotinas, comércio e cadeias de produção, partilha voluntária, ajuda autônoma entre vizinhos e primeiro mutirão do Centro Social. O diário e o guia territorial acompanham a vida comunitária. Save v13 permanece compatível com a Beta; os leitores v7–v12 e a chave histórica são mantidos.
+
+Esta PR promove a versão no código, sem alterar regras, preços, geografia ou esquema. Publicação após revisão e merge. CI da Beta na main aprovado; playtest em navegador, FPS, áudio, acessibilidade e balanço real não foram verificados independentemente. Ver [registro de lançamento](docs/RELEASE_08.md).
+
+Próximo ciclo: v0.8.1 — Raízes do mundo, separação progressiva de motor e conteúdo.
+
+## O que mudou na 0.8 Beta 1 (histórico)
 
 Integração das quatro alphas, sem mudança territorial, novos sistemas ou migração de esquema: save v13 permanece. Limites de compra e transação respeitam saldo e capacidade numérica; coleta, receitas, presentes e encomendas não consomem recursos se o resultado não puder ser armazenado. O Guia dos Lopes inclui o mural; o painel de mutirão informa saldo, materiais, metas atendidas e espera pela virada do dia. Conversas indicam quando um excedente pode ser compartilhado; negociação permanece no balcão. Testes de integração, preços, simulação de quatro anos ficcionais e continuidade de save. [Checklist Beta](docs/BETA_08.md). Playtest e medições reais continuam necessários antes do release.
 

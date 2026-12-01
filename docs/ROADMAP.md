@@ -12,7 +12,7 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Entregue; CI aprovado |
 | 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Entregue; CI aprovado |
 | 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | 0.7.0 — candidata de lançamento (Beta aprovada pelo autor) |
-| 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Beta 1 em revisão |
+| 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | PR de lançamento; Beta mergeada |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
 | 0.10.0 | Além dos Lopes | Ermida física, mobilidade regional, festa e conexões | Horizonte |
 | 1.0.0 | Um lugar para chamar de lar | Experiência inicial coesa e estável | Horizonte |
@@ -138,3 +138,10 @@ Primeiro mutirão do Centro Social: etapas e metas orientadas a dados, contribui
 ### v0.8 Beta 1 — integração e refinamento
 
 Guia e mural integrados, explicações de disponibilidade e progresso, limites de transações e incrementos numéricos, testes de ciclo completo e quatro anos de simulação. Save v13 mantido. Não alterar preços sem evidência de desequilíbrio; verificar fluxo com e sem jogador. [Checklist de aceite](BETA_08.md). Release final depende de CI e playtest pelo autor.
+
+
+### v0.8.0 — Entre vizinhos: promoção de release
+
+Beta 1 mergeada e CI na main aprovado. A promoção mantém o save v13, mapas e mecânicas, atualiza a identidade da release e registra teste de abertura do save atual sem migração. Publicação após revisão e merge; o aceite técnico automatizado não comprova FPS ou experiência real. [Registro](RELEASE_08.md).
+
+Próximo recorte aprovado no planejamento: v0.8.1 — Raízes do mundo. Inventariar dependências territoriais implícitas, extrair registro de comunidades e conteúdo residente, definir contratos e validar uma segunda comunidade sintética sem duplicar o motor. Preservar save e geografia sempre que possível; separar essa refatoração da release 0.8.0.

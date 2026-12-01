@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#263b2e">
 <title>Fazenda Deriva — Fundamentos do território</title>
-<link rel="stylesheet" href="css/styles.css?v=0.8.0-beta.1">
+<link rel="stylesheet" href="css/styles.css?v=0.8.0">
 </head>
 <body>
-<header class="masthead"><div><p class="eyebrow">UM CANTINHO NO INTERIOR DE MINAS</p><h1>Fazenda Deriva<span id="game-version"> / 0.8.0-beta.1</span></h1><p class="subtitle" id="game-subtitle">Entre vizinhos · Beta 1</p></div><div class="seal" aria-hidden="true">☀<small>VIDA NA ROÇA</small></div></header>
+<header class="masthead"><div><p class="eyebrow">UM CANTINHO NO INTERIOR DE MINAS</p><h1>Fazenda Deriva<span id="game-version"> / 0.8.0</span></h1><p class="subtitle" id="game-subtitle">Entre vizinhos</p></div><div class="seal" aria-hidden="true">☀<small>VIDA NA ROÇA</small></div></header>
 <main id="game-shell">
 <p id="lopes-notice" class="small-note" style="padding:12px;background:#f4ecd8;border:1px solid #c8b998;border-radius:6px">Entre vizinhos — visite as duas hortas e as duas fazendas leiteiras. Elas produzem e negociam diariamente. Encontre os vizinhos para prosear e compartilhar excedentes. Visite o mural do Centro Social para acompanhar o mutirão. <a href="index.html?territory=legacy">Modo legado (mapa 0.6.3)</a>.</p><p id="legacy-notice" hidden class="small-note">Modo legado: mapa e save v7 separados dos Lopes. <a href="index.html">Voltar aos Lopes</a>.</p>
 <div class="game-toolbar"><span class="toolbar-title">Fazenda Deriva</span><div><button id="inventory-open" type="button">Inventário</button><button id="settings-open" type="button">Configurações</button><button id="view-mode" type="button" aria-pressed="false" title="M">Visão geral</button><button id="audio-toggle" type="button" aria-pressed="false">Som: desligado</button><button id="fullscreen" type="button" aria-pressed="false" title="F">Tela cheia</button></div></div>
@@ -37,6 +37,6 @@
 <dialog id="settings" class="game-dialog" aria-labelledby="settings-title"><div class="shop-head"><div><p class="eyebrow">SUA EXPERIÊNCIA</p><h2 id="settings-title">Configurações</h2></div><button data-close-dialog aria-label="Fechar configurações">×</button></div><div class="settings-group"><label><input type="checkbox" id="settings-sound"> Ativar áudio</label><label><input type="checkbox" id="settings-text"> Texto instantâneo</label><label>Câmera <select id="settings-camera"><option value="follow">Seguir jogador</option><option value="overview">Visão geral</option></select></label><label>Ritmo de caminhada <select id="settings-pace"><option value="relaxed">Tranquilo</option><option value="normal">Normal</option><option value="quick">Ágil</option></select></label></div><h3>Progresso e backup</h3><div class="settings-group"><button id="copy-legacy" type="button" hidden>Copiar meu save v7 para os Lopes</button><button id="export-protected" type="button" hidden>Exportar original protegido</button><button id="export-save" type="button">Exportar save atual</button><button id="export-previous" type="button">Exportar backup pré-importação</button><label>Importar save (JSON, até 1 MB)<input id="save-file" type="file" accept=".json,application/json"></label></div><p id="schema-note" class="small-note">Importação aceita v13 e cópia convertida de v12/v11/v10/v9/v8/v7; valida o arquivo e guarda um backup antes da substituição.</p><p id="settings-message" role="status" aria-live="polite"></p></dialog>
 </main>
 <noscript>Ative o JavaScript para jogar.</noscript>
-<script type="module" src="js/fazenda-deriva.js?v=0.8.0-beta.1"></script>
+<script type="module" src="js/fazenda-deriva.js?v=0.8.0"></script>
 </body>
 </html>

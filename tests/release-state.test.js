@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createLopesFarm,lopesGameplayContent } from "../js/lopes-gameplay.js";
+import { createNeighborsFarm } from "../js/neighbors-world.js";
 import { createFarm } from "../js/farm.js";
 import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "../js/release-state.js";
 const farm=createLopesFarm(),legacy=createFarm();
@@ -42,7 +43,7 @@ test("armazenamento indisponível suspende gravação nos dois modos",()=>{
 });
 test("release: versão, entradas HTML e cache dos módulos coerentes",()=>{
  const pkg=JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.8.0-beta.1");
+ assert.equal(pkg.version,"0.8.0");
  const visited=new Set();
  function check(url){
   if(visited.has(url.href))return;visited.add(url.href);const content=readFileSync(url,"utf8");
@@ -52,6 +53,14 @@ test("release: versão, entradas HTML e cache dos módulos coerentes",()=>{
  }
  for(const p of ["../index.html","../preview/lopes.html"])check(new URL(p,import.meta.url));
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
- assert.match(html,/id="game-version"> \/ 0\.8\.0-beta\.1/);assert.ok(html.includes("?territory=legacy"));
+ assert.match(html,/id="game-version"> \/ 0\.8\.0(?=<)/);assert.ok(html.includes("?territory=legacy"));
  assert.ok(visited.size>20);
+});
+
+test("release 0.8: save v13 da Beta tem prioridade e não sofre nova migração",()=>{
+ const current=createNeighborsFarm(),s=current.fresh();current.sleep(s,()=>1);
+ s.money=456;s.neighbors.people["horta-north"].points=3;s.neighbors.people["horta-north"].lastTalk=s.day;
+ const raw=JSON.stringify(s),old=JSON.stringify(legacy.fresh()),db=storage({[LOPES_SAVE]:raw,[LEGACY_SAVE]:old});
+ const loaded=loadLopesRelease(db,current);assert.equal(loaded.blocked,false);assert.equal(loaded.notice,"");assert.deepEqual(loaded.state,s);
+ assert.equal(db.getItem(LOPES_SAVE),raw);assert.equal(db.getItem(LEGACY_SAVE),old);assert.equal(db.data.size,2);
 });

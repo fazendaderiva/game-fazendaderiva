@@ -92,3 +92,8 @@ Primeiro projeto no Centro Social: dois estágios, aportes autônomos de famíli
 ### Beta 1 — integração de Entre vizinhos
 
 Limites numéricos e disponibilidade são derivados do domínio; transações recusadas não alteram o estado. O guia, a partilha e o mural recebem refinamentos, sem mudar a geografia, parâmetros de produção e o esquema v13. [Checklist Beta](BETA_08.md).
+
+
+### Baseline v0.8.0
+
+Rede de quatro produtores, reciprocidade e projeto comunitário integrados ao calendário diário e save v13. As alphas descritas acima são histórico de implementação. O motor narrativo amplo, viagens contínuas de NPCs e a economia doméstica integral permanecem futuros. [Registro de lançamento](RELEASE_08.md).

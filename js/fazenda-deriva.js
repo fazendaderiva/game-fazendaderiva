@@ -1,18 +1,18 @@
-import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.8.0-beta.1";
-import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.8.0-beta.1";
-import { createFarm } from "./farm.js?v=0.8.0-beta.1";
-import { createNeighborsFarm,parseNeighborsImport } from "./neighbors-world.js?v=0.8.0-beta.1";
-import { createRenderer } from "./renderer.js?v=0.8.0-beta.1";
-import { createControls } from "./controls.js?v=0.8.0-beta.1";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.8.0-beta.1";
-import { createAudio } from "./audio.js?v=0.8.0-beta.1";
-import { effectFor, effectProgress } from "./effects.js?v=0.8.0-beta.1";
-import { drawPortrait } from "./sprites.js?v=0.8.0-beta.1";
-import { TICK_MS } from "./clock.js?v=0.8.0-beta.1";
-import { createConversation, createTypewriter } from "./dialogue.js?v=0.8.0-beta.1";
-import { planClick, stillMatches } from "./navigation.js?v=0.8.0-beta.1";
-import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.8.0-beta.1";
-import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.8.0-beta.1";
+import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.8.0";
+import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.8.0";
+import { createFarm } from "./farm.js?v=0.8.0";
+import { createNeighborsFarm,parseNeighborsImport } from "./neighbors-world.js?v=0.8.0";
+import { createRenderer } from "./renderer.js?v=0.8.0";
+import { createControls } from "./controls.js?v=0.8.0";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.8.0";
+import { createAudio } from "./audio.js?v=0.8.0";
+import { effectFor, effectProgress } from "./effects.js?v=0.8.0";
+import { drawPortrait } from "./sprites.js?v=0.8.0";
+import { TICK_MS } from "./clock.js?v=0.8.0";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.8.0";
+import { planClick, stillMatches } from "./navigation.js?v=0.8.0";
+import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.8.0";
+import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.8.0";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const isLopes=territoryFromQuery(window.location.search)==="lopes";
