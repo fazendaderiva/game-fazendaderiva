@@ -1,11 +1,11 @@
 // v0.7.2: a propriedade inicial é independente; Lopes mantém os eixos aprovados.
 // O descritor 0.7.0 permanece intacto como leitor de saves históricos.
-import { createFarm } from "./farm.js?v=0.8.0";
-import { lopesGameplayContent,createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.8.0";
-import { lopesContent,lopesRoads } from "./lopes-content.js?v=0.8.0";
-import { strokeRegions } from "./terrain-shapes.js?v=0.8.0";
-import { parseSave } from "./persistence.js?v=0.8.0";
-import { rect,propertyConnection,fencedProperty } from "./property-map.js?v=0.8.0";
+import { createFarm } from "./farm.js?v=0.8.1";
+import { lopesGameplayContent,createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.8.1";
+import { lopesContent,lopesRoads } from "./lopes-content.js?v=0.8.1";
+import { strokeRegions } from "./terrain-shapes.js?v=0.8.1";
+import { parseSave } from "./persistence.js?v=0.8.1";
+import { rect,propertyConnection,fencedProperty } from "./property-map.js?v=0.8.1";
 const old=lopesGameplayContent.find(m=>m.id==="farm");
 const W=48,H=40;
 const shift=p=>({...p,x:p.x+4,y:p.y-12});

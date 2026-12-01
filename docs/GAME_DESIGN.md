@@ -92,3 +92,7 @@ O Centro Social começa a ser recuperado por iniciativa da comunidade, com parti
 ### Entre vizinhos — baseline v0.8.0
 
 Produção autônoma, relações de partilha e recuperação coletiva do Centro Social concretizam Terra, Comunidade e Pertencimento. Memória e Território continuam presentes nos sistemas anteriores. A participação não é condição para o mundo evoluir. [Registro de lançamento](RELEASE_08.md).
+
+## Diretriz de inteligência narrativa e expansão
+
+Lopes é a comunidade de referência: profundidade antes da expansão, generalização desde a primeira comunidade. Narrativa autoral (identidade), sistêmica (acontecimentos) e generativa opcional (interpretação singular). Marcos especiais usam memória de escolhas, não um karma universal. NPCs podem propor consequências negativas, neutras ou positivas dentro de suas capacidades; o domínio valida e aplica. A experiência clássica continua completa sem IA. Ver [Narrative Design](NARRATIVE_DESIGN.md).

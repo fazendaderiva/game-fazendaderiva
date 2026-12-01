@@ -129,3 +129,7 @@ Primeira restauração coletiva no footprint aprovado, com mural na fachada e ac
 ### Baseline v0.8.0 — rede territorial
 
 Além da propriedade do jogador, quatro mapas produtivos independentes conectam-se ao exterior dos Lopes por portais recíprocos. Economia, relações e projetos permanecem globais. Representantes aparecem por horário em suas propriedades ou na comunidade; não há viagem física contínua. A fachada do Centro Social muda de conservação sem alterar colisões ou habilitar interior. [Registro de lançamento](RELEASE_08.md).
+
+## Comunidade de referência
+
+Lopes é o primeiro recorte de todos os sistemas compartilhados; novas comunidades devem reutilizar contratos e acrescentar conteúdo próprio. Validar uma comunidade sintética antes de construir outras regiões. A expansão física de Ermida passa ao horizonte v0.12, condicionada à maturidade do motor, não à disponibilidade de uma API externa. [Roadmap](ROADMAP.md).
