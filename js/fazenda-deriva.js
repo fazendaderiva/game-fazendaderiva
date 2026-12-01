@@ -1,24 +1,24 @@
-import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.7.0";
-import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.7.0";
-import { createFarm } from "./farm.js?v=0.7.0";
-import { createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.7.0";
-import { createRenderer } from "./renderer.js?v=0.7.0";
-import { createControls } from "./controls.js?v=0.7.0";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.7.0";
-import { createAudio } from "./audio.js?v=0.7.0";
-import { effectFor, effectProgress } from "./effects.js?v=0.7.0";
-import { drawPortrait } from "./sprites.js?v=0.7.0";
-import { TICK_MS } from "./clock.js?v=0.7.0";
-import { createConversation, createTypewriter } from "./dialogue.js?v=0.7.0";
-import { planClick, stillMatches } from "./navigation.js?v=0.7.0";
-import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7.0";
-import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.7.0";
+import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.7.1";
+import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.7.1";
+import { createFarm } from "./farm.js?v=0.7.1";
+import { createPropertyFarm,parsePropertyImport } from "./property-world.js?v=0.7.1";
+import { createRenderer } from "./renderer.js?v=0.7.1";
+import { createControls } from "./controls.js?v=0.7.1";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.7.1";
+import { createAudio } from "./audio.js?v=0.7.1";
+import { effectFor, effectProgress } from "./effects.js?v=0.7.1";
+import { drawPortrait } from "./sprites.js?v=0.7.1";
+import { TICK_MS } from "./clock.js?v=0.7.1";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.7.1";
+import { planClick, stillMatches } from "./navigation.js?v=0.7.1";
+import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7.1";
+import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.7.1";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const isLopes=territoryFromQuery(window.location.search)==="lopes";
-  const farm=isLopes?createLopesFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
+  const farm=isLopes?createPropertyFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
   $("lopes-notice").hidden=!isLopes;$("legacy-notice").hidden=isLopes;$("copy-legacy").hidden=!isLopes;
-  if(!isLopes){$("game-version").textContent=" / modo legado";$("game-subtitle").textContent="Fundamentos do território · mapa 0.6.3";document.title="Fazenda Deriva — modo legado";$("schema-note").textContent="Save legado v7, separado dos Lopes. Importa apenas v7 válido.";}else $("schema-note").textContent="Save v8. Importa v8 ou converte uma cópia validada de v7. O progresso legado não é alterado."
+  if(!isLopes){$("game-version").textContent=" / modo legado";$("game-subtitle").textContent="Fundamentos do território · mapa 0.6.3";document.title="Fazenda Deriva — modo legado";$("schema-note").textContent="Save legado v7, separado dos Lopes. Importa apenas v7 válido.";}else $("schema-note").textContent="Save v9. Importa v9 e converte cópias validadas de v8/v7. O progresso legado não é alterado."
   const SAVE=isLopes?LOPES_SAVE:LEGACY_SAVE;
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
@@ -123,7 +123,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   function updateGuide(){
     const section=$("territory-guide"),select=$("guide-destination");section.hidden=!isLopes;
     if(!isLopes)return;
-    const place=nearbyPlace(farm,s),label=farm.isRoom(s.area)?"Você está em "+areaName():place?"Próximo de: "+place.name:"Explorando os caminhos dos Lopes";if(label!==lastNearby){$("nearby-place").textContent=label;lastNearby=label;}
+    const place=nearbyPlace(farm,s),label=farm.isRoom(s.area)?"Você está em "+areaName():place?"Próximo de: "+place.name:"Explorando "+areaName();if(label!==lastNearby){$("nearby-place").textContent=label;lastNearby=label;}
     if(guideArea!==s.area){guideArea=s.area;select.replaceChildren();const groups=new Map();for(const d of destinations(farm,s)){if(!groups.has(d.group)){const g=document.createElement("optgroup");g.label=d.group;groups.set(d.group,g);select.append(g);}const o=document.createElement("option");o.value=d.id;o.textContent=d.name;groups.get(d.group).append(o);}select.disabled=!select.options.length;$("guide-go").disabled=select.disabled;}
   }
   function updateMinimap(){
@@ -251,7 +251,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
     $("memory-count").textContent=s.story.memories.length+"/"+Object.keys(farm.memories).length;
     $("festival-day").textContent=farm.festivalDay(s.day)?"Festa de São João hoje! Visite a fonte da praça.":"São João em "+farm.daysToFestival(s.day)+" dia(s).";
-    if(isLopes){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração com Mãos. Cinza: conhecido, em renovação ou suspenso.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
+    if(isLopes){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(s.area==="farm"){$("area-hint").textContent="Fazenda Deriva · porteira ao sul";$("travel-hint").textContent="Cultive e cuide dos animais. Siga o caminho até a porteira ao sul e use E para ir aos Lopes.";}else if(!farm.isRoom(s.area)){$("area-hint").textContent="Porteira da Fazenda a oeste · núcleo comunitário ao centro";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração com Mãos. Cinza: conhecido, em renovação ou suspenso. Use E na porteira para entrar na Fazenda Deriva.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul.";}
     stockRows();socialRows();updateMinimap();
     const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="inventory")inventoryRows();if(active==="festival")festivalRows();
     syncAudio();redraw();
@@ -350,13 +350,13 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     if(!commitImport(localStorage,SAVE,BACKUP,s,result.state)){settingsNotice("Não foi possível gravar o backup e o save. Seu jogo atual não foi substituído.");return false;}
     saveBlocked=false;cancelRoute();controls.clear();s=result.state;motion=null;effect=null;sync();tell("Save importado com sucesso.");settingsNotice("Save importado. Backup anterior disponível.");return true;
   }
-  $("copy-legacy").addEventListener("click",()=>{if(!isLopes)return;try{const raw=localStorage.getItem(LEGACY_SAVE);if(!raw){settingsNotice("Nenhum save v7 encontrado neste navegador. Você também pode importar um JSON exportado.");return;}const result=parseLopesImport(raw,farm);if(!result.ok){settingsNotice(result.error);return;}if(!confirm("Copiar o progresso v7 para os Lopes? A fazenda legada permanecerá intacta; o progresso atual nos Lopes será substituído após backup."))return;applyImported(result);}catch{settingsNotice("Não foi possível ler a fazenda estável.");}});
+  $("copy-legacy").addEventListener("click",()=>{if(!isLopes)return;try{const raw=localStorage.getItem(LEGACY_SAVE);if(!raw){settingsNotice("Nenhum save v7 encontrado neste navegador. Você também pode importar um JSON exportado.");return;}const result=parsePropertyImport(raw,farm);if(!result.ok){settingsNotice(result.error);return;}if(!confirm("Copiar o progresso v7 para os Lopes? A fazenda legada permanecerá intacta; o progresso atual nos Lopes será substituído após backup."))return;applyImported(result);}catch{settingsNotice("Não foi possível ler a fazenda estável.");}});
   let importRequest=0;
   $("settings").addEventListener("close",()=>{importRequest++;});
   $("save-file").addEventListener("change",async()=>{
     const request=++importRequest,file=$("save-file").files?.[0];if(!file)return;
     if(file.size>MAX_BACKUP_BYTES){settingsNotice("Arquivo excede 1 MB.");return;}
-    let result;try{const raw=await file.text();result=isLopes?parseLopesImport(raw,farm):parseSave(raw,farm);}catch{result={ok:false,error:"Não foi possível ler o arquivo."};}
+    let result;try{const raw=await file.text();result=isLopes?parsePropertyImport(raw,farm):parseSave(raw,farm);}catch{result={ok:false,error:"Não foi possível ler o arquivo."};}
     if(request!==importRequest||dialogs.active()!=="settings")return;
     $("save-file").value="";
     if(!result.ok){settingsNotice(result.error+" O progresso atual foi preservado.");return;}
