@@ -20,11 +20,11 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É uma prévia isolada, sem save, da futura v0.7. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
-## Prévia funcional — v0.7 alpha 1
+## Prévia funcional — v0.7 alpha 2
 
 Abra [Jogar nos Lopes](index.html?territory=lopes) pelo servidor HTTP. A mesma interface e regras da versão estável funcionam no território novo: casa, 40 tiles cultiváveis, galinheiro, curral, cozinha, venda e igreja. O save experimental v8 usa chave própria; a v0.6.3 continua com v7. Em Configurações, copie explicitamente a fazenda v7 ou importe um JSON validado; o original não é alterado.
 
-Moradores, encomendas ativas, feira, festas e exploração de recursos naturais fora da propriedade ainda não foram integrados. Consulte [Integração dos Lopes](docs/LOPES_INTEGRACAO.md) para escopo, correspondência de parcelas e limites.
+Os quatro moradores têm rotinas no território, amizades, presentes, encomendas e memórias; a feira abre a cada sete dias e São João acontece no dia 21 do ciclo ficcional. A exploração natural fora da propriedade fica para a próxima etapa. O save alpha 1/1.1 v8 é atualizado automaticamente com backup, sem perder a posição do jogador. Consulte [Integração dos Lopes](docs/LOPES_INTEGRACAO.md) para escopo, correspondência de parcelas e limites.
 
 ## Como jogar
 
