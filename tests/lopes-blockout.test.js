@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { lopesContent } from "../js/lopes-content.js";
 import { createBlockout, createBlockoutRenderer } from "../js/blockout.js";
 import { containsTile,maskRegions,strokeRegions,ribbonRegions,organicPatch,tileNoise } from "../js/terrain-shapes.js";
+import { buildingPixels,profileFor,conditionFor,conservationStates } from "../js/buildings.js";
 import { findPath } from "../js/navigation.js";
 
 test("blockout autoral: dimensões, POIs únicos e saída segura",()=>{
@@ -95,4 +96,42 @@ test("paisagem: margens orgânicas, três pontes sobre água e nenhuma construç
  const counts={};for(let y=0;y<m.map.height;y++)for(let x=0;x<m.map.width;x++){const t=m.world.terrain(m.map.id,x,y);counts[t]=(counts[t]??0)+1;if(t==="riparian")assert.ok(!m.blocked(x,y));}
  for(const t of ["hill","ridge","riparian","forest"])assert.ok(counts[t]>0,t);
  assert.ok(water.length>3,"água não deve voltar ao traçado retangular inicial");
+});
+
+test("arquitetura: 13 edifícios, perfis distintos e pixels contidos no footprint",()=>{
+ const m=createBlockout(lopesContent);
+ assert.equal(m.map.buildings.length,13);
+ assert.equal(new Set(m.map.buildings.map(b=>profileFor(b).style)).size,10);
+ for(const b of m.map.buildings)for(const state of conservationStates){
+   const pixels=buildingPixels(b,{condition:state});
+   assert.ok(pixels.length>0,b.id);
+   assert.deepEqual(buildingPixels(b,{condition:state}),pixels);
+   for(const r of pixels){
+    assert.ok(r.w>0&&r.h>0&&r.x>=b.x*24&&r.y>=b.y*24&&r.x+r.w<=(b.x+b.w)*24&&r.y+r.h<=(b.y+b.h)*24,b.id);
+   }
+ }
+});
+test("conservação afeta somente a arte da escola e do centro social",()=>{
+ const m=createBlockout(lopesContent),before=JSON.stringify(m.map);
+ for(const b of m.map.buildings){
+  const variants=conservationStates.map(condition=>JSON.stringify(buildingPixels(b,{condition})));
+  if(["school","social-center"].includes(b.id)){
+   assert.equal(conditionFor(b),"closed");assert.equal(new Set(variants).size,3);
+  }else{assert.equal(conditionFor(b,"closed"),"restored");assert.equal(new Set(variants).size,1);}
+ }
+ assert.equal(JSON.stringify(m.map),before);
+});
+test("renderer invalida cache ao mudar conservação, sem mover jogador ou alterar colisões",()=>{
+ const prev=globalThis.document,alloc=[];
+ function canvas(){const ctx=new Proxy({measureText:s=>({width:s.length*5})},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});return {width:0,height:0,getContext:()=>ctx};}
+ globalThis.document={createElement(){const c=canvas();alloc.push(c);return c;}};
+ try{
+  const m=createBlockout(lopesContent),r=createBlockoutRenderer(canvas(),m);
+  const start={...m.state};r.draw();const first=alloc.length;assert.ok(first>0);
+  assert.equal(r.condition(),"closed");assert.equal(r.setCondition("unknown"),false);assert.equal(r.stats().size,first);
+  assert.equal(r.setCondition("repair"),true);assert.equal(r.stats().size,0);
+  r.draw();assert.equal(alloc.length,first*2);assert.equal(r.condition(),"repair");
+  r.setCondition("repair");r.draw();assert.equal(alloc.length,first*2);
+  assert.deepEqual(m.state,start);assert.ok(m.blocked(23,34));assert.ok(!m.blocked(57,30));
+ }finally{if(prev===undefined)delete globalThis.document;else globalThis.document=prev;}
 });
