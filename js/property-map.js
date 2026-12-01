@@ -25,12 +25,15 @@ export function fencedProperty(width,height,options){
 // Arte modular de uma abertura livre: postes nas extremidades, folhas abertas
 // acompanhando a direção de passagem. Coordenadas lógicas de 24 pixels.
 export function gatePixels(face){
+ // Base: passagem vertical. Postes no alinhamento da cerca, folhas abertas
+ // para o interior ao longo das bordas; corredor central sem travessa.
+ const commands=[
+  [0,0,24,24,"#d9c09a"],[0,0,2,24,"#bdab80"],[22,0,2,24,"#bdab80"],
+  [0,8,5,8,"#725139"],[19,8,5,8,"#725139"],
+  [1,8,3,3,"#c2a270"],[20,8,3,3,"#c2a270"],
+  [1,1,3,7,"#8a6843"],[20,1,3,7,"#8a6843"],
+  [1,16,3,7,"#8a6843"],[20,16,3,7,"#8a6843"]
+ ];
  const horizontal=face==="left"||face==="right";
- const commands=[[0,0,24,24,"#d9c09a"],[0,0,24,2,"#bdab80"],[0,22,24,2,"#bdab80"],[0,1,5,5,"#725139"],[19,1,5,5,"#725139"],[1,1,3,2,"#c2a270"],[20,1,3,2,"#c2a270"],[0,6,3,11,"#8a6843"],[21,6,3,11,"#8a6843"],[3,7,2,8,"#b08a58"],[19,7,2,8,"#b08a58"]];
- // Base canônica: passagem vertical; para leste/oeste girar 90 graus.
- return commands.map(([x,y,w,h,color],i)=>{
-   // Os postes ficam nos dois lados do vão e as folhas não fecham o centro.
-   if(i===1||i===2)return horizontal?{x,y,w,h,color}:{x:y,y:x,w:h,h:w,color};
-   return horizontal?{x:24-y-h,y:x,w:h,h:w,color}:{x,y,w,h,color};
- });
+ return commands.map(([x,y,w,h,color])=>horizontal?{x:24-y-h,y:x,w:h,h:w,color}:{x,y,w,h,color});
 }
