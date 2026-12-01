@@ -20,11 +20,11 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É uma prévia isolada, sem save, da futura v0.7. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
-## Prévia funcional — v0.7 alpha 3
+## Prévia funcional — v0.7 beta
 
 Abra [Jogar nos Lopes](index.html?territory=lopes) pelo servidor HTTP. A mesma interface e regras da versão estável funcionam no território novo: casa, 40 tiles cultiváveis, galinheiro, curral, cozinha, venda e igreja. O save experimental v8 usa chave própria; a v0.6.3 continua com v7. Em Configurações, copie explicitamente a fazenda v7 ou importe um JSON validado; o original não é alterado.
 
-Os quatro moradores têm rotinas no território, amizades, presentes, encomendas e memórias; a feira abre a cada sete dias e São João acontece no dia 21 do ciclo ficcional. A exploração natural oferece 12 pontos: galhos, pedras, frutos, pesca e observação. Use Mãos e consulte o caderno de campo no diário. O save alpha 1/1.1/2 v8 é atualizado automaticamente com backup, sem perder a posição do jogador. Consulte [Integração dos Lopes](docs/LOPES_INTEGRACAO.md) para escopo, correspondência de parcelas e limites.
+Os quatro moradores têm rotinas no território, amizades, presentes, encomendas e memórias; a feira abre a cada sete dias e São João acontece no dia 21 do ciclo ficcional. A exploração natural oferece 12 pontos: galhos, pedras, frutos, pesca e observação. Use Mãos e consulte o caderno de campo no diário. Na beta, use o Guia dos Lopes para caminhar até os lugares sem disparar ações, ajuste o ritmo em Configurações e acompanhe a disponibilidade dos recursos no minimapa. O som ambiente é opcional. O save alpha 1/1.1/2/3 v8 é atualizado automaticamente com backup, sem perder a posição do jogador. Consulte [Integração dos Lopes](docs/LOPES_INTEGRACAO.md) para escopo, correspondência de parcelas e limites.
 
 ## Como jogar
 
