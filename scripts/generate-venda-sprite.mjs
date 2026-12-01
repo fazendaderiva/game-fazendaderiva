@@ -1,5 +1,6 @@
 // Fonte autoral do sprite experimental. node scripts/generate-venda-sprite.mjs
 import {writeFileSync} from "node:fs";
+import {pngIndexed} from "./png-indexed.mjs";
 function makeSprite(){
  const W=384,H=256,px=new Uint8Array(W*H),palette=[[0,0,0,0]],index=new Map([["#00000000",0]]);
  function color(s){if(!index.has(s)){const a=s.slice(1);index.set(s,palette.length);palette.push([parseInt(a.slice(0,2),16),parseInt(a.slice(2,4),16),parseInt(a.slice(4,6),16),a.length===8?parseInt(a.slice(6,8),16):255]);}return index.get(s);}
@@ -35,13 +36,5 @@ function makeSprite(){
  for(const [x,y] of [[38,222],[343,222]]){r(x,y,11,10,"#a66a4d");r(x-1,y,13,2,"#d08c5e");for(let i=0;i<7;i++){const a=x-5+Math.floor(rnd(x+i,y)*20),v=y-3-Math.floor(rnd(x,y+i)*14);r(a,v,4,5,pick(["#4b694e","#6b8754","#879b60"],a,v));if(i%3===0)r(a+1,v-1,3,2,"#b96659");}}
  return {W,H,px,palette};
 }
-function pngIndexed({W,H,px,palette}){
- const be=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];
- const crc=bytes=>{let c=0xffffffff;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^0xffffffff)>>>0;};
- const chunk=(s,d)=>{const type=Array.from(s,c=>c.charCodeAt(0)),a=[...type,...d];return [...be(d.length),...a,...be(crc(a))];};
- const raw=[];for(let y=0;y<H;y++){raw.push(0);for(let x=0;x<W;x++)raw.push(px[y*W+x]);}
- let a=1,b=0;for(const v of raw){a=(a+v)%65521;b=(b+a)%65521;}
- const z=[0x78,0x01];for(let i=0;i<raw.length;i+=65535){const q=raw.slice(i,i+65535),n=q.length;z.push(i+n===raw.length?1:0,n&255,n>>>8,(~n)&255,((~n)>>>8)&255,...q);}z.push(...be((b<<16)|a));
- return Uint8Array.from([137,80,78,71,13,10,26,10,...chunk("IHDR",[...be(W),...be(H),8,3,0,0,0]),...chunk("PLTE",palette.flatMap(c=>c.slice(0,3))),...chunk("tRNS",palette.map(c=>c[3])),...chunk("IDAT",z),...chunk("IEND",[])]);
-}
+
 writeFileSync(new URL("../assets/buildings/venda-lab-64.png",import.meta.url),pngIndexed(makeSprite()));
