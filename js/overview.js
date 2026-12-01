@@ -20,6 +20,7 @@ export function mapOverview(farm,s){
     tiles.push({x,y,terrain,blocked:farm.blocked(s,x,y)});
   }
   const markers=farm.portals.filter(p=>p.area===s.area).map(p=>({x:p.x,y:p.y,kind:"exit",name:p.label}));
+  if(s.area==="farm")for(const p of Object.values(farm.stations))markers.push({x:p.door,y:p.y+1,kind:"facility",name:p.name});
   if(s.area==="village")for(const p of Object.values(farm.residentPositions(s)))markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
   markers.push({x:s.x,y:s.y,kind:"player",name:"Você"});
   return {width,height,tiles,markers};
@@ -30,5 +31,5 @@ export function drawMinimap(canvas,map){
   const colors={grass:"#89a76b",field:"#aa8253",path:"#d1b68c",stonepath:"#b9b4a1",building:"#91664a",wall:"#695d4b",floor:"#bc9c74"};
   ctx.fillStyle="#293a32";ctx.fillRect(0,0,canvas.width,canvas.height);
   for(const t of map.tiles){ctx.fillStyle=t.blocked?"#596651":colors[t.terrain]??"#89a76b";ctx.fillRect(ox+t.x*scale,oy+t.y*scale,scale,scale);}
-  for(const m of map.markers){ctx.fillStyle={exit:"#ffd77a",npc:"#e99aa4",player:"#ffffff"}[m.kind];const size=m.kind==="player"?scale*.85:scale*.65;ctx.fillRect(ox+(m.x+.5)*scale-size/2,oy+(m.y+.5)*scale-size/2,size,size);}
+  for(const m of map.markers){ctx.fillStyle={exit:"#ffd77a",npc:"#e99aa4",facility:"#85d7e1",player:"#ffffff"}[m.kind];const size=m.kind==="player"?scale*.85:scale*.65;ctx.fillRect(ox+(m.x+.5)*scale-size/2,oy+(m.y+.5)*scale-size/2,size,size);}
 }
