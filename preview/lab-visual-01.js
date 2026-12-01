@@ -1,10 +1,10 @@
 import {createNeighborsFarm} from "../js/neighbors-world.js?v=0.8.3";
-import {createRenderer} from "../js/renderer.js?lab=2";
+import {createRenderer} from "../js/renderer.js?v=0.8.3";
 import {createControls} from "../js/controls.js?v=0.8.3";
 import {directions,findPath} from "../js/navigation.js?v=0.8.3";
-import {createVendaArt} from "../js/art-venda.js?v=1";
-import {createAssetManager} from "../js/graphic-assets.js?v=1";
-import {createAssetVendaArt} from "../js/art-venda-assets.js?v=1";
+import {createVendaArt} from "../js/art-venda.js?v=0.8.3";
+import {createAssetManager} from "../js/graphic-assets.js?v=0.8.3";
+import {createAssetVendaArt} from "../js/art-venda-assets.js?v=0.8.3";
 const $=id=>document.getElementById(id),canvas=$("world"),farm=createNeighborsFarm(),map=farm.map("lopes"),art=createVendaArt(map);
 const entry=map.portals.find(p=>p.destination.area==="store"),s=farm.fresh();
 const start={area:"lopes",x:entry.x,y:entry.y+1,face:"up"};

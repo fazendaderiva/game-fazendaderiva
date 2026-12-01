@@ -1,4 +1,4 @@
-import {createVendaArt} from "./art-venda.js?v=1";
+import {createVendaArt} from "./art-venda.js?v=0.8.3";
 // O sprite é substituição visual local; a arte 01 serve de fallback.
 export function createAssetVendaArt(map,assets,density){
  const base=createVendaArt(map),image=assets.variant("venda-lab",density);

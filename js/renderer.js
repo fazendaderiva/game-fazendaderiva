@@ -1,4 +1,4 @@
-import {rasterProfile,LOGICAL_WIDTH,LOGICAL_HEIGHT} from "./raster-profile.js?v=1";
+import {rasterProfile,LOGICAL_WIDTH,LOGICAL_HEIGHT} from "./raster-profile.js?v=0.8.3";
 import { gatePixels } from "./property-map.js?v=0.8.3";
 import { drawTerrainTile } from "./terrain-render.js?v=0.8.3";
 import { drawBuilding } from "./buildings.js?v=0.8.3";

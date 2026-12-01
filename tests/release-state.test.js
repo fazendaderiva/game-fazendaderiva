@@ -51,7 +51,7 @@ test("release: versão, entradas HTML e cache dos módulos coerentes",()=>{
    assert.equal(m[2],pkg.version,url.pathname+" "+m[1]);check(new URL(m[1],url));
   }
  }
- for(const p of ["../index.html","../preview/lopes.html"])check(new URL(p,import.meta.url));
+ for(const p of ["../index.html","../preview/lopes.html","../preview/lab-visual-01.html"])check(new URL(p,import.meta.url));
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
  assert.match(html,/id="game-version"> \/ 0\.8\.3(?=<)/);assert.ok(html.includes("?territory=legacy"));
  assert.ok(visited.size>20);
