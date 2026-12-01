@@ -10,8 +10,8 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | --- | --- | --- | --- |
 | 0.6.1 | Ritmos da vila | Relógio, rotinas, diálogo, produção modular | Baseline entregue |
 | 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Entregue; CI aprovado |
-| 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Implementação em PR; validação em navegador pendente |
-| 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | Planejada |
+| 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Entregue; CI aprovado |
+| 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | Blockout experimental em revisão |
 | 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Horizonte |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
 | 0.10.0 | Além dos Lopes | Ermida física, mobilidade regional, festa e conexões | Horizonte |
@@ -55,6 +55,8 @@ Entrega 0.6.3: registro validado, conteúdo legado, dimensões independentes, ch
 ## 5. Prévia territorial e v0.7.0 — Pelos caminhos dos Lopes
 
 Dependências: motor territorial validado, croqui autoral, regras de privacidade/licença, estratégia de migração.
+
+Prévia 01: [croqui autoral e blockout](LOPES_BLOCKOUT.md) em cenário independente de 112×88, 26 POIs, três travessias, cinco conexões reservadas. Validar geografia e experiência antes da integração ao save e ao jogo.
 
 Primeira entrega vertical: propriedade inicial -> caminho -> núcleo comunitário -> travessia -> área natural. Venda local, igreja, antiga escola, centro social e esporte como pontos reconhecíveis, com funções existentes preservadas. Representar acesso e atividades produtivas sem simular todas as fazendas ainda. Introduzir um recurso natural coletável com reposição; pesca somente se caber com qualidade. Reservar saídas para Ermida e outras comunidades sem prometer destinos já jogáveis.
 
