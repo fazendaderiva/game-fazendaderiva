@@ -1,12 +1,12 @@
 import { drawTerrainTile } from "./terrain-render.js?v=0.7-alpha1";
 import { drawBuilding } from "./buildings.js?v=4";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.7-alpha3";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.7-beta";
 import { visibleChunks, createChunkCache } from "./chunks.js?v=0.6.3";
 import { overlaps } from "./world.js?v=0.7-alpha2";
 import { tileAt } from "./navigation.js?v=0.6.3";
-import { cameraView, project, motionPosition } from "./camera.js?v=0.6.3";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.7-beta";
 import { drawCharacter } from "./sprites.js?v=0.6.3";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.6.3";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.7-beta";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const T=tile,cache=createChunkCache(48);
