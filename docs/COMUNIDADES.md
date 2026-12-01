@@ -15,3 +15,7 @@ O registro não torna a simulação multiárea automaticamente funcional: relóg
 ## Aceite
 
 Executar npm test, incluindo registro, rejeição de configuração inválida, segunda comunidade sintética, regressões de economia e round-trip do save v13. Playtest em navegador: percorrer fazenda, Lopes, interiores e produtores; conferir diálogo, mutirão, save e fluidez. CI e testes reais não devem ser inferidos da existência dos testes.
+
+## Evolução na 0.8.3
+
+O relógio regional passou a aceitar centros adicionais com agendas e moradores declarados; `clock.regions` existe somente em composições com centros adicionais ativos. A comunidade sintética agora tem rotina, colisão, projeção no minimapa e persistência. Ainda não possui diálogos, amizades, economia e calendário próprios completos. A produção dos Lopes mantém formato v13 e IDs históricos. [Simulação regional](SIMULACAO_REGIONAL.md).

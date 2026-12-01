@@ -1,4 +1,4 @@
-import { findPath } from "./navigation.js?v=0.8.2";
+import { findPath } from "./navigation.js?v=0.8.3";
 // Relógio e rotinas: domínio puro, sem timers ou dependência de renderização.
 export const DAWN=360, LAST_MINUTE=1430, TICK_MS=5000, TICK_MINUTES=10;
 export const schedules={
@@ -29,10 +29,10 @@ export function initialClock(routines=schedules,minute=DAWN,blocked=()=>false,la
  }
  return {minute,npcs,...(layout?{layout}:{})};
 }
-export function validClock(clock,solid){
- if(!clock||!Number.isInteger(clock.minute)||clock.minute<DAWN||clock.minute>LAST_MINUTE||!clock.npcs||Object.keys(clock.npcs).length!==Object.keys(schedules).length)return false;
+export function validClock(clock,solid,routines=schedules){
+ if(!clock||!Number.isInteger(clock.minute)||clock.minute<DAWN||clock.minute>LAST_MINUTE||!clock.npcs||Object.keys(clock.npcs).length!==Object.keys(routines).length)return false;
  const seen=new Set();
- return Object.keys(schedules).every(id=>{const p=clock.npcs[id];if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||solid(p.x,p.y)||!["up","down","left","right"].includes(p.face)||seen.has(p.x+","+p.y))return false;seen.add(p.x+","+p.y);return true;});
+ return Object.keys(routines).every(id=>{const p=clock.npcs[id];if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||solid(p.x,p.y)||!["up","down","left","right"].includes(p.face)||seen.has(p.x+","+p.y))return false;seen.add(p.x+","+p.y);return true;});
 }
 function nextStep(start,goal,blocked){return findPath(start,(x,y)=>x===goal[0]&&y===goal[1],blocked)?.[0]??null;}
 // Rotas efêmeras por estado; não persistem e não executam por frame.
@@ -40,7 +40,12 @@ const routeCaches=new WeakMap();
 export function advanceClock(s,solid,{routines=schedules,area="village",cached=false,goalFor=(id,phase)=>routines[id][phase]}={}){
  if(s.clock.minute>=LAST_MINUTE)return false;
  s.clock.minute=Math.min(LAST_MINUTE,s.clock.minute+TICK_MINUTES);
- const npcs=s.clock.npcs,phase=period(s.clock.minute);let cache=routeCaches.get(s);if(!cache){cache=new Map();routeCaches.set(s,cache);}
+ advanceResidents(s,solid,{npcs:s.clock.npcs,routines,area,cached,goalFor});
+ return true;
+}
+// Movimento local compartilhado; relógio regional avança uma única vez.
+export function advanceResidents(s,solid,{npcs=s.clock.npcs,routines=schedules,area="village",cached=false,goalFor=(id,phase)=>routines[id][phase]}={}){
+ const phase=period(s.clock.minute);let cache=routeCaches.get(npcs);if(!cache){cache=new Map();routeCaches.set(npcs,cache);}
  for(const [id,p] of Object.entries(npcs)){
   const blocked=(x,y)=>solid(x,y)||(s.area===area&&s.x===x&&s.y===y)||Object.entries(npcs).some(([other,a])=>other!==id&&a.x===x&&a.y===y);
   const goal=goalFor(id,phase);

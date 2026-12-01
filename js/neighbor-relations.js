@@ -70,6 +70,7 @@ export function createNeighborRelations(definitions,network,world,goods,{onEvent
    if(!d.aid)continue;const a=d.aid,from=s.producers.farms[d.id],to=s.producers.farms[a.to],record=n.aid[d.id];
    if(from.stock[a.item]<=a.reserve||to.stock[a.item]>=a.target||!count(record.total+1))continue;
    from.stock[a.item]--;to.stock[a.item]++;record.total++;record.lastDay=s.day;
+   onEvent(s,"neighbor.aid",d.id,{recipientId:a.to,item:a.item,quantity:1},{area:d.home.area,actor:"community"});
   }
   n.lastDay=s.day;return true;
  }
