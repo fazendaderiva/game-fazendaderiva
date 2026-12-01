@@ -1,3 +1,4 @@
+import { rooms, roomBounds, roomSpawn, roomPortals } from "./world-content.js?v=0.6.3";
 // Conteúdo narrativo e regras puras. Novos capítulos usam os mesmos descritores.
 export const memories={
   letter:{title:"A carta da casa",text:"Quem vier depois de mim, cuide desta terra sem pressa. A roça guarda os nomes de quem plantou, de quem colheu e de quem repartiu a mesa."},
@@ -10,32 +11,12 @@ export const memories={
 };
 export const preferences={ze:["cafe","milho"],ana:["broa","ovo"],chico:["cafe","feijao"],rosa:["queijo","leite"]};
 export const storyThreshold=3;
-export const rooms={
-  home:{name:"Casa do sítio",source:{area:"farm",x:4,y:4,face:"up"},fixtures:[
-    {x:7,y:6,type:"bed",kind:"sleep",label:"Dormir"},
-    {x:12,y:6,type:"chest",kind:"memory",id:"letter",label:"Ler carta antiga"},
-    {x:7,y:9,type:"table",kind:"info",label:"Mesa da família",message:"Uma mesa para o café e as conversas de fim de tarde."}]},
-  store:{name:"Venda do Seu Zé",source:{area:"village",x:15,y:4,face:"up"},fixtures:[
-    {x:10,y:6,type:"counter",kind:"shop",label:"Comprar e vender"},
-    {x:7,y:6,type:"shelf",kind:"info",label:"Prateleira de sementes",message:"Sementes e mantimentos para toda a comunidade."},
-    {x:13,y:6,type:"shelf",kind:"info",label:"Prateleira de quitandas",message:"Produtos da roça enchem as prateleiras."}]},
-  chapel:{name:"Igreja da vila",source:{area:"village",x:9,y:5,face:"up"},fixtures:[
-    {x:10,y:6,type:"book",kind:"memory",id:"chapel",label:"Ler caderno da comunidade"},
-    {x:7,y:8,type:"bench",kind:"info",label:"Banco de madeira",message:"Um lugar de silêncio e descanso."},
-    {x:13,y:8,type:"bench",kind:"info",label:"Banco de madeira",message:"Um lugar de encontro e memória."}]}
-};
-export const roomBounds={left:5,right:14,top:5,bottom:13};
-export const roomSpawn={x:10,y:12};
+// Compatibilidade: os descritores espaciais são definidos em world-content.js.
+export { rooms, roomBounds, roomSpawn, roomPortals };
 export function isRoom(area){return Object.hasOwn(rooms,area);}
 export function roomBlocked(area,x,y){
-  const {left,right,top,bottom}=roomBounds;
-  return x<=left||x>=right||y<=top||y>=bottom||rooms[area].fixtures.some(f=>f.x===x&&f.y===y);
-}
-export function roomPortals(){
-  return Object.entries(rooms).flatMap(([area,room])=>[
-    {...room.source,label:"Entrar · "+room.name,actionOnly:true,destination:{area,...roomSpawn,face:"up"}},
-    {area,...roomSpawn,face:"down",label:"Sair · "+room.name,destination:{area:room.source.area,x:room.source.x,y:room.source.y,face:"down"}}
-  ]);
+ const {left,right,top,bottom}=roomBounds;
+ return x<=left||x>=right||y<=top||y>=bottom||rooms[area].fixtures.some(f=>f.x===x&&f.y===y);
 }
 export function freshStory(residents){return {memories:[],lastGift:Object.fromEntries(Object.keys(residents).map(id=>[id,0])),festivalYear:0};}
 export function validStory(s,residents){
