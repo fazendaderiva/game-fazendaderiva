@@ -1,4 +1,4 @@
-import { findPath } from "./navigation.js?v=0.8.0-alpha.2";
+import { findPath } from "./navigation.js?v=0.8.0-alpha.3";
 // Relógio e rotinas: domínio puro, sem timers ou dependência de renderização.
 export const DAWN=360, LAST_MINUTE=1430, TICK_MS=5000, TICK_MINUTES=10;
 export const schedules={

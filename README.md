@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.8.0-alpha.2 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.8.0-alpha.3 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
@@ -20,7 +20,11 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
-## O que mudou na 0.8 Alpha 2
+## O que mudou na 0.8 Alpha 3
+
+Conheça Lúcia, Bento, Célia e Vicente, representantes ficcionais dos quatro produtores. Pela manhã e noite estão na propriedade; em tardes alternadas encontram-se no núcleo dos Lopes. Proseie, compartilhe um produto que caiba no estoque ou aceite um excedente quando houver vínculo e disponibilidade. Hortas podem doar capim às leiteiras no fim do ciclo semanal, mesmo sem participação do jogador. Diário e minimapa mostram encontros e ajuda. Save v12 preserva os estados anteriores, com backup :before-0.8-alpha3. Deslocamento entre mapas é agregado por horário, não caminhada contínua; comércio no balcão permanece disponível. [Reciprocidade](docs/RECIPROCIDADE.md).
+
+## O que mudou na 0.8 Alpha 2 (histórico)
 
 Quatro propriedades produtivas visitáveis: às duas iniciais somam-se a Horta leste (milho e capim) e a Fazenda leiteira norte (leite e queijo). A nova cadeia compra insumos entre vizinhos e transforma leite em queijo, mesmo quando o jogador está longe. Os mapas reutilizam descritores de implantação, cercas e portais; a rede agrega perfis registrados nos mapas, e o processamento aceita etapas sequenciais. Save v11 preserva o estado dos dois produtores antigos e inicia os novos no dia atual, com backup :before-0.8-alpha2. [Economia dos vizinhos](docs/PRODUTORES.md). Alpha: rotinas multiárea, reciprocidade não monetária e mutirão ainda pendentes.
 

@@ -4,7 +4,11 @@ export const appearances=Object.freeze({
   ze:{skin:"#b98461",hair:"#645346",shirt:"#b97548",trim:"#f0d5a4",pants:"#66594a",hat:"cap",beard:true},
   ana:{skin:"#c58b68",hair:"#62483d",shirt:"#a95860",trim:"#e8cfa7",pants:"#77554d",hat:"bun",apron:true},
   chico:{skin:"#a86d4d",hair:"#483a31",shirt:"#647d92",trim:"#a2b8b3",pants:"#635d46",hat:"straw"},
-  rosa:{skin:"#986347",hair:"#362e2b",shirt:"#8077a0",trim:"#e2c9a2",pants:"#655768",hat:"wrap",apron:true}
+  rosa:{skin:"#986347",hair:"#362e2b",shirt:"#8077a0",trim:"#e2c9a2",pants:"#655768",hat:"wrap",apron:true},
+  "horta-north":{skin:"#ad7959",hair:"#47362c",shirt:"#64845c",trim:"#ebd6a8",pants:"#65594a",hat:"bun"},
+  "dairy-south":{skin:"#bd8d6c",hair:"#59453a",shirt:"#8c755e",trim:"#d9bd8c",pants:"#4e626e",hat:"cap",beard:true},
+  "horta-east":{skin:"#996849",hair:"#352b26",shirt:"#ad796c",trim:"#edd7ae",pants:"#526b65",hat:"wrap"},
+  "dairy-north":{skin:"#c99b76",hair:"#686052",shirt:"#597f84",trim:"#d7c19a",pants:"#6d5e48",hat:"straw"}
 });
 export function drawCharacter(ctx,x,y,id="player",{face="down",step=0}={}){
   const p=appearances[id]??appearances.player;

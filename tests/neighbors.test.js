@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createNeighborsFarm,createAlpha1Farm,parseNeighborsImport } from "../js/neighbors-world.js";
+import { createAlpha2Farm,createAlpha1Farm,parseNeighborsImport } from "../js/neighbors-world.js";
 import { createPropertyFarm } from "../js/property-world.js";
 import { createFarm } from "../js/farm.js";
 import { planClick,stillMatches,findPath } from "../js/navigation.js";
@@ -9,7 +9,7 @@ import { exportSave } from "../js/persistence.js";
 import { loadLopesRelease,LOPES_SAVE } from "../js/release-state.js";
 import { createMinimapRenderer } from "../js/overview.js";
 import { createRenderer } from "../js/renderer.js";
-const farm=createNeighborsFarm(),prior=createPropertyFarm(),profiles=farm.producers.profiles;
+const farm=createAlpha2Farm(),prior=createPropertyFarm(),profiles=farm.producers.profiles;
 function travel(s,id){
  const p=farm.portals.find(p=>p.id===id);assert.equal(s.area,p.area);
  const plan=planClick(farm,s,p.x,p.y);assert.ok(plan,id);assert.equal(plan.interaction.kind,"travel");

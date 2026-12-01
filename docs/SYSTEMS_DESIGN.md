@@ -77,3 +77,8 @@ Ver [GDD](GAME_DESIGN.md), [World Design](WORLD_DESIGN.md), [Roadmap](ROADMAP.md
 ## Recorte implementado na v0.8 Alpha 1
 
 A rede inicial de dois produtores evolui ao descanso (um ciclo por dia, idempotente), com estoque e caixa próprios, troca de insumo entre vizinhos e demanda regional agregada explícita. As transações com o jogador são locais, limitadas por estoque, capacidade e saldo; não vendem sementes. A venda do Seu Zé continua com o catálogo anterior, sem simulação integral de cadeia regional. Reciprocidade ampliada e mutirão continuam propostas para próximos recortes. [Contrato de produtores](PRODUTORES.md).
+
+
+### Recorte entregue em Alpha 3 (proposta em PR)
+
+Reciprocidade inicial: partilha voluntária, transferência finita de excedentes, vínculo diário e ajuda semanal autônoma. Representantes de produtores têm encontros em áreas distintas, determinados por horário; sem deslocamento físico contínuo. Separação entre economia, relações e conteúdo. [Contrato implementado](RECIPROCIDADE.md). Mutirão e motor narrativo abrangente continuam em recortes futuros.
