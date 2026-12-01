@@ -26,13 +26,13 @@ export function overviewTiles(farm,s,{staticOnly=false,maxAxis=96}={}){
 export function mapOverview(farm,s){
   const {width,height}=farm.dimensions(s.area),tiles=overviewTiles(farm,s);
   const markers=farm.portals.filter(p=>p.area===s.area).map(p=>({x:p.x,y:p.y,kind:"exit",name:p.label}));
-  if(farm.map(s.area).kind==="farm")for(const p of Object.values(farm.map(s.area).stations??{}))markers.push({x:p.door,y:p.y+1,kind:"facility",name:p.name});
+  if(farm.map(s.area).kind==="farm")for(const p of Object.values(farm.map(s.area).stations??{}))markers.push({x:p.door,y:p.y+p.h,kind:"facility",name:p.name});
   if(s.area==="village")for(const p of Object.values(farm.residentPositions(s)))markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
   markers.push({x:s.x,y:s.y,kind:"player",name:"Você"});
   return {width,height,tiles,markers};
 }
-const terrainColors={grass:"#89a76b",field:"#aa8253",path:"#d1b68c",stonepath:"#b9b4a1",building:"#91664a",wall:"#695d4b",floor:"#bc9c74",water:"#78a9ae"};
-export const terrainColor=t=>t.blocked?"#596651":terrainColors[t.terrain]??"#89a76b";
+const terrainColors={forest:"#527953",riparian:"#668e60",pasture:"#b0bb80",hill:"#82966a",ridge:"#697d57",bridge:"#a97c51",plaza:"#c5c2ac",sport:"#89a36b",grass:"#89a76b",field:"#aa8253",path:"#d1b68c",stonepath:"#b9b4a1",building:"#91664a",wall:"#695d4b",floor:"#bc9c74",water:"#78a9ae"};
+export const terrainColor=t=>t.terrain==="water"?terrainColors.water:t.blocked?"#596651":terrainColors[t.terrain]??"#89a76b";
 export function drawMinimap(canvas,map){
   const ctx=canvas.getContext("2d");if(!ctx)return;
   const scale=Math.min(canvas.width/map.width,canvas.height/map.height),ox=(canvas.width-map.width*scale)/2,oy=(canvas.height-map.height*scale)/2;

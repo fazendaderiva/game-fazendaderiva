@@ -64,3 +64,7 @@ Os 27 POIs têm acesso tanto pela malha livre quanto pela rede de estradas, pra�
 ## Gate de integração
 
 Orientação e núcleo comunitário aprovados pelo autor após o blockout 02. Validar a identidade arquitetônica, paisagem orgânica e escala em jogo sem reposicionar os POIs. Testar a ida da fazenda à escola, cruzamento, igreja, quadra, saídas leste e sul e travessias. Conferir visual, toque e FPS em navegador real. Só depois integrar agricultura, interiores, NPCs e migração segura de saves. A prévia não tem save, relógio, plantio, comércio ou saídas regionais funcionais. A v0.7 ainda não foi lançada.
+
+## Recorte funcional separado
+
+O [alpha 1](LOPES_INTEGRACAO.md) usa a mesma paisagem e arquitetura, adiciona três instalações da propriedade e reutiliza a interface e o domínio existentes. A prévia cartográfica continua disponível sem save, e o croqui permanece referência do blockout 04, não uma prancha dos novos canteiros e instalações.
