@@ -1,19 +1,22 @@
-import { createFarm } from "./farm.js?v=0.6.1";
-import { createRenderer } from "./renderer.js?v=0.6.1";
-import { createControls } from "./controls.js?v=0.6.1";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.1";
-import { createAudio } from "./audio.js?v=0.6.1";
-import { effectFor, effectProgress } from "./effects.js?v=0.6.1";
-import { drawPortrait } from "./sprites.js?v=0.6.1";
-import { TICK_MS } from "./clock.js?v=0.6.1";
-import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.1";
+import { createFarm } from "./farm.js?v=0.6.2";
+import { createRenderer } from "./renderer.js?v=0.6.2";
+import { createControls } from "./controls.js?v=0.6.2";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.2";
+import { createAudio } from "./audio.js?v=0.6.2";
+import { effectFor, effectProgress } from "./effects.js?v=0.6.2";
+import { drawPortrait } from "./sprites.js?v=0.6.2";
+import { TICK_MS } from "./clock.js?v=0.6.2";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.2";
+import { planClick, stillMatches } from "./navigation.js?v=0.6.2";
+import { inventorySlots, journalSummary, mapOverview, drawMinimap } from "./overview.js?v=0.6.2";
+import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.6.2";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world");
   const SAVE="fazendaDeriva:v7",SIXTH="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
-  const AUDIO_PREF="fazendaDeriva:audio";
+  const AUDIO_PREF="fazendaDeriva:audio",TEXT_PREF="fazendaDeriva:instantText",VIEW_PREF="fazendaDeriva:camera",BACKUP=SAVE+":before-import";
   let soundEnabled=false;try{soundEnabled=localStorage.getItem(AUDIO_PREF)==="on";}catch{}
   const audio=createAudio({enabled:soundEnabled});
   function audioButton(){const b=$("audio-toggle");b.disabled=!audio.supported();b.textContent=!audio.supported()?"Áudio indisponível":audio.isEnabled()?"Som: ligado":"Som: desligado";b.setAttribute("aria-pressed",String(audio.isEnabled()));}
@@ -60,7 +63,7 @@ import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.1";
     effect=effectFor(interaction,{energyBefore,energyAfter:s.energy,now:performance.now()});
     if(effect)sound(effect.sound);
   }
-  function arrived(){controls.clear();motion=null;startEffect({kind:"travel"},s.energy);tell("Você chegou: "+areaName()+".");sync();save();}
+  function arrived(){cancelRoute();controls.clear();motion=null;startEffect({kind:"travel"},s.energy);tell("Você chegou: "+areaName()+".");sync();save();}
 
   const toolKeys=Object.keys(farm.tools);
   for(const [i,k] of toolKeys.entries()){
@@ -71,7 +74,7 @@ import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.1";
   }
   let stationKind=null,npcId=null,conversation=null;
   const typewriter=createTypewriter({instant:reducedMotion,write:text=>{$("npc-dialogue").textContent=text;updateContext();}});
-  const dialogs=createDialogs({ids:["shop","station","npc","fair","journal","festival"],onOpen:()=>controls.clear()});
+  const dialogs=createDialogs({ids:["shop","station","npc","fair","journal","festival","inventory","settings"],onOpen:()=>{cancelRoute();controls.clear();}});
   function locked(){return sleeping||dialogs.locked();}
   function buyRows(){
     refreshRegion($("shop-items"),container=>{
@@ -90,6 +93,30 @@ import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.1";
       if(!isFair)for(const [k,label,unitPrice] of [["wood","Madeira",3],["stone","Pedra",4]])if(s[k]>0)container.append(tradeRow({id:id+":"+k,label,description:s[k]+" disponíveis",unitPrice,max:s[k],verb:"Vender",run:n=>perform("shop",()=>farm.sell(s,k,n))}));
       if(!container.children.length)container.textContent="Nenhum produto para vender.";
     });
+  }
+  function inventoryRows(){
+    refreshRegion($("inventory-slots"),c=>{
+      for(const [group,title] of [["seed","Sementes e mudas"],["stock","Despensa"],["material","Materiais"]]){
+        const heading=document.createElement("h3");heading.textContent=title;c.append(heading);
+        const grid=document.createElement("div");grid.className="inventory-grid";
+        for(const slot of inventorySlots(farm,s).filter(x=>x.group===group)){
+          const el=document.createElement(group==="seed"?"button":"div");el.className="inventory-slot";
+          if(!slot.qty)el.classList.add("empty-slot");
+          const icon=document.createElement("span");icon.className="item-icon";icon.textContent=slot.icon;icon.setAttribute("aria-hidden","true");
+          const name=document.createElement("span");name.textContent=slot.name;
+          const n=document.createElement("b");n.textContent=slot.qty;
+          el.append(icon,name,n);
+          if(group==="seed"){el.type="button";el.dataset.focus=slot.id;el.setAttribute("aria-pressed",String(slot.selected));el.setAttribute("aria-label",slot.name+": "+slot.qty+"; selecionar");el.addEventListener("click",()=>{s.seed=slot.item;s.tool="seed";tell("Semente selecionada: "+slot.name);sync();save();});}
+          grid.append(el);
+        }
+        c.append(grid);
+      }
+    });
+  }
+  function updateMinimap(){
+    const m=mapOverview(farm,s);drawMinimap($("minimap"),m);
+    $("minimap-position").textContent=areaName()+" · "+s.x+", "+s.y;
+    $("minimap").setAttribute("aria-label","Minimapa de "+areaName()+". Você em "+s.x+", "+s.y+". "+m.markers.filter(p=>p.kind!=="player").map(p=>p.name+" ("+p.x+", "+p.y+")").join("; "));
   }
   function stockRows(){
     $("pantry").replaceChildren();
@@ -141,6 +168,13 @@ import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.1";
   }
   function areaName(){return farm.rooms[s.area]?.name??(s.area==="farm"?"Sítio Deriva":"Vila Deriva");}
   function journalRows(){
+    const summary=journalSummary(farm,s);
+    const tasks=$("journal-orders");tasks.replaceChildren();
+    for(const o of summary.orders){
+      const p=document.createElement("p");p.textContent=o.name+" · "+o.qty+" × "+o.item+" · "+({available:"Disponível",accepted:o.have>=o.qty?"Pronta para entregar":"Em andamento ("+o.have+"/"+o.qty+")",done:"Concluída"}[o.status])+" · "+money(o.reward);tasks.append(p);
+    }
+    const events=$("journal-events");events.replaceChildren();
+    for(const e of summary.events){const p=document.createElement("p");p.textContent=e.name+" · "+(e.inDays===0?"Hoje":"Em "+e.inDays+" dia(s)")+(e.complete?" · participação registrada":"");events.append(p);}
     const list=$("journal-content");list.replaceChildren();
     $("journal-progress").textContent=s.story.memories.length+" de "+Object.keys(farm.memories).length+" memórias descobertas";
     for(const [id,m] of Object.entries(farm.memories)){
@@ -202,13 +236,46 @@ import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.1";
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
     $("memory-count").textContent=s.story.memories.length+"/"+Object.keys(farm.memories).length;
     $("festival-day").textContent=farm.festivalDay(s.day)?"Festa de São João hoje! Visite a fonte da praça.":"São João em "+farm.daysToFestival(s.day)+" dia(s).";
-    stockRows();socialRows();
-    const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="festival")festivalRows();
+    stockRows();socialRows();updateMinimap();
+    const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="inventory")inventoryRows();if(active==="festival")festivalRows();
     syncAudio();renderer.invalidate();redraw();
   }
-  function selectTool(k){if(locked())return;s.tool=k;tell(`Ferramenta: ${farm.tools[k]}.`);sync();save();}
-  function move(face){if(locked())return;const old={x:s.x,y:s.y},area=s.area;if(farm.move(s,face)){if(area!==s.area){arrived();return;}sound("step");motion={...old,start:performance.now()};}else motion=null;redraw();save();}
+  function selectTool(k){if(locked()||!Object.hasOwn(farm.tools,k))return;cancelRoute();s.tool=k;tell(`Ferramenta: ${farm.tools[k]}.`);sync();save();}
+  function move(face){if(locked())return;const old={x:s.x,y:s.y},area=s.area;if(farm.move(s,face)){if(area!==s.area){arrived();return;}sound("step");motion={...old,start:performance.now()};}else motion=null;redraw();updateMinimap();save();}
+  let routeTimer=null,route=null;
+  function cancelRoute(){if(routeTimer!==null)clearInterval(routeTimer);routeTimer=null;route=null;$("cancel-route").disabled=true;}
+  function routeStep(){
+    if(!route||locked()||document.hidden||s.area!==route.area){cancelRoute();return;}
+    const step=route.path[0];
+    if(step){
+      if(farm.blocked(s,step.x,step.y)){cancelRoute();tell("Caminho interrompido. Clique novamente.");return;}
+      route.path.shift();move(step.face);
+      if(!route)return;
+      if(s.x!==step.x||s.y!==step.y){cancelRoute();tell("Caminho interrompido.");}
+      return;
+    }
+    const finished=route;cancelRoute();
+    if(!finished.interaction)return;
+    s.face=finished.pose.face;redraw();save();
+    if(!stillMatches(farm,s,finished)){tell("O alvo mudou. Clique novamente.");return;}
+    if(finished.interaction.kind==="work"&&finished.interaction.tool!==s.tool){tell("Selecione "+farm.tools[finished.interaction.tool]+" para agir.");return;}
+    act();
+  }
+  canvas.addEventListener("click",e=>{
+    if(locked()||document.hidden)return;
+    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return;
+    const tile=renderer.tileAt((e.clientX-rect.left)*canvas.width/rect.width,(e.clientY-rect.top)*canvas.height/rect.height);
+    cancelRoute();controls.clear();
+    if(!tile)return;
+    route=planClick(farm,s,tile.x,tile.y);
+    if(!route){tell("Não há caminho até esse ponto.");return;}
+    $("cancel-route").disabled=false;
+    routeStep();if(route)routeTimer=setInterval(routeStep,140);
+  });
+  $("cancel-route").addEventListener("click",()=>{cancelRoute();tell("Caminhada cancelada.");});
+  function manualMove(face){cancelRoute();move(face);}
   function act(){
+    cancelRoute();
     if(locked())return;
     const interaction=farm.interaction(s),energyBefore=s.energy,r=farm.action(s);
     if(r.kind==="travel"){arrived();return;}
@@ -228,18 +295,51 @@ import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.1";
   $("npc").addEventListener("close",()=>{typewriter.stop();conversation=null;npcId=null;redraw();});
   $("npc-skip").addEventListener("click",()=>typewriter.finish());
   try{$("npc-instant").checked=localStorage.getItem("fazendaDeriva:instantText")==="on"||reducedMotion;}catch{$("npc-instant").checked=reducedMotion;}
-  $("npc-instant").addEventListener("change",()=>{if($("npc-instant").checked)typewriter.finish();try{localStorage.setItem("fazendaDeriva:instantText",$("npc-instant").checked?"on":"off");}catch{}});
+  function setInstant(value){$("npc-instant").checked=value;$("settings-text").checked=value;if(value)typewriter.finish();writePreference(localStorage,TEXT_PREF,value?"on":"off");}
+  $("npc-instant").addEventListener("change",()=>setInstant($("npc-instant").checked));
   $("station").addEventListener("close",()=>{stationKind=null;});
   $("act").addEventListener("click",act);
+  $("inventory-open").addEventListener("click",()=>{if(!locked())dialogs.open("inventory",inventoryRows);});
   $("journal-open").addEventListener("click",()=>{if(!locked())openJournal();});
-  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
-  function toggleView(){renderer.setMode(renderer.getMode()==="follow"?"overview":"follow");$("view-mode").textContent=renderer.getMode()==="follow"?"Visão geral":"Seguir jogador";$("view-mode").setAttribute("aria-pressed",String(renderer.getMode()==="overview"));redraw();}
+  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;cancelRoute();controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
+  function setView(mode,persist=true){renderer.setMode(mode);$("view-mode").textContent=mode==="follow"?"Visão geral":"Seguir jogador";$("view-mode").setAttribute("aria-pressed",String(mode==="overview"));$("settings-camera").value=mode;if(persist)writePreference(localStorage,VIEW_PREF,mode);redraw();}
+  function toggleView(){setView(renderer.getMode()==="follow"?"overview":"follow");}
   $("view-mode").addEventListener("click",toggleView);
   const fullscreen=createFullscreen($("game-shell"),$("fullscreen"),()=>redraw());
-  const controls=createControls({move,act,selectTool:index=>selectTool(toolKeys[index]),locked,onFullscreen:()=>fullscreen.toggle(),onView:toggleView});
-  $("audio-toggle").addEventListener("click",async()=>{audio.setEnabled(!audio.isEnabled());try{localStorage.setItem(AUDIO_PREF,audio.isEnabled()?"on":"off");}catch{}audioButton();syncAudio();if(audio.isEnabled()&&await audio.unlock())sound("confirm");});
+  const controls=createControls({move:manualMove,act,selectTool:index=>selectTool(toolKeys[index]),locked,onFullscreen:()=>fullscreen.toggle(),onView:toggleView});
+  async function setSound(value){audio.setEnabled(value);writePreference(localStorage,AUDIO_PREF,audio.isEnabled()?"on":"off");audioButton();$("settings-sound").checked=audio.isEnabled();syncAudio();if(audio.isEnabled()&&await audio.unlock())sound("confirm");}
+  $("audio-toggle").addEventListener("click",()=>void setSound(!audio.isEnabled()));
+  function settingsNotice(text){$("settings-message").textContent=text;}
+  function settingsRows(){
+    $("settings-sound").checked=audio.isEnabled();$("settings-sound").disabled=!audio.supported();
+    $("settings-text").checked=$("npc-instant").checked;$("settings-camera").value=renderer.getMode();
+    $("save-file").value="";settingsNotice("");
+  }
+  $("settings-open").addEventListener("click",()=>{if(!locked())dialogs.open("settings",settingsRows);});
+  $("settings-sound").addEventListener("change",()=>void setSound($("settings-sound").checked));
+  $("settings-text").addEventListener("change",()=>setInstant($("settings-text").checked));
+  $("settings-camera").addEventListener("change",()=>setView($("settings-camera").value));
+  function downloadBackup(content,name){
+    const url=URL.createObjectURL(new Blob([content],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  $("export-save").addEventListener("click",()=>{downloadBackup(exportSave(s),"fazenda-deriva-dia-"+s.day+".json");settingsNotice("Backup preparado para download.");});
+  $("export-previous").addEventListener("click",()=>{try{const prior=localStorage.getItem(BACKUP);if(!prior){settingsNotice("Ainda não há backup anterior à importação.");return;}downloadBackup(prior,"fazenda-deriva-antes-da-importacao.json");}catch{settingsNotice("Não foi possível acessar o backup anterior.");}});
+  let importRequest=0;
+  $("settings").addEventListener("close",()=>{importRequest++;});
+  $("save-file").addEventListener("change",async()=>{
+    const request=++importRequest,file=$("save-file").files?.[0];if(!file)return;
+    if(file.size>MAX_BACKUP_BYTES){settingsNotice("Arquivo excede 1 MB.");return;}
+    let result;try{result=parseSave(await file.text(),farm);}catch{result={ok:false,error:"Não foi possível ler o arquivo."};}
+    if(request!==importRequest||dialogs.active()!=="settings")return;
+    $("save-file").value="";
+    if(!result.ok){settingsNotice(result.error+" O progresso atual foi preservado.");return;}
+    if(!confirm("Importar a fazenda do dia "+result.state.day+"? Um backup do progresso atual será guardado neste navegador.")){settingsNotice("Importação cancelada.");return;}
+    if(!commitImport(localStorage,SAVE,BACKUP,s,result.state)){settingsNotice("Não foi possível gravar o backup e o save. Seu jogo atual não foi substituído.");return;}
+    cancelRoute();controls.clear();s=result.state;motion=null;effect=null;sync();tell("Save importado com sucesso.");settingsNotice("Save importado. Backup anterior disponível.");
+  });
   for(const event of ["pointerdown","keydown"])document.addEventListener(event,()=>{if(audio.isEnabled())void audio.unlock();},{capture:true});
-  document.addEventListener("visibilitychange",()=>{syncAudio();if(document.hidden){if(frame)cancelAnimationFrame(frame);frame=0;motion=null;effect=null;}else redraw();});
-  audioButton();sync();if(loadNotice)tell(loadNotice);save();
-  setInterval(()=>{if(document.hidden||locked())return;if(farm.tick(s)){renderClock();redraw();save();}},TICK_MS);
+  window.addEventListener("blur",cancelRoute);
+  document.addEventListener("visibilitychange",()=>{syncAudio();if(document.hidden){cancelRoute();if(frame)cancelAnimationFrame(frame);frame=0;motion=null;effect=null;}else redraw();});
+  audioButton();setView(readPreference(localStorage,VIEW_PREF,"follow",["follow","overview"]),false);sync();if(loadNotice)tell(loadNotice);save();
+  setInterval(()=>{if(document.hidden||locked())return;if(farm.tick(s)){renderClock();redraw();updateMinimap();save();}},TICK_MS);
 })();
