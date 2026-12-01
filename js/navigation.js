@@ -15,7 +15,9 @@ export function findPath(start,goal,blocked,limit=10000){
 }
 const same=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.id===b.id&&a.tool===b.tool&&a.x===b.x&&a.y===b.y&&a.direction===b.direction;
 export function planClick(farm,s,x,y){
-  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=farm.W||y>=farm.H)return null;
+  const {width,height}=farm.dimensions(s.area);
+  if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=width||y>=height)return null;
+  const limit=Math.min(width*height,65536);
   const blocked=(a,b)=>farm.blocked(s,a,b);
   const candidates=[];
   // Um portal é acionado no quadrado indicado; a posição do alvo usa o mesmo descritor do domínio.
@@ -34,12 +36,12 @@ export function planClick(farm,s,x,y){
   }
   let best=null;
   for(const c of candidates){
-    const path=findPath(s,(a,b)=>a===c.pose.x&&b===c.pose.y,blocked);
+    const path=findPath(s,(a,b)=>a===c.pose.x&&b===c.pose.y,blocked,limit);
     if(path!==null&&(!best||c.priority<best.priority||c.priority===best.priority&&path.length<best.path.length))best={...c,path,area:s.area};
   }
   if(best)return best;
   if(candidates.length||blocked(x,y))return null;
-  const path=findPath(s,(a,b)=>a===x&&b===y,blocked);
+  const path=findPath(s,(a,b)=>a===x&&b===y,blocked,limit);
   return path===null?null:{area:s.area,path,pose:null,interaction:null};
 }
 export function stillMatches(farm,s,plan){

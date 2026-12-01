@@ -109,3 +109,7 @@ Critérios: toda área obrigatória acessível; travessias coerentes com colisõ
 Trilhas e mirantes da Serra, escala definitiva, posição ficcional inicial, estilo de terreno, rotas regionais, nomenclatura ficcional e licenças. O próximo croqui será conceitual e autoral; nenhum mapa foi redesenhado nesta revisão.
 
 Ver [GDD](GAME_DESIGN.md), [Systems Design](SYSTEMS_DESIGN.md) e [Roadmap](ROADMAP.md).
+
+## 9. Implementação inicial na v0.6.3
+
+O contrato evoluiu para descritores JavaScript serializáveis com `width`, `height`, `base`, `layers`, `solids`, `spawn` e `portals`, registrados por ID. Os mapas antigos são o primeiro consumidor. A partição inicial de renderização usa chunks de 16×16; a escolha é provisória e deverá ser revisada com o blockout e desempenho real. O registro não exige que todos os mapas tenham as mesmas dimensões. Ainda não há streaming de conteúdo externo ou simulação territorial completa. Consulte [Motor territorial](MOTOR_TERRITORIAL.md) para o contrato efetivo, testes e limites.

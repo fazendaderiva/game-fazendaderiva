@@ -1,15 +1,15 @@
-import { createFarm } from "./farm.js?v=0.6.2";
-import { createRenderer } from "./renderer.js?v=0.6.2";
-import { createControls } from "./controls.js?v=0.6.2";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.2";
-import { createAudio } from "./audio.js?v=0.6.2";
-import { effectFor, effectProgress } from "./effects.js?v=0.6.2";
-import { drawPortrait } from "./sprites.js?v=0.6.2";
-import { TICK_MS } from "./clock.js?v=0.6.2";
-import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.2";
-import { planClick, stillMatches } from "./navigation.js?v=0.6.2";
-import { inventorySlots, journalSummary, mapOverview, drawMinimap } from "./overview.js?v=0.6.2";
-import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.6.2";
+import { createFarm } from "./farm.js?v=0.6.3";
+import { createRenderer } from "./renderer.js?v=0.6.3";
+import { createControls } from "./controls.js?v=0.6.3";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.3";
+import { createAudio } from "./audio.js?v=0.6.3";
+import { effectFor, effectProgress } from "./effects.js?v=0.6.3";
+import { drawPortrait } from "./sprites.js?v=0.6.3";
+import { TICK_MS } from "./clock.js?v=0.6.3";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.3";
+import { planClick, stillMatches } from "./navigation.js?v=0.6.3";
+import { inventorySlots, journalSummary, mapOverview, drawMinimap } from "./overview.js?v=0.6.3";
+import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.6.3";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world");
@@ -166,7 +166,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
       const row=document.createElement("div");row.className="stock-row";const label=document.createElement("span");label.textContent=p.name;const n=document.createElement("b");n.textContent="♥ "+s.friends[id].points;row.append(label,n);$("friends").append(row);
     }
   }
-  function areaName(){return farm.rooms[s.area]?.name??(s.area==="farm"?"Sítio Deriva":"Vila Deriva");}
+  function areaName(){return farm.map(s.area).name;}
   function journalRows(){
     const summary=journalSummary(farm,s);
     const tasks=$("journal-orders");tasks.replaceChildren();
