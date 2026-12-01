@@ -174,6 +174,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         }
         if(map.kind==="farm")for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);if(intersects({x,y},chunk))object(x,y,type);}
       }
+      if(map.producerId){const market=farm.producers.profiles.find(p=>p.id===map.producerId).market;if(intersects(market,chunk)){const x=market.x*T,y=market.y*T;rect(x+2,y+4,T-4,12,"#76583b");rect(x+3,y+3,T-6,4,"#ddc39a");rect(x+6,y+8,4,4,"#a3b56d");rect(x+13,y+8,4,4,"#c98c57");sign(x+12,y+18,"$");}}
       for(const p of map.portals??[])if((!p.actionOnly||map.layout)&&intersects(p,chunk)){
         if(p.gate||p.id==="enter-player-farm"||p.id==="exit-player-farm"){
           for(const r of gatePixels(p.face))rect(p.x*T+r.x*T/24,p.y*T+r.y*T/24,r.w*T/24,r.h*T/24,r.color);
