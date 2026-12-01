@@ -1,0 +1,93 @@
+# Direção artística — Fazenda Deriva
+
+Revisão 0.1 — 01/12/2026. Frente: Direção Artística. Base técnica: main v0.8.3, commit 64bd93f. Conceito B + C aprovado pelo autor em conversa; especificações abaixo são propostas de trabalho até validação. Não constitui mudança de motor, release ou cânone narrativo.
+
+## 1. Identidade e promessa
+
+Fazenda Deriva — mais que cultivar a terra, cultivar o pertencimento.
+
+**Realismo afetivo e poética do cotidiano** (nome de trabalho): pixel art autoral, orgânica e pictórica, inspirada na ruralidade mineira. O realismo afetivo ancora a representação em materiais, trabalho, paisagem e relações; a poética do cotidiano expressa luz, memória, tempo e convivência. A estética não promete reconstituir um RPG clássico nem impõe seu modelo de progressão. A memória afetiva remete à experiência de viver, não necessariamente à de jogar.
+
+Nostalgia retrô (alternativa A) não será a direção dominante: seus códigos podem criar expectativas de mecânicas clássicas incompatíveis com a proposta. Pixel art permanece linguagem expressiva, não simulação de limitações de consoles antigos. Referências a outros jogos servem à análise crítica, não à reprodução de sprites, composição, identidade ou mecânicas.
+
+| Pilar | Tradução visual |
+| --- | --- |
+| Terra | Solo, trabalho, ciclos de cultivo, diversidade produtiva |
+| Comunidade | Lugares de encontro e moradores com diferenças e agência |
+| Memória | Marcas de uso, objetos, registros e transformações dos lugares |
+| Território | Caminhos legíveis, águas, relevo e materialidade regional |
+| Pertencimento | Familiaridade construída pela convivência, não conquista individual |
+
+## 2. Gramática visual preliminar
+
+- Perspectiva superior em três quartos como hipótese a testar na câmera atual; evitar composição isométrica incompatível com a malha ortogonal.
+- Silhuetas legíveis, grupos de pixels intencionais, contraste local, contornos seletivos, luz ambiente coerente. Evitar ruído, excesso de dithering, filtro sépia universal e saturação indiscriminada.
+- Hierarquia: percurso e interação em primeiro plano perceptivo; detalhes ambientais subordinados. Não comunicar estado interativo apenas pela cor.
+- Paisagem orgânica: estradas de terra, pastagens, mata ciliar, águas, colinas e variação entre seca e águas. Preservar geografia aprovada em [World Design](WORLD_DESIGN.md).
+- Arquitetura: telhas de barro e metal, paredes caiadas, madeira, varandas e sinais de uso; reconhecer também materiais e construções contemporâneos. Não transformar pobreza ou abandono em decoração pitoresca.
+- Moradores: diferenças de idade, corpo, pele, cabelo, vestuário, ocupação e gestos sem caricaturas. A aparência não determina moralidade, afeto ou classe. Biografias e temporalidade dependem da frente narrativa.
+- Iluminação: testar manhã, tarde e noite preservando leitura de caminhos e personagens; efeitos discretos, movimento reduzido respeitado.
+
+## 3. Paleta exploratória
+
+Famílias de referência, não tokens finais nem obrigação de paleta indexada. Testar rampas, contraste, daltonismo, iluminação e sazonalidade no motor antes de consolidar.
+
+| Família | Referência |
+| --- | --- |
+| Terra vermelha | #A65A40 |
+| Barro queimado | #C17B56 |
+| Palha | #D7BB7D |
+| Verde cerrado | #879B60 |
+| Mata ciliar | #4B694E |
+| Verde profundo | #293F35 |
+| Água do ribeirão | #64949C |
+| Azul colonial | #57788B |
+| Cal e memória | #F1E6D0 |
+| Madeira antiga | #73513D |
+| Café | #49352C |
+| Luz do entardecer | #E8B66C |
+
+## 4. Contratos vigentes e limites
+
+- Tile lógico 24 × 24; sprites de personagem de 24 × 24; retratos atuais de 72 × 72; câmera de acompanhamento 384 × 264 pixels lógicos (16 × 11 tiles), escala 1; visão geral separada.
+- Arte atual desenhada em Canvas por `js/sprites.js`, `js/buildings.js`, `js/terrain-render.js`, `js/renderer.js`, `js/effects.js`; interface em `css/styles.css`. Reutilizar antes de substituir.
+- Chunks de 16 × 16 tiles, cache limitado a 48 superfícies; renderização dinâmica separada. Construções atuais desenhadas dentro do footprint. O domínio governa colisões, interações, estados de conservação e save v13.
+- Preservar posições, portais e áreas caminháveis. Mudanças de escala, ancoragem, oclusão, camadas ou carregamento de texturas dependem de contrato acordado com Engenharia. Não assumir que PNG melhora desempenho.
+- Sem migração ou alteração de código neste recorte. A futura adoção de atlas, imagens ou ferramentas de autoria depende de protótipo comparativo e avaliação de custo.
+
+Ver [Motor territorial](MOTOR_TERRITORIAL.md), [Blockout dos Lopes](LOPES_BLOCKOUT.md), [Desenvolvimento](DESENVOLVIMENTO.md) e [Mutirões](MUTIROES.md).
+
+## 5. Marca e interface
+
+Duas dimensões complementares: marca do jogo (logotipo, símbolo, tipografia, ícones e comunicação) e arte jogável (sprites, terreno, arquitetura, efeitos e UI). O logotipo não precisa ser pixelado.
+
+Hipótese de interface: caderno de campo e memória comunitária para diário, saberes, registros e guia territorial. Texturas e ornamentos não devem prejudicar texto, foco, navegação por teclado, toque ou contraste. HUD operacional pode permanecer mais simples. Não criar regras de negócio ou estados paralelos para sustentar a metáfora gráfica.
+
+## 6. Primeiro experimento
+
+**Venda do Seu Zé e entorno imediato**, proposta de cena ficcional, não réplica de imóvel real. Mesmo enquadramento em estudos de luz diurna e fim de tarde; fachada, estrada, vegetação, um morador, objetos cotidianos e passagem livre. Evitar personagem ou placa que antecipe cânone não aprovado.
+
+Entregáveis incrementais:
+1. Estudo conceitual de composição e atmosfera B + C; pode ter resolução livre, explicitamente não é screenshot nem asset final.
+2. Recorte em grade 24 × 24, vista de câmera 384 × 264, com escala e footprint conferidos no mapa vigente; comparar com desenho atual.
+3. Amostra isolada no ambiente de prévia, sem alteração de save ou do mapa jogável, com teste de legibilidade, colisão, oclusão, iluminação, toque e desempenho real quando disponível.
+
+Gate para produção em lote: aprovação do autor, coerência territorial, silhuetas e caminhos legíveis no tamanho real, contratos técnicos acordados, custo avaliado e autoria/licença registrada. A primeira amostra não valida a biblioteca inteira.
+
+## 7. Evolução e autoria
+
+Após aprovação da amostra: biblioteca modular de terreno/água, vegetação, arquitetura, personagens/objetos; retratos e interface; clima, conservação, eventos e variações regionais. Sequência revisável conforme necessidades de jogo e [Roadmap](ROADMAP.md). Não redesenhar todos os Lopes nem antecipar Ermida.
+
+Estrutura de assets e formatos ainda pendentes. Cada recurso incorporado deve ter ID estável, dimensões, ancoragem, versão, origem, autoria/licença e atribuição quando necessária. Registrar uso de ferramentas generativas, referências e edição humana quando pertinente. Estudos gerados não garantem sprites consistentes, direitos exclusivos, ausência de semelhança ou adequação à grade. Revisar antes de publicar. Não incorporar imagens privadas, coordenadas, materiais proprietários ou retratos de moradores reais sem autorização. Licença global do projeto permanece pendente.
+
+## 8. Registro de decisões
+
+| Assunto | Estado | Decisão / justificativa |
+| --- | --- | --- |
+| Conceito artístico, 01/12/2026 | Aprovado pelo autor em conversa | B + C: materialidade rural e atmosfera poética; A não dominante para evitar expectativas de gameplay retrô |
+| Nome de trabalho, paleta e gramática | Proposta | Realismo afetivo e poética do cotidiano; experimentar e revisar com o autor |
+| Cena piloto | Proposta | Venda do Seu Zé; recorte representativo antes da produção em lote |
+| Grade e motor | Contrato vigente | Preservar 24 × 24 e câmera atual até avaliação conjunta; sem alteração de geometria ou save |
+| Guia | Em revisão | Documento preliminar desta branch; aprovação do conceito não equivale a merge ou validação jogável |
+
+Responsabilidades e passagem de contexto: [Organização do projeto](ORGANIZACAO_PROJETO.md), [Guia de sessões](GUIA_SESSOES.md). Cânone e escolhas narrativas: [Game Design](GAME_DESIGN.md), [Narrative Design](NARRATIVE_DESIGN.md).
