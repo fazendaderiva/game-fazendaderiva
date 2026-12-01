@@ -3,7 +3,7 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 export function cameraView({worldWidth,worldHeight,width,height,x,y,mode="follow"}){
   if([worldWidth,worldHeight,width,height].some(n=>!Number.isFinite(n)||n<=0))throw new RangeError("Dimensão inválida");
   const scale=mode==="overview"?Math.min(width/worldWidth,height/worldHeight):1;
-  const axis=(world,screen,center)=>world*scale<=screen?(screen-world*scale)/2:-clamp(center*scale-screen/2,0,world*scale-screen);
+  const axis=(world,screen,center)=>world*scale<=screen?(screen-world*scale)/2:(-clamp(center*scale-screen/2,0,world*scale-screen)||0);
   const offsetX=axis(worldWidth,width,x),offsetY=axis(worldHeight,height,y);
   return {scale,offsetX,offsetY,width,height};
 }

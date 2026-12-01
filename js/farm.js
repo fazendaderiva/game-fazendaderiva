@@ -1,7 +1,7 @@
-import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.6.1";
-import { crops, livestock, goods, recipes, spend, createProduction } from "./production.js?v=0.6.1";
-import { rooms, roomBounds, isRoom, roomBlocked, roomPortals, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.6.1";
-// Fazenda Deriva v0.6.1 — regras independentes da interface.
+import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.6.2";
+import { crops, livestock, goods, recipes, spend, createProduction } from "./production.js?v=0.6.2";
+import { rooms, roomBounds, isRoom, roomBlocked, roomPortals, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.6.2";
+// Fazenda Deriva v0.6.2 — regras independentes da interface.
 export function createFarm(){
   const W=20,H=19;
   const residents={

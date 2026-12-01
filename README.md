@@ -2,11 +2,11 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.6.1 — Ritmos da vila.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.6.2 — Preparando o terreno.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
-Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho). A próxima expansão territorial está em planejamento; a versão jogável continua sendo a 0.6.1.
+Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho). A próxima expansão territorial está em planejamento; a versão jogável continua sendo a 0.6.2.
 
 - [Game Design Document](docs/GAME_DESIGN.md) — identidade, pilares, narrativa e diferenciais.
 - [World Design](docs/WORLD_DESIGN.md) — Lopes, Ermida, Divinópolis e arquitetura territorial.
@@ -29,11 +29,18 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 - WASD ou setas: mover e orientar o personagem.
 - 1: enxada; 2: sementes; 3: regador; 4: machado; 5: picareta; 6: mãos.
 - E ou Espaço: interagir com o quadrado destacado à frente do personagem. F: tela cheia; M: visão geral.
-- No celular, use os botões de direção e Agir.
+- No celular, use os botões de direção e Agir. Clique/toque no mapa para caminhar ou interagir; use a ferramenta correta. Cancele pelo botão ou por movimento manual.
 - Casa: diante da porta, olhe para cima e interaja para entrar. Use a cama para dormir e a saída ao sul para retornar ao sítio.
 - Venda do Seu Zé: na vila, entre pela porta e interaja com o balcão para comprar e vender.
 - Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é armazenada na despensa para venda, processamento, presentes ou encomendas.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
+
+## O que mudou na 0.6.2
+
+- Inventário visual com slots, ícones e quantidades, seleção de sementes; barra de ferramentas existente preservada. Diário reúne encomendas, eventos e memórias sem duplicar estado.
+- Clique/toque para andar ou interagir; busca de caminhos reutilizada pelos moradores; não troca ferramenta automaticamente. Alvo revalidado ao chegar; caminhada interrompida por controles manuais, menus, troca de área, aba oculta ou obstáculo. Minimapa por terreno/colisão e marcadores de jogador, moradores e saídas.
+- Configurações de áudio, texto instantâneo e câmera persistentes; backup JSON e importação explícita validada no esquema v7. Backup anterior à importação pode ser exportado. Save v7 e migrações automáticas anteriores preservados.
+- Novos módulos navigation.js, overview.js e persistence.js; cache busting 0.6.2. Sem alterações de território, calendário ou economia.
 
 ## O que mudou na 0.6.1
 

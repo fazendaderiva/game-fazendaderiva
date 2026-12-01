@@ -1,6 +1,7 @@
-import { cameraView, project, motionPosition } from "./camera.js?v=0.6.1";
-import { drawCharacter } from "./sprites.js?v=0.6.1";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.6.1";
+import { tileAt } from "./navigation.js?v=0.6.2";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.6.2";
+import { drawCharacter } from "./sprites.js?v=0.6.2";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.6.2";
 // A camada estática é reconstruída só quando o estado do mundo muda; o viewport
 // redesenha apenas câmera, personagem, alvo e clima durante o movimento.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
@@ -227,5 +228,5 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     return pos.walking;
   }
   return {draw,invalidate(){dirty=true;},setMode(value){mode=value;},getMode(){return mode;},
-    anchor(x,y){return view?project(view,(x+.5)*T,y*T):null;}};
+    anchor(x,y){return view?project(view,(x+.5)*T,y*T):null;},tileAt(x,y){return tileAt(view,x,y,T,farm.W,farm.H);}};
 }
