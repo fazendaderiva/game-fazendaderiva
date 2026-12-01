@@ -174,7 +174,13 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         if(map.kind==="farm")for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);if(intersects({x,y},chunk))object(x,y,type);}
       }
       for(const p of map.portals??[])if((!p.actionOnly||map.layout)&&intersects(p,chunk)){
-        rect(p.x*T,p.y*T,T,T,"#caa373");rect(p.x*T+1,p.y*T+3,T-2,17,"#997a49");sign(p.x*T+12,p.y*T+15,{right:"→",left:"←",up:"↑",down:"↓"}[p.face]);
+        if(p.id==="enter-player-farm"||p.id==="exit-player-farm"){
+          const x=p.x*T,y=p.y*T;
+          rect(x,y,T,T,"#c9b58c");rect(x+1,y+2,4,20,"#6d4d32");rect(x+19,y+2,4,20,"#6d4d32");
+          rect(x+2,y+1,3,3,"#c3a36d");rect(x+19,y+1,3,3,"#c3a36d");
+          rect(x+5,y+6,14,3,"#9b7848");rect(x+5,y+14,14,3,"#9b7848");
+          sign(x+12,y+13,p.face==="up"?"↑":"↓");
+        }else{rect(p.x*T,p.y*T,T,T,"#caa373");rect(p.x*T+1,p.y*T+3,T-2,17,"#997a49");sign(p.x*T+12,p.y*T+15,{right:"→",left:"←",up:"↑",down:"↓"}[p.face]);}
       }
     }
     return buffer;
