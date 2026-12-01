@@ -1,6 +1,6 @@
 import { drawTerrainTile } from "./terrain-render.js?v=0.7-alpha1";
 import { drawBuilding } from "./buildings.js?v=4";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.7-alpha2";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.7-alpha3";
 import { visibleChunks, createChunkCache } from "./chunks.js?v=0.6.3";
 import { overlaps } from "./world.js?v=0.7-alpha2";
 import { tileAt } from "./navigation.js?v=0.6.3";
@@ -223,6 +223,20 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         for(let j=0;j<r.w;j++){const x=(r.x+j)*T+4,y=r.y*T+4;rect(x,y,16,3,active?["#c87554","#d7b565","#789474"][j%3]:"#a99b80");}
         ctx.fillStyle="#493f2f";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(label+(active?" ABERTA":" · FECHADA"),(r.x+r.w/2)*T,(r.y+.9)*T);
       }
+    }
+    // Recursos e descobertas são uma camada dinâmica: renovar não invalida chunks.
+    if(farm.nature&&s.area===farm.nature.area)for(const n of farm.nature.nodes){
+      const p=project(view,(n.x+.5)*T,(n.y+.5)*T);
+      if(p.x<-20||p.x>canvas.width+20||p.y<-20||p.y>canvas.height+20)continue;
+      const status=farm.nature.status(s,n),x=n.x*T,y=n.y*T;
+      if(view.scale<.25){rect(x,y,Math.max(T,2/view.scale),Math.max(T,2/view.scale),status==="ready"?"#e3d082":"#a4ac94");continue;}
+      if(n.kind==="observe"){rect(x+10,y+5,4,14,"#6c6045");rect(x+5,y+4,14,8,status==="known"?"#9da98b":"#e7d5a0");rect(x+7,y+6,10,2,"#806749");}
+      else if(n.kind==="fish"){rect(x+5,y+10,14,2,status==="ready"?"#c4e2db":"#80aeb1");rect(x+8,y+14,8,1,"#a0ced0");if(status==="ready"){rect(x+10,y+9,5,3,"#456c70");rect(x+15,y+8,2,5,"#456c70");}}
+      else if(status==="ready"){
+        if(n.kind==="branch"){rect(x+4,y+14,16,3,"#78553c");rect(x+10,y+9,3,7,"#966c48");rect(x+5,y+12,3,3,"#a47b56");}
+        if(n.kind==="stone"){rect(x+5,y+12,13,8,"#8d9285");rect(x+8,y+9,8,5,"#c1c4b0");rect(x+13,y+16,7,4,"#6f796f");}
+        if(n.kind==="fruit"){rect(x+3,y+8,18,13,"#466d46");rect(x+6,y+5,13,12,"#78a45d");for(const [a,b] of [[8,9],[15,8],[12,15]])rect(x+a,y+b,3,3,"#c18c55");}
+      }else{rect(x+8,y+17,8,2,"#9a9d78");}
     }
     drawCharacter(ctx,pos.x*T,pos.y*T,"player",{face:s.face,step:pos.walking?Math.round(Math.sin(now/35)*2):0});
     const phase=reducedMotion?0:now/400;

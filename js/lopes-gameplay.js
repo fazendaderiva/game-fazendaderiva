@@ -1,7 +1,9 @@
+import { lopesNature } from "./lopes-nature.js?v=0.7-alpha3";
+import { natureGoods } from "./nature.js?v=0.7-alpha3";
 // Primeiro recorte funcional dos Lopes. O mundo estável v7 permanece intacto.
 import { lopesContent } from "./lopes-content.js?v=4";
 import { worldContent } from "./world-content.js?v=0.6.3";
-import { createFarm } from "./farm.js?v=0.7-alpha2";
+import { createFarm } from "./farm.js?v=0.7-alpha3";
 import { parseSave } from "./persistence.js?v=0.6.3";
 const rect=(x,y,w,h)=>({x,y,w,h});
 const key=(x,y)=>x+","+y;
@@ -33,7 +35,7 @@ const eventSchedules={ze:[63,41],ana:[65,41],chico:[68,41],rosa:[62,42]};
 const fair=rect(64,43,4,2),festival=rect(50,31,3,2);
 export const lopesGameplayContent=[
  {...lopesContent,id:"farm",kind:"farm",name:"Lopes",layout:"lopes-alpha1",saveVersion:8,
-  npcSchedules:lopesSchedules,eventSchedules,fair,festival,npcReserved:[...Object.values(roomEntries),...Object.values(stations).map(b=>({x:b.door,y:b.y+b.h})),...lopesContent.points.map(p=>({x:p.x,y:p.y}))],
+  natureNodes:lopesNature,npcSchedules:lopesSchedules,eventSchedules,fair,festival,npcReserved:[...Object.values(roomEntries),...Object.values(stations).map(b=>({x:b.door,y:b.y+b.h})),...lopesContent.points.map(p=>({x:p.x,y:p.y}))],
   fields,stations,objects:legacy.objects.map(o=>({...point(objectMap[key(o.x,o.y)]),type:o.type})),
   initialPlots:legacy.initialPlots.map(p=>point(plotMap[key(p.x,p.y)])),
   buildings:[...lopesContent.buildings,...stationBuildings],solids:[...lopesContent.solids,...stationBuildings],
@@ -45,13 +47,19 @@ export const lopesGameplayContent=[
 ];
 export const createLopesFarm=()=>createFarm(lopesGameplayContent);
 // Alpha 1/1.1 possuía coordenadas dos moradores da vila antiga, ainda invisíveis.
-const oldContent=lopesGameplayContent.map(m=>{if(m.id!=="farm")return m;const {npcSchedules,eventSchedules,fair,festival,npcReserved,...old}=m;return old;});
-let alpha1;
+const oldContent=lopesGameplayContent.map(m=>{if(m.id!=="farm")return m;const {npcSchedules,eventSchedules,fair,festival,npcReserved,natureNodes,...old}=m;return old;});
+const alpha2Content=lopesGameplayContent.map(m=>{if(m.id!=="farm")return m;const {natureNodes,...old}=m;return old;});
+let alpha1,alpha2;
+function previousAlpha2(){return alpha2??=createFarm(alpha2Content);}
+function addNature(state,nextFarm){if(nextFarm.nature){state.nature=nextFarm.nature.fresh();for(const id of Object.keys(natureGoods))state.stock[id]=0;}return state;}
 function previousFarm(){return alpha1??=createFarm(oldContent);}
 export function upgradeLopesState(old,nextFarm){
  if(nextFarm.valid(old))return {ok:true,state:old};
- if(old?.clock?.layout!==undefined||!previousFarm().valid(old))return {ok:false,error:"Save experimental inválido."};
- const state=JSON.parse(JSON.stringify(old));state.clock=nextFarm.clockFor(state,state.clock.minute);
+ if(!old||Object.hasOwn(old,"nature"))return {ok:false,error:"Save experimental inválido."};
+ const fromAlpha2=old.clock?.layout==="lopes"&&previousAlpha2().valid(old);
+ const fromAlpha1=old.clock?.layout===undefined&&previousFarm().valid(old);
+ if(!fromAlpha2&&!fromAlpha1)return {ok:false,error:"Save experimental inválido."};
+ const state=addNature(JSON.parse(JSON.stringify(old)),nextFarm);if(fromAlpha1)state.clock=nextFarm.clockFor(state,state.clock.minute);
  return nextFarm.valid(state)?{ok:true,state,upgraded:true}:{ok:false,error:"Não foi possível reposicionar os moradores."};
 }
 export function convertLopesSave(old,legacyFarm=createFarm(),nextFarm=createLopesFarm()){
@@ -62,13 +70,14 @@ export function convertLopesSave(old,legacyFarm=createFarm(),nextFarm=createLope
   next.version=8;next.plots=remap(next.plots,plotMap);next.objects=remap(next.objects,objectMap);
   if(next.area==="farm")Object.assign(next,nextFarm.map("farm").spawn,{face:"down"});
   else if(next.area==="village")Object.assign(next,{area:"farm",...roomEntries.store,face:"down"});
-  next.clock=nextFarm.clockFor(next,next.clock.minute);
+  next.clock=nextFarm.clockFor(next,next.clock.minute);addNature(next,nextFarm);
   if(!nextFarm.valid(next))return {ok:false,error:"A conversão não passou na validação do novo mapa."};
   return {ok:true,state:next};
  }catch(e){return {ok:false,error:"Não foi possível converter o save: "+e.message};}
 }
 export function parseLopesImport(text,nextFarm){
  const current=parseSave(text,nextFarm);if(current.ok)return current;
+ const prior2=parseSave(text,previousAlpha2());if(prior2.ok)return upgradeLopesState(prior2.state,nextFarm);
  const previous=parseSave(text,previousFarm());if(previous.ok)return upgradeLopesState(previous.state,nextFarm);
  const legacy=parseSave(text,createFarm());
  return legacy.ok?convertLopesSave(legacy.state,createFarm(),nextFarm):current;

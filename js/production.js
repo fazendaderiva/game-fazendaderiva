@@ -4,9 +4,9 @@ export const livestock={hen:{name:"Galinha",plural:"Galinhas",price:35,feed:"rac
 export const goods={...Object.fromEntries(Object.entries(crops).map(([k,c])=>[k,{name:c.name,sale:c.sale}])),racao:{name:"Ração de galinha",price:3},capim:{name:"Capim",price:5},acucar:{name:"Açúcar",price:6},ovo:{name:"Ovo",sale:8},leite:{name:"Leite",sale:16},fuba:{name:"Fubá",sale:30},queijo:{name:"Queijo minas",sale:48},doce:{name:"Doce de leite",sale:60},broa:{name:"Broa de fubá",sale:62}};
 export const recipes={fuba:{ingredients:{milho:2},energy:5},queijo:{ingredients:{leite:2},energy:8},doce:{ingredients:{leite:2,acucar:1},energy:8},broa:{ingredients:{fuba:1,ovo:1,leite:1},energy:10}};
 export const spend=(s,n)=>{if(s.energy<n)return false;s.energy-=n;return true;};
-export function createProduction(fairDay,communityArea="village"){
+export function createProduction(fairDay,communityArea="village",catalog=goods){
   const quantityOk=n=>Number.isSafeInteger(n)&&n>0;
-  function purchasePrice(item){return item==="tonic"?15:Object.hasOwn(crops,item)?crops[item].price:Object.hasOwn(goods,item)?goods[item].price:undefined;}
+  function purchasePrice(item){return item==="tonic"?15:Object.hasOwn(crops,item)?crops[item].price:Object.hasOwn(catalog,item)?catalog[item].price:undefined;}
   function maxBuy(s,item){const cost=purchasePrice(item);return cost===undefined?0:item==="tonic"?Math.min(s.energy<100?1:0,Math.floor(s.money/cost)):Math.floor(s.money/cost);}
   function buy(s,item,qty=1){
     const cost=purchasePrice(item);
@@ -16,7 +16,7 @@ export function createProduction(fairDay,communityArea="village"){
     const total=cost*qty;
     if(!Number.isSafeInteger(total)||s.money<total)return "Dinheiro insuficiente.";
     s.money-=total;if(item==="tonic"){s.energy=Math.min(100,s.energy+50);return "Energia recuperada.";}
-    if(!Object.hasOwn(crops,item)){s.stock[item]+=qty;return `Comprou ${qty} × ${goods[item].name}.`;}
+    if(!Object.hasOwn(crops,item)){s.stock[item]+=qty;return `Comprou ${qty} × ${catalog[item].name}.`;}
     s.seeds[item]+=qty;s.seed=item;s.tool="seed";return `Comprou ${qty} × ${crops[item].name}.`;
   }
   function sellFrom(s,inventory,item,qty,price,label){
@@ -40,7 +40,7 @@ export function createProduction(fairDay,communityArea="village"){
       if(a.fed)return "Já recebeu alimento hoje.";
       const item=food??d.feed;
       if(item!==d.feed&&!(type==="hen"&&item==="milho"))return "Alimento inadequado.";
-      if(s.stock[item]<1)return `Falta ${goods[item].name} na despensa.`;
+      if(s.stock[item]<1)return `Falta ${catalog[item].name} na despensa.`;
       if(!spend(s,2))return "Energia insuficiente.";
       s.stock[item]--;a.fed=true;return "Animal alimentado!";
     }
@@ -52,13 +52,13 @@ export function createProduction(fairDay,communityArea="village"){
     if(operation==="collect"){
       if(!a.pending)return "Nada para coletar ainda.";
       if(!spend(s,2))return "Energia insuficiente.";
-      const n=a.pending;s.stock[d.product]+=n;a.pending=0;return `Coletou ${n} × ${goods[d.product].name}!`;
+      const n=a.pending;s.stock[d.product]+=n;a.pending=0;return `Coletou ${n} × ${catalog[d.product].name}!`;
     }
     return "Ação desconhecida.";
   }
   function sellGood(s,item,qty=1){
-    if(!Object.hasOwn(goods,item))return "Produto desconhecido.";
-    return sellFrom(s,s.stock,item,qty,goods[item].sale,goods[item].name);
+    if(!Object.hasOwn(catalog,item))return "Produto desconhecido.";
+    return sellFrom(s,s.stock,item,qty,catalog[item].sale,catalog[item].name);
   }
   function craft(s,item){
     if(!Object.hasOwn(recipes,item))return "Receita desconhecida.";
@@ -66,14 +66,14 @@ export function createProduction(fairDay,communityArea="village"){
     if(!Object.entries(recipe.ingredients).every(([k,n])=>s.stock[k]>=n))return "Faltam ingredientes.";
     if(!spend(s,recipe.energy))return "Energia insuficiente.";
     for(const [k,n] of Object.entries(recipe.ingredients))s.stock[k]-=n;
-    s.stock[item]++;return `Preparou ${goods[item].name}!`;
+    s.stock[item]++;return `Preparou ${catalog[item].name}!`;
   }
-  function fairPrice(item){return Object.hasOwn(goods,item)&&goods[item].sale!==undefined?Math.ceil(goods[item].sale*1.25):null;}
+  function fairPrice(item){return Object.hasOwn(catalog,item)&&catalog[item].sale!==undefined?Math.ceil(catalog[item].sale*1.25):null;}
   function fairSell(s,item,qty=1){
     const price=fairPrice(item);
     if(s.area!==communityArea||!fairDay(s.day))return "A feira está fechada.";
     if(price===null)return "Nada para vender.";
-    return sellFrom(s,s.stock,item,qty,price,goods[item].name+" na feira");
+    return sellFrom(s,s.stock,item,qty,price,catalog[item].name+" na feira");
   }
   function animalNight(s){
     let produced=0,missed=0;
