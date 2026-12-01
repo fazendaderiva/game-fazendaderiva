@@ -65,7 +65,7 @@ export function createWorld(descriptors){
     staticBlocked,
     portals:Object.freeze(allPortals),
     portalAt:(s,face=s.face)=>(get(s.area)?.portals??[]).find(p=>p.x===s.x&&p.y===s.y&&p.face===face),
-    blocked(s,x,y){if(staticBlocked(s.area,x,y))return true;const kind=get(s.area).kind;return kind==="farm"&&!!s.objects[tileKey(x,y)]||kind==="village"&&Object.values(s.clock.npcs).some(p=>p.x===x&&p.y===y);},
+    blocked(s,x,y){if(staticBlocked(s.area,x,y))return true;const kind=get(s.area).kind;return kind==="farm"&&!!s.objects[tileKey(x,y)]||(kind==="village"||!!get(s.area).npcSchedules)&&Object.values(s.clock.npcs).some(p=>p.x===x&&p.y===y);},
     canPlant(id,x,y){const m=get(id);if(!inside(m,x,y))return false;const i=indices.get(id);return i?!!i.field[y*m.width+x]:(m.fields??[]).some(r=>contains(r,x,y));}
   });
 }
