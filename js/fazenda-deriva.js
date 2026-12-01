@@ -16,7 +16,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   const experimental=new URLSearchParams(window.location.search).get("territory")==="lopes";
   const farm=experimental?createLopesFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
   $("lopes-notice").hidden=!experimental;$("copy-legacy").hidden=!experimental;
-  if(experimental){$("game-version").textContent=" / 0.7 alpha 1";$("game-subtitle").textContent="Pelos caminhos dos Lopes — prévia funcional";document.title="Fazenda Deriva — Lopes (alpha 1)";$("schema-note").textContent="Save experimental v8. Importa v8 ou converte uma cópia validada de v7. A fazenda estável não é alterada.";}
+  if(experimental){$("game-version").textContent=" / 0.7 alpha 1.1";$("game-subtitle").textContent="Pelos caminhos dos Lopes — prévia funcional";document.title="Fazenda Deriva — Lopes (alpha 1.1)";$("schema-note").textContent="Save experimental v8. Importa v8 ou converte uma cópia validada de v7. A fazenda estável não é alterada.";}
   const LEGACY_SAVE="fazendaDeriva:v7",SAVE=experimental?"fazendaDeriva:lopes:alpha1:v8":LEGACY_SAVE,SIXTH="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
