@@ -102,3 +102,7 @@ Revisão de layout após aceite da v0.7.0: propriedade inicial em mapa próprio,
 ### 0.7.2 — Acesso nordeste
 
 Correção de playtest da 0.7.1: porteira a leste na metade norte, acesso comunitário alinhado à estrada secundária, sem ramal antigo; perímetro reutilizável nos quatro lados. Preserve cultivos, instalações, saves e geografia restante. Conferir aparência e circulação antes da v0.8.
+
+### v0.8 Alpha 1 — Rede produtiva inicial
+
+Primeiro recorte de Entre vizinhos: horta norte e fazenda leiteira sul, portais, visitas, estoque/caixa independentes, colheita sazonal, insumos entre produtores, processamento de leite, demanda regional agregada e comércio direto. Save v10, backup e transações validadas. Próximos recortes: ampliar perfis e relações, integrar rotinas multiárea e reciprocidade, primeiro mutirão no Centro Social com contribuição autônoma. Beta de equilíbrio e experiência antes de publicar 0.8.0. [Contrato](PRODUTORES.md).
