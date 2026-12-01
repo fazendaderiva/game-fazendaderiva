@@ -113,3 +113,7 @@ Ver [GDD](GAME_DESIGN.md), [Systems Design](SYSTEMS_DESIGN.md) e [Roadmap](ROADM
 ## 9. Implementação inicial na v0.6.3
 
 O contrato evoluiu para descritores JavaScript serializáveis com `width`, `height`, `base`, `layers`, `solids`, `spawn` e `portals`, registrados por ID. Os mapas antigos são o primeiro consumidor. A partição inicial de renderização usa chunks de 16×16; a escolha é provisória e deverá ser revisada com o blockout e desempenho real. O registro não exige que todos os mapas tenham as mesmas dimensões. Ainda não há streaming de conteúdo externo ou simulação territorial completa. Consulte [Motor territorial](MOTOR_TERRITORIAL.md) para o contrato efetivo, testes e limites.
+
+## Revisão 0.7.1 — Propriedades com escala própria
+
+Decisão do autor: manter a comunidade dos Lopes contínua, mas separar propriedades produtivas em mapas detalhados quando houver justificativa de gameplay. A Fazenda Deriva é o primeiro caso (48×40); a comunidade mantém 112×88, direções, pontos de referência e travessias. A porteira liga os mapas por portais recíprocos e as áreas livres permanecem disponíveis para evoluções futuras. O calendário, inventário, produção, relações e descobertas continuam em estado global. Não é streaming sem transição nem simulação produtiva autônoma das propriedades vizinhas. [Contrato e migração](PROPRIEDADES.md).
