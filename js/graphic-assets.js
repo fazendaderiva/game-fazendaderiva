@@ -1,7 +1,8 @@
 // Gerenciador de imagens por ID, carregamento deduplicado e fallback pelo consumidor.
 export const graphicAssets=Object.freeze({
  "venda-lab":Object.freeze({url:new URL("../assets/buildings/venda-lab-64.png",import.meta.url).href,width:384,height:256,tilesWide:6,tilesHigh:4,nativeDensity:64}),
- "lopes-solo":Object.freeze({url:new URL("../assets/tilesets/lopes-solo-64.png",import.meta.url).href,width:512,height:192,tilesWide:8,tilesHigh:3,nativeDensity:64})
+ "lopes-solo":Object.freeze({url:new URL("../assets/tilesets/lopes-solo-64.png",import.meta.url).href,width:512,height:192,tilesWide:8,tilesHigh:3,nativeDensity:64}),
+ "lopes-pictorico":Object.freeze({url:new URL("../assets/tilesets/lopes-pictorico-lab.webp",import.meta.url).href,width:768,height:512,tilesWide:12,tilesHigh:8,nativeDensity:64})
 });
 export function createAssetManager({catalog=graphicAssets,makeImage=()=>new Image(),makeCanvas=()=>document.createElement("canvas")}={}){
  const pending=new Map(),images=new Map(),variants=new Map();
