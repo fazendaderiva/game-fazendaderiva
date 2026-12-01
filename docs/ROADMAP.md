@@ -56,7 +56,7 @@ Entrega 0.6.3: registro validado, conteúdo legado, dimensões independentes, ch
 
 Dependências: motor territorial validado, croqui autoral, regras de privacidade/licença, estratégia de migração.
 
-Prévia 03: [croqui autoral e blockout](LOPES_BLOCKOUT.md) em cenário independente de 112×88, 27 POIs, três travessias, cinco conexões reservadas. Orientação do blockout 02 aprovada pelo autor; blockout 03 preserva os pontos e acrescenta curvas, vegetação ciliar e relevo visual. Validar geografia e experiência antes da integração ao save e ao jogo.
+Prévia 04: [croqui autoral e blockout](LOPES_BLOCKOUT.md) em cenário independente de 112×88, 27 POIs, três travessias, cinco conexões reservadas. Orientação do blockout 02 aprovada pelo autor; blockout 03 preserva os pontos e acrescenta curvas, vegetação ciliar e relevo visual; blockout 04 adiciona arquitetura modular, prancha e estados visuais de conservação. Validar geografia e experiência antes da integração ao save e ao jogo.
 
 Primeira entrega vertical: propriedade inicial -> caminho -> núcleo comunitário -> travessia -> área natural. Venda local, igreja, antiga escola, centro social e esporte como pontos reconhecíveis, com funções existentes preservadas. Representar acesso e atividades produtivas sem simular todas as fazendas ainda. Introduzir um recurso natural coletável com reposição; pesca somente se caber com qualidade. Reservar saídas para Ermida e outras comunidades sem prometer destinos já jogáveis.
 

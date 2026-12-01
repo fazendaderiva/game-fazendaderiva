@@ -18,7 +18,7 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 ## Prévia territorial dos Lopes
 
-Explore o [blockout 03](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É uma prévia isolada, sem save, da futura v0.7. Consulte o [croqui](docs/lopes-blockout.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
+Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É uma prévia isolada, sem save, da futura v0.7. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
 ## Como jogar
 

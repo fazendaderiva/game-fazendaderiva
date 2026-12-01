@@ -1,5 +1,6 @@
-import { lopesContent } from "../js/lopes-content.js?v=3";
-import { createBlockout,createBlockoutRenderer,blockoutColors } from "../js/blockout.js?v=3";
+import { lopesContent } from "../js/lopes-content.js?v=4";
+import { createBlockout,createBlockoutRenderer,blockoutColors } from "../js/blockout.js?v=4";
+import { conditionFor } from "../js/buildings.js?v=4";
 import { createControls } from "../js/controls.js?v=0.6.3";
 const $=id=>document.getElementById(id),canvas=$("world"),model=createBlockout(lopesContent),renderer=createBlockoutRenderer(canvas,model);
 let route=[],timer=null,goal=null,steps=0;
@@ -8,6 +9,8 @@ function render(){
  renderer.draw(route);
  const p=model.nearest(),d=Math.abs(model.state.x-p.x)+Math.abs(model.state.y-p.y);
  $("place").textContent=(d===0?"Você chegou: ":"Próximo: ")+p.name+" — "+p.description;
+ const building=model.map.buildings.find(b=>b.id===p.id);
+ if(building&&["school","social-center"].includes(building.id))$("place").textContent+=" · Estado visual: "+({closed:"fechado",repair:"em obras",restored:"restaurado"}[conditionFor(building,renderer.condition())]);
  $("distance").textContent="Posição: "+model.state.x+", "+model.state.y+" · "+steps+" passos percorridos"+(route.length?" · "+route.length+" restantes":"");
 }
 function cancel(){if(timer!==null)clearInterval(timer);timer=null;route=[];goal=null;$("cancel").disabled=true;}
@@ -22,6 +25,7 @@ function toggleView(){renderer.setMode(renderer.mode()==="follow"?"overview":"fo
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if($("preview").requestFullscreen)await $("preview").requestFullscreen();else notice("Tela cheia indisponível neste navegador.");}catch{notice("Tela cheia indisponível neste navegador.");}}
 const controls=createControls({move:manual,act:()=>{notice(model.nearest().description);},selectTool:()=>{},locked:()=>document.hidden,onFullscreen:fullscreen,onView:toggleView,stepMs:110});
 canvas.addEventListener("click",e=>{const r=canvas.getBoundingClientRect(),t=renderer.tileAt((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);if(!t)return;const b=model.map.buildings.find(b=>t.x>=b.x&&t.x<b.x+b.w&&t.y>=b.y&&t.y<b.y+b.h);const p=model.points.find(p=>p.x===t.x&&p.y===t.y||b&&(p.id===b.id||b.id==="farm-house"&&p.id==="player-farm"));travel(p?.x??t.x,p?.y??t.y,p?.name);});
+$("conservation").addEventListener("change",()=>{if(renderer.setCondition($("conservation").value)){notice("Estudo visual da escola e do centro social atualizado. Não altera o progresso.");render();}});
 $("view").addEventListener("click",toggleView);$("fullscreen").addEventListener("click",fullscreen);
 $("cancel").addEventListener("click",()=>{cancel();notice("Caminhada cancelada.");render();});
 $("reset").addEventListener("click",()=>{cancel();controls.clear();model.reset();steps=0;notice("Você voltou à Fazenda Deriva.");render();});

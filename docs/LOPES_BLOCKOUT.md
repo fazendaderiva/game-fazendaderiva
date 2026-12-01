@@ -1,4 +1,4 @@
-# Lopes — croqui autoral e blockout 03
+# Lopes — croqui autoral e blockout 04
 
 **Estado:** prévia experimental da v0.7, independente da versão jogável v0.6.3. Não altera saves, economia, calendário nem os mapas jogáveis da versão estável.
 
@@ -7,7 +7,7 @@
 
 ## Referência e orientação
 
-O croqui autoral enviado pelo responsável em 01/12/2026 substituiu as inferências espaciais do blockout 01 e foi aprovado no blockout 02. O blockout 03 mantém todas as coordenadas de POIs, construções, cruzamento, terreno comunitário e travessias. Ele representa direções relativas, não escala nem distâncias. A base é um cruzamento central em "+", com norte para cima. Mantivemos 112 × 88 tiles (9.856 tiles, 42 chunks incluindo bordas). A posição exata em tiles, a densidade e as distâncias são hipóteses de design. Não foi publicado o desenho privado, KML, nomes de proprietários ou limites reais.
+O croqui autoral enviado pelo responsável em 01/12/2026 substituiu as inferências espaciais do blockout 01 e foi aprovado no blockout 02. Os blockouts 03 e 04 mantêm todas as coordenadas de POIs, construções, cruzamento, terreno comunitário e travessias. Ele representa direções relativas, não escala nem distâncias. A base é um cruzamento central em "+", com norte para cima. Mantivemos 112 × 88 tiles (9.856 tiles, 42 chunks incluindo bordas). A posição exata em tiles, a densidade e as distâncias são hipóteses de design. Não foi publicado o desenho privado, KML, nomes de proprietários ou limites reais.
 
 | Setor | Elementos no blockout |
 |---|---|
@@ -28,7 +28,16 @@ Hidrografia: Corregozinho no norte/oeste, Ribeirão no sul, encontro a sudoeste 
 - Serra: faixas visuais de encosta/cume, texturas de vegetação e pedras decorativas. Não há altura física, inclinação que afete movimento, penhascos, nova colisão por árvores ou modelo altimétrico real. A paisagem continua caminhável como antes, salvo a água e edifícios.
 - Texturas por coordenada e semente, estáveis entre frames/chunks; margens de estradas e água dependem dos vizinhos, pranchas e corrimãos seguem a orientação das pontes. A visão geral e o SVG usam a mesma paleta e camadas. Nenhuma dependência externa adicionada.
 
-A forma exata dos meandros, os limites de mata e as faixas de relevo são escolhas artísticas ficcionais, não novos dados cartográficos. A posição da nascente segue provisória. O blockout ainda não incorpora sprites definitivos nem a simulação da fazenda.
+A forma exata dos meandros, os limites de mata e as faixas de relevo são escolhas artísticas ficcionais, não novos dados cartográficos. A posição da nascente segue provisória. A identidade visual permanece sujeita à revisão; a simulação da fazenda ainda não foi integrada.
+
+## Identidade arquitetônica (revisão 04)
+
+- `buildings.js` oferece perfis, paletas e componentes de pixel art procedural: telhados de barro/metal, paredes, portas, janelas, varandas, pilares, sombras e detalhes.
+- Os 13 edifícios receberam 10 arquétipos visuais: casa rural, igreja, quadra coberta, centro social, venda, escola, galpão de horta, rancho, leiteria e galpão pecuário. Perfis podem ser reutilizados em outros territórios. São interpretações ficcionais, não réplicas dos imóveis.
+- Cada comando visual fica dentro do footprint existente. O renderer desenha edifícios que interceptam o chunk usando coordenadas mundiais, recortados pelo Canvas; a navegação e colisão continuam no registro territorial. Igreja e quadra mantêm os quatro tiles livres de terreiro.
+- Escola e centro social começam fechados; seletor da prévia permite comparar fechado, em obras e restaurado. Os outros edifícios mantêm sua aparência. A troca invalida o cache visual, não o mapa nem o save. Nenhum mutirão, acesso interno ou recuperação efetiva foi implementado.
+- A [prancha arquitetônica](lopes-arquitetura.svg) apresenta as 13 construções e quatro variações adicionais de conservação, geradas pelos mesmos comandos usados em Canvas. `npm run croqui` regenera croqui e prancha; a verificação `--check` do CI compara ambos com os arquivos versionados.
+- A visão geral permanece um mapa esquemático; os sprites aparecem no modo de acompanhamento. Validação visual em navegador real ainda necessária.
 
 ## Medidas de circulação
 
@@ -54,4 +63,4 @@ Os 27 POIs têm acesso tanto pela malha livre quanto pela rede de estradas, pra�
 
 ## Gate de integração
 
-Orientação e núcleo comunitário aprovados pelo autor após o blockout 02. Validar a paisagem orgânica e escala em jogo sem reposicionar os POIs. Testar a ida da fazenda à escola, cruzamento, igreja, quadra, saídas leste e sul e travessias. Conferir visual, toque e FPS em navegador real. Só depois integrar agricultura, interiores, NPCs e migração segura de saves. A prévia não tem save, relógio, plantio, comércio ou saídas regionais funcionais. A v0.7 ainda não foi lançada.
+Orientação e núcleo comunitário aprovados pelo autor após o blockout 02. Validar a identidade arquitetônica, paisagem orgânica e escala em jogo sem reposicionar os POIs. Testar a ida da fazenda à escola, cruzamento, igreja, quadra, saídas leste e sul e travessias. Conferir visual, toque e FPS em navegador real. Só depois integrar agricultura, interiores, NPCs e migração segura de saves. A prévia não tem save, relógio, plantio, comércio ou saídas regionais funcionais. A v0.7 ainda não foi lançada.
