@@ -1,3 +1,5 @@
+import { drawTerrainTile } from "./terrain-render.js?v=0.7-alpha1";
+import { drawBuilding } from "./buildings.js?v=4";
 import { overviewTiles, terrainColor } from "./overview.js?v=0.6.3";
 import { visibleChunks, createChunkCache } from "./chunks.js?v=0.6.3";
 import { overlaps } from "./world.js?v=0.6.3";
@@ -16,6 +18,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const hash=(x,y,i=0)=>((x*79+y*137+i*43+x*y*13)%97+97)%97;
   function ground(x,y){
     const X=x*T,Y=y*T,k=farm.key(x,y),type=farm.world.terrain(s.area,x,y),p=map.kind==="farm"?s.plots[k]:null,has=map.kind==="farm"&&Object.hasOwn(s.plots,k);
+    if(map.layout==="lopes-alpha1"){drawTerrainTile(ctx,map,(a,b)=>farm.world.terrain(s.area,a,b),x,y,T);if(!has)return;}
     const dry=farm.calendar(s.day).season==="seca";
     const greens=dry?["#b0a363","#b6aa69","#a49a5d","#b2a568"]:["#83a65d","#8bac61","#80a15a","#87a75f"];
     rect(X,Y,T,T,greens[hash(x,y)%4]);
@@ -165,11 +168,12 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
       for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(x,y);
       if(map.kind==="farm"){
         for(const b of map.buildings??[])if(intersects(b,chunk)){
-          if(b.type==="home")house(b.x,b.y,false);else ruralStation(b.type,b);
+          if(map.layout==="lopes-alpha1"&&!Object.hasOwn(map.stations,b.type))drawBuilding(ctx,b,{tile:T});
+          else if(b.type==="home")house(b.x,b.y,false);else ruralStation(b.type,b);
         }
         for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);if(intersects({x,y},chunk))object(x,y,type);}
       }
-      for(const p of map.portals??[])if(!p.actionOnly&&intersects(p,chunk)){
+      for(const p of map.portals??[])if((!p.actionOnly||map.layout==="lopes-alpha1")&&intersects(p,chunk)){
         rect(p.x*T,p.y*T,T,T,"#caa373");rect(p.x*T+1,p.y*T+3,T-2,17,"#997a49");sign(p.x*T+12,p.y*T+15,{right:"→",left:"←",up:"↑",down:"↓"}[p.face]);
       }
     }
@@ -211,7 +215,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     if(s.area==="village"){
       const x=(map.fountain.x+1)*T,y=(map.fountain.y+1)*T;
       for(let j=0;j<3;j++){const p=(phase+j/3)%1;rect(x-1-j*2,y-2-p*12,2,2,"#d6eef0");rect(x+2+j*2,y-2-p*12,2,2,"#d6eef0");}
-    }else if(s.area==="farm"&&!farm.rainy(farm.weatherFor(s.day))){
+    }else if(s.area==="farm"&&!map.layout&&!farm.rainy(farm.weatherFor(s.day))){
       for(let j=0;j<3;j++){const x=(2+j*7)*T+10+Math.sin(phase+j)*7,y=(5+j*2)*T+Math.cos(phase*1.7+j)*4;rect(x-2,y,2,2,"#f1d783");rect(x+1,y,2,2,"#f8e7b5");}
     }
     if(effect&&!reducedMotion&&effect.type!=="travel"){
