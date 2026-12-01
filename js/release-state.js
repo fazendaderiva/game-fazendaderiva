@@ -1,7 +1,7 @@
-import { parsePropertyImport } from "./property-world.js?v=0.7.1";
+import { parsePropertyImport } from "./property-world.js?v=0.7.2";
 // Política de entrada da v0.7.0. Independente do DOM, com armazenamento injetável.
-import { parseSave } from "./persistence.js?v=0.7.1";
-import { parseLopesImport } from "./lopes-gameplay.js?v=0.7.1";
+import { parseSave } from "./persistence.js?v=0.7.2";
+import { parseLopesImport } from "./lopes-gameplay.js?v=0.7.2";
 export const LEGACY_SAVE="fazendaDeriva:v7";
 // Preservar a chave histórica de alpha evita perder saves de quem fez playtest.
 export const LOPES_SAVE="fazendaDeriva:lopes:alpha1:v8";
@@ -14,8 +14,8 @@ export function loadLopesRelease(storage,farm){
    const result=(farm.saveVersion===9?parsePropertyImport:parseLopesImport)(raw,farm);
    if(!result.ok)return fresh("Save dos Lopes inválido. Original protegido; exporte ou importe um save válido nas configurações.",true);
    if(result.upgraded){
-    storage.setItem(LOPES_SAVE+(farm.saveVersion===9?":before-0.7.1":":before-release"),raw);
-    return {state:result.state,notice:farm.saveVersion===9?"Sua fazenda ganhou um mapa próprio. Seu progresso anterior foi preservado.":"Seu progresso de uma alpha anterior foi atualizado para os Lopes.",blocked:false};
+    storage.setItem(LOPES_SAVE+(result.backupSuffix??(farm.saveVersion===9?":before-0.7.1":":before-release")),raw);
+    return {state:result.state,notice:result.backupSuffix===":before-0.7.2"?"A entrada da fazenda foi corrigida. Seu progresso foi preservado.":farm.saveVersion===9?"Sua fazenda ganhou um mapa próprio. Seu progresso anterior foi preservado.":"Seu progresso de uma alpha anterior foi atualizado para os Lopes.",blocked:false};
    }
    return {state:result.state,notice:"",blocked:false};
   }
