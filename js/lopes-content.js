@@ -1,9 +1,12 @@
-// Croqui autoral: coordenadas de jogo inventadas, sem georreferenciamento.
-// Preserva relações funcionais do levantamento oral/cartográfico privado.
-// Não é uma digitalização do KML. Nomes particulares foram substituídos.
+// Blockout 02: croqui cardinal autoral do responsável pelo projeto.
+// Norte para cima, sem escala geográfica. Coordenadas de jogo e distâncias
+// inventadas; nomes e limites particulares não são publicados.
 const rect=(x,y,w,h)=>({x,y,w,h});
 const layer=(type,regions)=>({type,regions});
 const point=(id,name,x,y,description,kind="place")=>({id,name,x,y,description,kind});
+const W=112,H=88;
+export const crossroads={x:46,y:40};
+export const communityGround=rect(48,24,16,15);
 const road=(nodes,width=3)=>{
  const regions=[],half=Math.floor(width/2);
  for(let i=1;i<nodes.length;i++){
@@ -14,84 +17,98 @@ const road=(nodes,width=3)=>{
  return regions;
 };
 export const lopesRoads=[
- {id:"northwest",nodes:[[48,39],[33,39],[33,6],[39,6]]},
- {id:"serra",nodes:[[33,12],[13,12]]},
- {id:"school",nodes:[[48,39],[59,39],[59,25],[110,25]]},
- {id:"farm",nodes:[[59,39],[66,39],[66,32]]},
- {id:"main-ermida",nodes:[[48,39],[26,39],[26,65],[8,65],[8,86]]},
- {id:"productive",nodes:[[48,39],[48,55],[106,55],[106,57],[111,57]]},
- {id:"secondary-ermida",nodes:[[62,55],[62,80],[49,80],[49,86]]},
- {id:"ranches",nodes:[[94,55],[94,80],[103,80]]},
- {id:"horta-west",nodes:[[26,39],[16,39],[16,29]]},
- {id:"dairy-north",nodes:[[33,29],[44,29]]},
- {id:"football",nodes:[[48,39],[48,32],[39,32]]}
+ // Dois eixos contínuos se encontram no cruzamento em +.
+ {id:"north-south",nodes:[[46,1],[46,40],[46,74]]},
+ {id:"west-east",nodes:[[1,40],[46,40],[110,40]]},
+ // Eixo secundário acima do centro: sítio a oeste, propriedade e Ermida a leste.
+ {id:"secondary-ermida",nodes:[[17,22],[46,22],[110,22]]},
+ {id:"north-producers",nodes:[[46,4],[69,4]]},
+ {id:"spring-trail",width:1,nodes:[[69,4],[108,4],[108,10]]},
+ {id:"farm-access",width:1,nodes:[[17,22],[17,27]]},
+ {id:"school-access",width:1,nodes:[[27,40],[27,38]]},
+ {id:"store-access",width:1,nodes:[[40,40],[40,38]]},
+ {id:"community-access",width:1,nodes:[[46,31],[51,31]]},
+ {id:"court-access",width:1,nodes:[[56,40],[56,38]]},
+ {id:"social-access",width:1,nodes:[[68,40],[68,38]]},
+ {id:"football-access",width:1,nodes:[[57,40],[57,44]]},
+ {id:"dairy-north-access",width:1,nodes:[[88,22],[88,21]]},
+ {id:"livestock-access",width:1,nodes:[[98,40],[98,38]]},
+ {id:"horta-east-access",width:1,nodes:[[86,40],[86,43]]},
+ {id:"ranch-east-access",width:1,nodes:[[104,40],[104,43]]},
+ {id:"dairy-south-access",nodes:[[46,62],[39,62]]},
+ {id:"serra",nodes:[[46,74],[66,74],[66,77]]},
+ {id:"south-communities",nodes:[[46,74],[29,74],[29,78],[1,78]]},
+ {id:"confluence-trail",width:1,nodes:[[29,78],[18,78],[18,70],[7,70],[7,67]]}
 ];
-const water=[rect(0,17,51,2),rect(49,0,2,19),rect(51,11,28,2),rect(77,13,2,73)];
-const bridges=[rect(32,17,3,2),rect(77,24,2,3),rect(77,54,2,3)];
+// O Corregozinho passa pelo norte e oeste; encontra o Ribeirão no sudoeste.
+// Continuação até as bordas é uma escolha de composição, não uma medição real.
+const water=[rect(4,12,108,2),rect(4,12,2,55),rect(4,65,108,2)];
+const bridges=[rect(45,12,3,2),rect(4,39,2,3),rect(45,65,3,2)];
 export const lopesBuildings=[
- {id:"farm-house",type:"home",...rect(63,29,6,4)},
- {id:"church",type:"church",...rect(52,32,5,5)},
- {id:"social-center",type:"closed",...rect(38,34,6,4)},
- {id:"court",type:"court",...rect(36,41,8,5)},
- {id:"store",type:"shop",...rect(45,34,5,4)},
- {id:"school",type:"closed",...rect(64,20,8,4)},
- {id:"dairy-a",type:"barn",...rect(42,23,6,5)},
- {id:"horta-west",type:"barn",...rect(13,23,6,5)},
- {id:"ranch-west",type:"barn",...rect(16,57,7,5)},
- {id:"livestock",type:"barn",...rect(30,56,7,5)},
- {id:"dairy-b",type:"barn",...rect(65,74,7,5)},
- {id:"horta-east",type:"barn",...rect(88,48,7,5)},
- {id:"ranch-east",type:"barn",...rect(97,73,7,5)}
+ {id:"farm-house",type:"home",...rect(11,16,10,6)},
+ {id:"church",type:"church",...rect(54,25,8,5)},
+ {id:"court",type:"court",...rect(52,34,10,4)},
+ {id:"social-center",type:"closed",...rect(65,34,8,4)},
+ {id:"store",type:"shop",...rect(37,34,6,4)},
+ {id:"school",type:"closed",...rect(23,34,9,4)},
+ {id:"horta-north",type:"barn",...rect(52,6,8,4)},
+ {id:"ranch-north",type:"barn",...rect(70,2,8,7)},
+ {id:"dairy-north",type:"barn",...rect(84,16,8,5)},
+ {id:"livestock",type:"barn",...rect(94,32,8,6)},
+ {id:"horta-east",type:"barn",...rect(82,44,8,6)},
+ {id:"ranch-east",type:"barn",...rect(100,44,8,6)},
+ {id:"dairy-south",type:"barn",...rect(33,56,9,6)}
 ];
 export const lopesPoints=[
- point("player-farm","Fazenda Deriva",66,34,"Propriedade inicial ficcional. Cultivo e casa serão integrados na v0.7."),
- point("church","Igreja Nossa Senhora da Guia",54,37,"Referência cultural e religiosa do núcleo."),
- point("cross","Cruzeiro",58,36,"Local de referência da Festa de Cruz."),
- point("social-center","Centro Social",41,38,"Fechado no início da história; futuro projeto coletivo."),
- point("court","Quadra de esportes",40,40,"Espaço de convivência e atividades."),
- point("football","Campo de futebol",38,32,"Futuro campeonato rural."),
- point("store","Venda local",47,38,"Comércio essencial e futuras encomendas de Ermida."),
- point("school","Antiga escola",68,25,"Espaço inicialmente fechado; memória e educação."),
- point("dairy-a","Fazenda leiteira norte",44,28,"Perfil produtivo ficcionalizado."),
- point("horta-west","Horta oeste",16,28,"Horticultura familiar."),
- point("ranch-west","Rancho oeste",20,62,"Criação de cavalos; sem compra ou montaria nesta prévia."),
- point("livestock","Fazenda de criação",33,61,"Produção pecuária; perfil a definir."),
- point("dairy-b","Fazenda leiteira sul",68,79,"Perfil produtivo ficcionalizado."),
- point("horta-east","Horta leste",91,53,"Horticultura familiar."),
- point("ranch-east","Rancho leste",100,78,"Criação de cavalos."),
- point("serra","Serra do Divino",13,12,"Vegetação natural e futuro circuito de trilhas.", "nature"),
- point("confluence","Encontro das águas",48,10,"Confluência ficcionalizada do Ribeirão e do Corregozinho.", "nature"),
- point("spring","Nascente do Corregozinho",76,85,"Área natural; acesso de contemplação.", "nature"),
- point("bridge-river","Ponte do Ribeirão",33,17,"Travessia para o setor da Serra e acesso norte.", "bridge"),
- point("bridge-creek-north","Ponte do Corregozinho — norte",77,25,"Travessia do caminho da escola para Choro.", "bridge"),
- point("bridge-creek-south","Ponte do Corregozinho — sul",77,55,"Travessia do caminho das propriedades produtivas.", "bridge"),
- point("exit-north","Saída: Branquinhos / Córrego Falso",39,1,"Conexão reservada; destino ainda não jogável.", "exit"),
- point("exit-choro","Saída: Choro",110,25,"Conexão reservada; destino ainda não jogável.", "exit"),
- point("exit-cachoeirinha","Saída: Cachoeirinha",111,57,"Conexão reservada; destino ainda não jogável.", "exit"),
- point("exit-ermida","Saída: Ermida",8,86,"Acesso principal reservado para expansão regional.", "exit"),
- point("exit-ermida-secondary","Saída: Ermida (via rural)",49,86,"Acesso alternativo reservado para expansão regional.", "exit")
+ point("player-farm","Fazenda Deriva",17,22,"Propriedade inicial ficcional no setor oeste; casa e cultivos serão integrados na v0.7."),
+ point("crossroads","Cruzamento central",46,40,"Encontro dos quatro eixos: norte, sul, leste e oeste."),
+ point("church","Igreja Nossa Senhora da Guia",57,30,"Ao norte da quadra, no mesmo conjunto comunitário, com terreiro entre as duas."),
+ point("cross","Cruzeiro",49,27,"Referência da Festa de Cruz, próxima à igreja."),
+ point("court","Quadra de esportes",56,38,"Ao sul da igreja, com acesso pela praça e pela estrada central."),
+ point("social-center","Centro Social",68,38,"A leste da quadra; fechado no início da história."),
+ point("football","Campo de futebol",57,44,"Ao sul da estrada principal, futuro campeonato rural."),
+ point("store","Venda local",40,38,"A oeste do cruzamento; comércio essencial."),
+ point("school","Antiga escola",27,38,"No caminho para Choro, a oeste; memória e educação."),
+ point("horta-north","Horta norte",56,4,"Horticultura familiar no acesso a Cachoeirinha."),
+ point("ranch-north","Rancho norte",69,4,"Criação de cavalos no ramal norte."),
+ point("dairy-north","Fazenda leiteira norte",88,21,"Perfil produtivo ficcionalizado junto à via secundária de Ermida."),
+ point("livestock","Fazenda de criação",98,38,"Pecuária no eixo leste."),
+ point("horta-east","Horta leste",86,43,"Horticultura familiar no eixo leste."),
+ point("ranch-east","Rancho leste",104,43,"Criação de cavalos no eixo leste."),
+ point("dairy-south","Fazenda leiteira sul",39,62,"Propriedade no caminho do Ribeirão, ao sul."),
+ point("serra","Serra do Divino",66,77,"Vegetação natural e futuro circuito de trilhas ao sul.", "nature"),
+ point("confluence","Encontro das águas",7,67,"Acesso pela trilha a sudoeste, junto ao encontro do córrego e do ribeirão.", "nature"),
+ point("spring","Nascente do Corregozinho",108,10,"Posição provisória no blockout; confirmar em revisão posterior.", "nature"),
+ point("bridge-river","Ponte do Ribeirão",46,65,"Travessia sul em direção à Serra.", "bridge"),
+ point("bridge-creek-north","Ponte do Corregozinho — norte",46,12,"Travessia norte rumo a Cachoeirinha e aos produtores.", "bridge"),
+ point("bridge-creek-west","Ponte do Corregozinho — oeste",4,40,"Travessia oeste rumo a Choro.", "bridge"),
+ point("exit-south","Saída: Branquinhos / Córrego Falso",1,78,"Conexão sudoeste reservada; destino ainda não jogável.", "exit"),
+ point("exit-choro","Saída: Choro",1,40,"Conexão oeste reservada; destino ainda não jogável.", "exit"),
+ point("exit-cachoeirinha","Saída: Cachoeirinha",46,1,"Conexão norte reservada; destino ainda não jogável.", "exit"),
+ point("exit-ermida","Saída: Ermida",110,40,"Acesso principal a leste; expansão futura.", "exit"),
+ point("exit-ermida-secondary","Saída: Ermida (via rural)",110,22,"Via secundária acima do eixo principal, passando pela propriedade leiteira norte.", "exit")
 ];
 const has=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
-// Produz intervalos horizontais apenas onde há água e não há ponte.
-// Colisão e camada de água têm a mesma origem; caminhos não viram travessias por acidente.
+// A colisão da água é derivada da mesma geometria das camadas visuais.
 const waterSolids=[];
-for(let y=0;y<88;y++){
+for(let y=0;y<H;y++){
  let start=-1;
- for(let x=0;x<=112;x++){
-  const solid=x<112&&water.some(r=>has(r,x,y))&&!bridges.some(r=>has(r,x,y));
+ for(let x=0;x<=W;x++){
+  const solid=x<W&&water.some(r=>has(r,x,y))&&!bridges.some(r=>has(r,x,y));
   if(solid&&start<0)start=x;
   if(!solid&&start>=0){waterSolids.push(rect(start,y,x-start,1));start=-1;}
  }
 }
 export const lopesContent={
- id:"lopes-blockout",name:"Lopes — estudo territorial",kind:"outdoor",width:112,height:88,base:"grass",spawn:{x:66,y:34},
+ id:"lopes-blockout",name:"Lopes — estudo territorial 02",kind:"outdoor",width:W,height:H,spawn:{x:17,y:22},base:"grass",
+ crossroads,communityGround,
  layers:[
-  layer("forest",[rect(0,0,25,16),rect(25,0,7,11),rect(37,0,12,5),rect(51,3,28,8),rect(72,13,5,11),rect(79,13,5,73),rect(71,57,6,28),rect(0,19,11,21)]),
-  layer("pasture",[rect(12,45,26,24),rect(52,64,24,19),rect(85,62,23,23),rect(36,21,16,10)]),
-  layer("field",[rect(13,20,12,3),rect(13,29,11,7),rect(85,42,18,6),rect(86,57,8,8),rect(63,34,10,11)]),
-  layer("plaza",[rect(35,31,24,15)]),
-  layer("sport",[rect(28,27,10,10)]),
-  layer("path",[...lopesRoads.flatMap(r=>road(r.nodes)),...road([[39,6],[39,1]]),...road([[33,10],[48,10]],1),...road([[62,80],[76,80],[76,85]]),...road([[66,55],[66,45],[66,39]]),...road([[59,25],[68,25]]),...road([[16,29],[16,28]],1),...road([[26,62],[20,62]]),...road([[26,61],[33,61]]),...road([[62,79],[68,79]]),...road([[91,55],[91,53]],1),...road([[94,78],[100,78]])]),
+  layer("forest",[rect(0,0,4,88),rect(6,10,39,2),rect(48,10,64,2),rect(6,14,4,24),rect(6,42,4,23),rect(7,63,38,2),rect(48,63,64,2),rect(7,67,38,3),rect(48,67,64,3),rect(54,76,32,12),rect(86,72,26,16)]),
+  layer("pasture",[rect(24,17,18,10),rect(80,24,30,8),rect(28,46,16,17),rect(76,52,34,11),rect(66,16,16,5)]),
+  layer("field",[rect(11,25,12,8),rect(49,6,3,4),rect(60,6,8,4),rect(82,50,10,10)]),
+  layer("plaza",[communityGround,rect(64,33,10,6),rect(36,33,8,6)]),
+  layer("sport",[rect(50,44,15,9)]),
+  layer("path",lopesRoads.flatMap(r=>road(r.nodes,r.width??3))),
   layer("water",water),layer("bridge",bridges),layer("building",lopesBuildings)
  ],
  solids:[...waterSolids,...lopesBuildings],buildings:lopesBuildings,points:lopesPoints,portals:[]
