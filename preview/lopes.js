@@ -1,5 +1,5 @@
-import { lopesContent } from "../js/lopes-content.js?v=2";
-import { createBlockout,createBlockoutRenderer,blockoutColors } from "../js/blockout.js?v=2";
+import { lopesContent } from "../js/lopes-content.js?v=3";
+import { createBlockout,createBlockoutRenderer,blockoutColors } from "../js/blockout.js?v=3";
 import { createControls } from "../js/controls.js?v=0.6.3";
 const $=id=>document.getElementById(id),canvas=$("world"),model=createBlockout(lopesContent),renderer=createBlockoutRenderer(canvas,model);
 let route=[],timer=null,goal=null,steps=0;
@@ -27,5 +27,5 @@ $("cancel").addEventListener("click",()=>{cancel();notice("Caminhada cancelada."
 $("reset").addEventListener("click",()=>{cancel();controls.clear();model.reset();steps=0;notice("Você voltou à Fazenda Deriva.");render();});
 window.addEventListener("blur",()=>{cancel();render();});document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel();else render();});
 for(const p of model.points){const b=document.createElement("button");b.type="button";b.textContent=p.name;b.addEventListener("click",()=>travel(p.x,p.y,p.name));$("destinations").append(b);}
-for(const [type,name] of Object.entries({grass:"Campo",forest:"Vegetação",pasture:"Pastagem",field:"Cultivo",plaza:"Núcleo",sport:"Esporte",path:"Estrada",water:"Água",bridge:"Ponte",building:"Edifício"})){const s=document.createElement("span"),i=document.createElement("i");i.style.background=blockoutColors[type];s.append(i,document.createTextNode(name));$("legend").append(s);}
+for(const [type,name] of Object.entries({grass:"Campo",forest:"Bosque",riparian:"Mata ciliar",pasture:"Pastagem",hill:"Encosta",ridge:"Cume",field:"Cultivo",plaza:"Núcleo",sport:"Esporte",path:"Estrada",water:"Água",bridge:"Ponte",building:"Edifício"})){const s=document.createElement("span"),i=document.createElement("i");i.style.background=blockoutColors[type];s.append(i,document.createTextNode(name));$("legend").append(s);}
 render();
