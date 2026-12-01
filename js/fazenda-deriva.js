@@ -1,5 +1,6 @@
-import { createFarm } from "./farm.js?v=0.6.3";
-import { createRenderer } from "./renderer.js?v=0.6.3";
+import { createFarm } from "./farm.js?v=0.7-alpha1";
+import { createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.7-alpha1";
+import { createRenderer } from "./renderer.js?v=0.7-alpha1";
 import { createControls } from "./controls.js?v=0.6.3";
 import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.3";
 import { createAudio } from "./audio.js?v=0.6.3";
@@ -8,12 +9,15 @@ import { drawPortrait } from "./sprites.js?v=0.6.3";
 import { TICK_MS } from "./clock.js?v=0.6.3";
 import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.3";
 import { planClick, stillMatches } from "./navigation.js?v=0.6.3";
-import { inventorySlots, journalSummary, mapOverview, drawMinimap } from "./overview.js?v=0.6.3";
+import { inventorySlots, journalSummary, mapOverview, drawMinimap } from "./overview.js?v=0.7-alpha1";
 import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.6.3";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
-  const farm=createFarm(),$=id=>document.getElementById(id),canvas=$("world");
-  const SAVE="fazendaDeriva:v7",SIXTH="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
+  const experimental=new URLSearchParams(window.location.search).get("territory")==="lopes";
+  const farm=experimental?createLopesFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
+  $("lopes-notice").hidden=!experimental;$("copy-legacy").hidden=!experimental;
+  if(experimental){$("game-version").textContent=" / 0.7 alpha 1";$("game-subtitle").textContent="Pelos caminhos dos Lopes — prévia funcional";document.title="Fazenda Deriva — Lopes (alpha 1)";$("schema-note").textContent="Save experimental v8. Importa v8 ou converte uma cópia validada de v7. A fazenda estável não é alterada.";}
+  const LEGACY_SAVE="fazendaDeriva:v7",SAVE=experimental?"fazendaDeriva:lopes:alpha1:v8":LEGACY_SAVE,SIXTH="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
   const AUDIO_PREF="fazendaDeriva:audio",TEXT_PREF="fazendaDeriva:instantText",VIEW_PREF="fazendaDeriva:camera",BACKUP=SAVE+":before-import";
@@ -26,8 +30,9 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   const weatherIcons={sun:"☀️",cloud:"☁️",rain:"🌧️",storm:"⛈️"};
   const icons={hoe:"⛏",seed:"🌱",water:"💧",axe:"🪓",pick:"⛏",hand:"✋"};
   const cropIcons={milho:"🌽",feijao:"🫘",tomate:"🍅",abobora:"🎃",mandioca:"🌿",cafe:"☕"};
-  let loadNotice="",storageFailed=false;
+  let loadNotice="",storageFailed=false,saveBlocked=false;
   function load(){
+    if(experimental){try{const raw=localStorage.getItem(SAVE);if(raw){const next=JSON.parse(raw);if(farm.valid(next))return next;saveBlocked=true;loadNotice="Save experimental inválido. Cópia original protegida; exporte ou importe um save válido nas configurações.";}}catch{saveBlocked=true;loadNotice="Não foi possível ler o save experimental; gravação automática suspensa.";}return farm.fresh();}
     try{const raw=localStorage.getItem(SAVE);if(raw){const s=JSON.parse(raw);if(farm.valid(s))return s;loadNotice="Save incompatível. Uma nova roça foi iniciada.";}
       else {const previous=localStorage.getItem(SIXTH)||localStorage.getItem(LAST)||localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(THIRD)||localStorage.getItem(SECOND)||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso anterior foi trazido para a nova fazenda!";return migrated;}}}
     }catch{loadNotice="Não foi possível ler o save. Uma nova roça foi iniciada.";}
@@ -35,7 +40,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   }
   let s=load(),sleeping=false,frame=0,motion=null,effect=null,lastFrame=-Infinity,contextText=null;
   function tell(msg){$("message").textContent=msg;}
-  function save(){try{localStorage.setItem(SAVE,JSON.stringify(s));storageFailed=false;}catch{if(!storageFailed){storageFailed=true;tell("Não foi possível salvar neste navegador. O progresso pode ser perdido.");}}}
+  function save(){if(saveBlocked)return;try{localStorage.setItem(SAVE,JSON.stringify(s));storageFailed=false;}catch{if(!storageFailed){storageFailed=true;tell("Não foi possível salvar neste navegador. O progresso pode ser perdido.");}}}
   function updateContext(){
     const i=farm.interaction(s),bubble=$("world-bubble");
     const label=i?i.label:"Explore o cenário";
@@ -170,11 +175,11 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   function journalRows(){
     const summary=journalSummary(farm,s);
     const tasks=$("journal-orders");tasks.replaceChildren();
-    for(const o of summary.orders){
+    if(experimental){tasks.textContent="Encomendas e amizades preservadas; moradores entram na próxima integração.";}else for(const o of summary.orders){
       const p=document.createElement("p");p.textContent=o.name+" · "+o.qty+" × "+o.item+" · "+({available:"Disponível",accepted:o.have>=o.qty?"Pronta para entregar":"Em andamento ("+o.have+"/"+o.qty+")",done:"Concluída"}[o.status])+" · "+money(o.reward);tasks.append(p);
     }
     const events=$("journal-events");events.replaceChildren();
-    for(const e of summary.events){const p=document.createElement("p");p.textContent=e.name+" · "+(e.inDays===0?"Hoje":"Em "+e.inDays+" dia(s)")+(e.complete?" · participação registrada":"");events.append(p);}
+    if(experimental){events.textContent="Feira e São João serão reativados na próxima integração.";}else for(const e of summary.events){const p=document.createElement("p");p.textContent=e.name+" · "+(e.inDays===0?"Hoje":"Em "+e.inDays+" dia(s)")+(e.complete?" · participação registrada":"");events.append(p);}
     const list=$("journal-content");list.replaceChildren();
     $("journal-progress").textContent=s.story.memories.length+" de "+Object.keys(farm.memories).length+" memórias descobertas";
     for(const [id,m] of Object.entries(farm.memories)){
@@ -236,6 +241,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
     $("memory-count").textContent=s.story.memories.length+"/"+Object.keys(farm.memories).length;
     $("festival-day").textContent=farm.festivalDay(s.day)?"Festa de São João hoje! Visite a fonte da praça.":"São João em "+farm.daysToFestival(s.day)+" dia(s).";
+    if(experimental){$("fair-day").textContent="Feira: próxima integração";$("festival-day").textContent="Festividades: próxima integração";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Use as setas ou clique. Casa, venda e igreja têm entrada; galinheiro, cozinha e curral ficam abaixo da horta.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
     stockRows();socialRows();updateMinimap();
     const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="inventory")inventoryRows();if(active==="festival")festivalRows();
     syncAudio();renderer.invalidate();redraw();
@@ -301,7 +307,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   $("act").addEventListener("click",act);
   $("inventory-open").addEventListener("click",()=>{if(!locked())dialogs.open("inventory",inventoryRows);});
   $("journal-open").addEventListener("click",()=>{if(!locked())openJournal();});
-  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;cancelRoute();controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
+  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;if(experimental&&saveBlocked&&!protectInvalid())return;saveBlocked=false;cancelRoute();controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
   function setView(mode,persist=true){renderer.setMode(mode);$("view-mode").textContent=mode==="follow"?"Visão geral":"Seguir jogador";$("view-mode").setAttribute("aria-pressed",String(mode==="overview"));$("settings-camera").value=mode;if(persist)writePreference(localStorage,VIEW_PREF,mode);redraw();}
   function toggleView(){setView(renderer.getMode()==="follow"?"overview":"follow");}
   $("view-mode").addEventListener("click",toggleView);
@@ -324,18 +330,24 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   }
   $("export-save").addEventListener("click",()=>{downloadBackup(exportSave(s),"fazenda-deriva-dia-"+s.day+".json");settingsNotice("Backup preparado para download.");});
   $("export-previous").addEventListener("click",()=>{try{const prior=localStorage.getItem(BACKUP);if(!prior){settingsNotice("Ainda não há backup anterior à importação.");return;}downloadBackup(prior,"fazenda-deriva-antes-da-importacao.json");}catch{settingsNotice("Não foi possível acessar o backup anterior.");}});
+  function protectInvalid(){try{const raw=localStorage.getItem(SAVE);if(raw)localStorage.setItem(SAVE+":invalid",raw);return true;}catch{settingsNotice("Não foi possível proteger o save anterior.");return false;}}
+  function applyImported(result){
+    if(saveBlocked&&!protectInvalid())return false;
+    if(!commitImport(localStorage,SAVE,BACKUP,s,result.state)){settingsNotice("Não foi possível gravar o backup e o save. Seu jogo atual não foi substituído.");return false;}
+    saveBlocked=false;cancelRoute();controls.clear();s=result.state;motion=null;effect=null;sync();tell("Save importado com sucesso.");settingsNotice("Save importado. Backup anterior disponível.");return true;
+  }
+  $("copy-legacy").addEventListener("click",()=>{if(!experimental)return;try{const raw=localStorage.getItem(LEGACY_SAVE);if(!raw){settingsNotice("Nenhum save v7 encontrado neste navegador. Você também pode importar um JSON exportado.");return;}const result=parseLopesImport(raw,farm);if(!result.ok){settingsNotice(result.error);return;}if(!confirm("Copiar o progresso v7 para a prévia dos Lopes? A fazenda original permanecerá intacta; a cópia experimental atual será substituída após backup."))return;applyImported(result);}catch{settingsNotice("Não foi possível ler a fazenda estável.");}});
   let importRequest=0;
   $("settings").addEventListener("close",()=>{importRequest++;});
   $("save-file").addEventListener("change",async()=>{
     const request=++importRequest,file=$("save-file").files?.[0];if(!file)return;
     if(file.size>MAX_BACKUP_BYTES){settingsNotice("Arquivo excede 1 MB.");return;}
-    let result;try{result=parseSave(await file.text(),farm);}catch{result={ok:false,error:"Não foi possível ler o arquivo."};}
+    let result;try{const raw=await file.text();result=experimental?parseLopesImport(raw,farm):parseSave(raw,farm);}catch{result={ok:false,error:"Não foi possível ler o arquivo."};}
     if(request!==importRequest||dialogs.active()!=="settings")return;
     $("save-file").value="";
     if(!result.ok){settingsNotice(result.error+" O progresso atual foi preservado.");return;}
     if(!confirm("Importar a fazenda do dia "+result.state.day+"? Um backup do progresso atual será guardado neste navegador.")){settingsNotice("Importação cancelada.");return;}
-    if(!commitImport(localStorage,SAVE,BACKUP,s,result.state)){settingsNotice("Não foi possível gravar o backup e o save. Seu jogo atual não foi substituído.");return;}
-    cancelRoute();controls.clear();s=result.state;motion=null;effect=null;sync();tell("Save importado com sucesso.");settingsNotice("Save importado. Backup anterior disponível.");
+    applyImported(result);
   });
   for(const event of ["pointerdown","keydown"])document.addEventListener(event,()=>{if(audio.isEnabled())void audio.unlock();},{capture:true});
   window.addEventListener("blur",cancelRoute);
