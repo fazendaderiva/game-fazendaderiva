@@ -121,11 +121,11 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     });
   }
   const minimapRenderer=createMinimapRenderer($("minimap"),farm);
-  let guideArea=null;
+  let guideArea=null,lastNearby=null;
   function updateGuide(){
     const section=$("territory-guide"),select=$("guide-destination");section.hidden=!experimental;
     if(!experimental)return;
-    const place=nearbyPlace(farm,s);$("nearby-place").textContent=farm.isRoom(s.area)?"Você está em "+areaName():place?"Próximo de: "+place.name:"Explorando os caminhos dos Lopes";
+    const place=nearbyPlace(farm,s),label=farm.isRoom(s.area)?"Você está em "+areaName():place?"Próximo de: "+place.name:"Explorando os caminhos dos Lopes";if(label!==lastNearby){$("nearby-place").textContent=label;lastNearby=label;}
     if(guideArea!==s.area){guideArea=s.area;select.replaceChildren();const groups=new Map();for(const d of destinations(farm,s)){if(!groups.has(d.group)){const g=document.createElement("optgroup");g.label=d.group;groups.set(d.group,g);select.append(g);}const o=document.createElement("option");o.value=d.id;o.textContent=d.name;groups.get(d.group).append(o);}select.disabled=!select.options.length;$("guide-go").disabled=select.disabled;}
   }
   function updateMinimap(){
@@ -253,7 +253,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
     $("memory-count").textContent=s.story.memories.length+"/"+Object.keys(farm.memories).length;
     $("festival-day").textContent=farm.festivalDay(s.day)?"Festa de São João hoje! Visite a fonte da praça.":"São João em "+farm.daysToFestival(s.day)+" dia(s).";
-    if(experimental){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração e coleta com Mãos.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
+    if(experimental){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração com Mãos. Cinza: conhecido, em renovação ou suspenso.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
     stockRows();socialRows();updateMinimap();
     const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="inventory")inventoryRows();if(active==="festival")festivalRows();
     syncAudio();redraw();
