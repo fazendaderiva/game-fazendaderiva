@@ -9,8 +9,8 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | Versão | Nome de trabalho | Objetivo | Estado |
 | --- | --- | --- | --- |
 | 0.6.1 | Ritmos da vila | Relógio, rotinas, diálogo, produção modular | Baseline entregue |
-| 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Implementada em PR; validação em navegador pendente |
-| 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Planejada |
+| 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Entregue; CI aprovado |
+| 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Implementação em PR; validação em navegador pendente |
 | 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | Planejada |
 | 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Horizonte |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
@@ -49,6 +49,8 @@ Fora do escopo: novos territórios, grandes eventos e refazer economia. Aceite: 
 - Estudar pipeline autoral/JSON e eventual Tiled sem obrigar dependências.
 
 Aceite: mapas existentes funcionam na nova abstração; mapa sintético maior não quebra câmera/colisões/pathfinding; ida e volta de portais; migração testada; benchmark documentado; sem perda de estado. Não ampliar mapa real antes de cumprir esse gate.
+
+Entrega 0.6.3: registro validado, conteúdo legado, dimensões independentes, chunks de renderização e panorama compacto, navegação e minimapa integrados; benchmark sintético em Node com Canvas simulado. Simulação distante continua na rotina discreta existente dos quatro NPCs, sem simulação regional agregada adicional. Streaming de arquivos, editor visual, entidades multi-região e migração de parcelas redesenhadas ficam para o recorte territorial seguinte. Ver [motor territorial](MOTOR_TERRITORIAL.md) para limites e gate do blockout.
 
 ## 5. Prévia territorial e v0.7.0 — Pelos caminhos dos Lopes
 
