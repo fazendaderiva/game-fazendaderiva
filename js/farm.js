@@ -1,15 +1,17 @@
-import { createNature,natureGoods } from "./nature.js?v=0.7.2";
-import { createWorld, contains, tileKey } from "./world.js?v=0.7.2";
-import { worldContent } from "./world-content.js?v=0.7.2";
-import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.7.2";
-import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.7.2";
-import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.7.2";
+import { createProducerNetwork } from "./producers.js?v=0.8.0-alpha.1";
+import { createNature,natureGoods } from "./nature.js?v=0.8.0-alpha.1";
+import { createWorld, contains, tileKey } from "./world.js?v=0.8.0-alpha.1";
+import { worldContent } from "./world-content.js?v=0.8.0-alpha.1";
+import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.8.0-alpha.1";
+import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.8.0-alpha.1";
+import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.8.0-alpha.1";
 // Fazenda Deriva v0.6.3 — regras independentes da interface.
 export function createFarm(content=worldContent){
   const world=createWorld(content),{width:W,height:H}=world.dimensions("farm"); // compatibilidade de consumidores anteriores
   const dimensions=area=>world.dimensions(area),map=area=>world.get(area),isRoom=area=>map(area)?.kind==="interior";
   const communityArea=content.find(m=>m.npcSchedules)?.id??"village",communityMap=map(communityArea),routines=communityMap.npcSchedules??schedules;
   const natureNodes=communityMap.natureNodes??[],goods=natureNodes.length?{...baseGoods,...natureGoods}:baseGoods;
+  const producers=communityMap.producerProfiles?createProducerNetwork(communityMap.producerProfiles,world,goods):null;
   const saveVersion=map("farm").saveVersion??7;
   const stations=map("farm").stations,villageBuildings=map("village").buildings;
   const residents={
@@ -55,7 +57,7 @@ export function createFarm(content=worldContent){
   const tick=s=>advanceClock(s,(x,y)=>npcSolid(s,x,y),{routines,area:communityArea,cached:!!communityMap.npcSchedules,goalFor:(id,phase)=>communityMap.eventSchedules&&s.clock.minute>=480&&phase!=="evening"&&fairDay(s.day)?communityMap.eventSchedules[id]:routines[id][phase]});
   function fresh(){
     const plots=Object.fromEntries((map("farm").initialPlots??[]).map(p=>[key(p.x,p.y),null]));
-    return {version:saveVersion,...(nature?{nature:nature.fresh()}:{}),clock:clockFor(),area:"farm",friends:friendship(),story:freshStory(residents),stock:Object.fromEntries(Object.keys(goods).map(k=>[k,0])),animals:{hen:[],cow:[]},keepHarvest:true,day:1,energy:100,money:20,...map("farm").spawn,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0,cafe:0},wood:0,stone:0,plots,objects:Object.fromEntries((map("farm").objects??[]).map(o=>[key(o.x,o.y),o.type]))};
+    return {version:saveVersion,...(producers?{producers:producers.fresh(1)}:{}),...(nature?{nature:nature.fresh()}:{}),clock:clockFor(),area:"farm",friends:friendship(),story:freshStory(residents),stock:Object.fromEntries(Object.keys(goods).map(k=>[k,0])),animals:{hen:[],cow:[]},keepHarvest:true,day:1,energy:100,money:20,...map("farm").spawn,face:"down",tool:"seed",seed:"milho",seeds:{milho:2,feijao:0,tomate:0,abobora:0,mandioca:0,cafe:0},wood:0,stone:0,plots,objects:Object.fromEntries((map("farm").objects??[]).map(o=>[key(o.x,o.y),o.type]))};
   }
   const blocked=(s,x,y)=>world.blocked(s,x,y);
   const portals=world.portals,portalAt=world.portalAt;
@@ -84,6 +86,7 @@ export function createFarm(content=worldContent){
       if(communityArea==="village")return null;
     }
 
+    const trade=producers?.interaction(s,x,y);if(trade)return trade;
     const natural=nature?.interaction(s,x,y);if(natural)return natural;
     if(s.area!=="farm")return null;
     for(const [kind,b] of Object.entries(map(s.area).stations??{}))if(s.x===b.door&&s.y===b.y+b.h&&s.face==="up")return result(kind,b.name);
@@ -148,7 +151,7 @@ export function createFarm(content=worldContent){
       s.plots[k]=null;plague=true;
     }
     const {produced,missed}=animalNight(s);
-    s.day++;s.energy=100;s.clock=clockFor(s);
+    s.day++;s.energy=100;s.clock=clockFor(s);if(producers)producers.advance(s,calendar(s.day).season);
     const tomorrow=weatherFor(s.day);
     for(const p of Object.values(s.plots))if(p)p.wet=rainy(tomorrow);
     const news=[];
@@ -201,7 +204,7 @@ export function createFarm(content=worldContent){
   }
   function valid(s){
     const count=n=>Number.isInteger(n)&&n>=0;
-    return !!s&&s.version===saveVersion&&validClock(s.clock,(x,y)=>npcSolid(s,x,y))&&(!communityMap.npcSchedules||s.clock.layout==="lopes")&&!!map(s.area)&&!map(s.area).legacyOnly&&(!nature||nature.valid(s))&&validStory(s,residents)&&!!s.friends&&Object.keys(residents).every(k=>{const f=s.friends[k];return !!f&&count(f.points)&&count(f.lastTalk)&&f.lastTalk<=s.day&&typeof f.accepted==="boolean"&&Number.isInteger(f.completedWeek)&&f.completedWeek>=-1&&f.completedWeek<=week(s.day);})&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y,s.area)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&typeof s.keepHarvest==="boolean"&&!!s.stock&&Object.keys(goods).every(k=>count(s.stock[k]))&&!!s.animals&&Object.entries(livestock).every(([k,d])=>Array.isArray(s.animals[k])&&s.animals[k].length<=d.capacity&&s.animals[k].every(a=>!!a&&typeof a.fed==="boolean"&&typeof a.cared==="boolean"&&count(a.pending)&&a.pending<=3))&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return k===key(x,y)&&field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean"&&(p.established===undefined||(p.type==="cafe"&&p.established===true)));})&&Object.entries(s.objects).every(([k,o])=>(map("farm").objects??[]).some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
+    return !!s&&s.version===saveVersion&&validClock(s.clock,(x,y)=>npcSolid(s,x,y))&&(!communityMap.npcSchedules||s.clock.layout==="lopes")&&!!map(s.area)&&!map(s.area).legacyOnly&&(!producers||producers.valid(s))&&(!nature||nature.valid(s))&&validStory(s,residents)&&!!s.friends&&Object.keys(residents).every(k=>{const f=s.friends[k];return !!f&&count(f.points)&&count(f.lastTalk)&&f.lastTalk<=s.day&&typeof f.accepted==="boolean"&&Number.isInteger(f.completedWeek)&&f.completedWeek>=-1&&f.completedWeek<=week(s.day);})&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y,s.area)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&typeof s.keepHarvest==="boolean"&&!!s.stock&&Object.keys(goods).every(k=>count(s.stock[k]))&&!!s.animals&&Object.entries(livestock).every(([k,d])=>Array.isArray(s.animals[k])&&s.animals[k].length<=d.capacity&&s.animals[k].every(a=>!!a&&typeof a.fed==="boolean"&&typeof a.cared==="boolean"&&count(a.pending)&&a.pending<=3))&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return k===key(x,y)&&field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean"&&(p.established===undefined||(p.type==="cafe"&&p.established===true)));})&&Object.entries(s.objects).every(([k,o])=>(map("farm").objects??[]).some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
   }
-  return {W,H,saveVersion,nature,communityArea,routines,clockFor,world,map,dimensions,crops,tools,tick,clockLabel,periodLabel,lightAt,period,schedules,residentPositions,portals,rooms,roomBounds,isRoom:area=>map(area)?.kind==="interior",memories,preferences,storyThreshold,festivalDay,daysToFestival,yearOf,remember,canHear,hear:(s,id)=>hear(s,id,communityArea),gift:(s,id,item)=>gift(s,id,item,goods,communityArea),celebrate:(s,item)=>celebrate(s,item,communityArea),interaction,maxBuy,purchasePrice,residents,villageBuildings,villageTerrain,fairDay,week,talk,orderStatus,acceptOrder,deliverOrder,fairPrice,fairSell,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
+  return {W,H,saveVersion,nature,producers,communityArea,routines,clockFor,world,map,dimensions,crops,tools,tick,clockLabel,periodLabel,lightAt,period,schedules,residentPositions,portals,rooms,roomBounds,isRoom:area=>map(area)?.kind==="interior",memories,preferences,storyThreshold,festivalDay,daysToFestival,yearOf,remember,canHear,hear:(s,id)=>hear(s,id,communityArea),gift:(s,id,item)=>gift(s,id,item,goods,communityArea),celebrate:(s,item)=>celebrate(s,item,communityArea),interaction,maxBuy,purchasePrice,residents,villageBuildings,villageTerrain,fairDay,week,talk,orderStatus,acceptOrder,deliverOrder,fairPrice,fairSell,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
 }

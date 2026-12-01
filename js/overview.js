@@ -29,6 +29,7 @@ export function mapMarkers(farm,s){
   if(s.area===farm.communityArea)for(const p of Object.values(farm.residentPositions(s)))markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
   if(farm.map(s.area).npcSchedules)for(const [r,name] of [[farm.map(s.area).fair,"Feira"],[farm.map(s.area).festival,"Terreiro de São João"]])markers.push({x:r.x,y:r.y,kind:"facility",name});
   if(farm.nature&&s.area===farm.nature.area)for(const n of farm.nature.nodes)markers.push({x:n.x,y:n.y,kind:"nature",name:n.name,status:farm.nature.status(s,n)});
+  if(farm.map(s.area).producerId)for(const p of farm.producers.profiles.filter(p=>p.area===s.area))markers.push({...p.market,kind:"facility",name:"Comércio · "+p.name});
   markers.push({x:s.x,y:s.y,kind:"player",name:"Você"});
   return markers;
 }
