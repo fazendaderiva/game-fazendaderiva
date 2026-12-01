@@ -1,3 +1,4 @@
+import { drawBuilding,conservationStates } from "./buildings.js?v=4";
 import { tileNoise } from "./terrain-shapes.js?v=3";
 // Ferramenta reutilizável de pré-produção. Nenhum vínculo com save/economia.
 import { createWorld } from "./world.js?v=0.6.3";
@@ -20,7 +21,7 @@ export function createBlockout(content){
 }
 export function createBlockoutRenderer(canvas,model,{tile=24}={}){
  const {map,world,state}=model,T=tile,cache=createChunkCache(48),screen=canvas.getContext("2d");
- let view,mode="follow",panorama=null;
+ let view,mode="follow",panorama=null,condition="closed";
  canvas.width=576;canvas.height=396;
  const terrain=(x,y)=>world.terrain(map.id,x,y);
  function ground(ctx,x,y,scale=1){
@@ -71,9 +72,17 @@ export function createBlockoutRenderer(canvas,model,{tile=24}={}){
    if(vertical){if(neighbors.w!=="bridge")fill("#694b35",0,0,3,24);if(neighbors.e!=="bridge")fill("#694b35",21,0,3,24);}
    else{if(neighbors.n!=="bridge")fill("#694b35",0,0,24,3);if(neighbors.s!=="bridge")fill("#694b35",0,21,24,3);}
   }
-  if(type==="building"){fill("#d8a178",1,1,22,3);fill("#885239",1,20,22,3);}
+  if(type==="building"){fill("#b9b49b",0,0,24,24);}
  }
- function build(chunk){const c=document.createElement("canvas");c.width=chunk.w*T;c.height=chunk.h*T;const ctx=c.getContext("2d");ctx.translate(-chunk.x*T,-chunk.y*T);for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(ctx,x,y,T);return c;}
+ function build(chunk){
+  const c=document.createElement("canvas");c.width=chunk.w*T;c.height=chunk.h*T;const ctx=c.getContext("2d");
+  ctx.translate(-chunk.x*T,-chunk.y*T);
+  for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(ctx,x,y,T);
+  // Cada construção é desenhada no seu footprint. O Canvas recorta nos limites
+  // do chunk; coordenadas mundiais mantêm telhados contínuos entre chunks.
+  for(const b of map.buildings??[])if(b.x<chunk.x+chunk.w&&b.x+b.w>chunk.x&&b.y<chunk.y+chunk.h&&b.y+b.h>chunk.y)drawBuilding(ctx,b,{tile:T,condition});
+  return c;
+ }
  function overview(){if(!panorama){panorama=document.createElement("canvas");panorama.width=map.width*3;panorama.height=map.height*3;const c=panorama.getContext("2d");for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++)ground(c,x,y,3);}return panorama;}
  function draw(route=[]){
   view=cameraView({worldWidth:map.width*T,worldHeight:map.height*T,width:canvas.width,height:canvas.height,x:(state.x+.5)*T,y:(state.y+.5)*T,mode});
@@ -91,5 +100,5 @@ export function createBlockoutRenderer(canvas,model,{tile=24}={}){
   }
   const pos=project(view,(state.x+.5)*T,(state.y+.5)*T);if(mode==="overview"){screen.fillStyle="#fff";screen.fillRect(pos.x-3,pos.y-3,6,6);screen.font="bold 14px system-ui";screen.textAlign="center";screen.fillText("N",canvas.width-16,16);screen.fillRect(canvas.width-17,20,2,16);screen.fillRect(canvas.width-20,23,8,2);}
  }
- return {draw,setMode:v=>{mode=v;},mode:()=>mode,tileAt:(x,y)=>tileAt(view,x,y,T,map.width,map.height),stats:()=>cache.stats()};
+ return {draw,setMode:v=>{mode=v;},mode:()=>mode,tileAt:(x,y)=>tileAt(view,x,y,T,map.width,map.height),stats:()=>cache.stats(),condition:()=>condition,setCondition(value){if(!conservationStates.includes(value))return false;if(value!==condition){condition=value;cache.clear();}return true;}};
 }
