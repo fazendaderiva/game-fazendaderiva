@@ -10,7 +10,7 @@ export function inventorySlots(farm,s){
 }
 export function journalSummary(farm,s){
   return {orders:Object.entries(farm.residents).map(([id,p])=>({id,name:p.name,item:farm.goods[p.order.item].name,qty:p.order.qty,have:s.stock[p.order.item],reward:p.order.reward,status:farm.orderStatus(s,id)})),
-    events:[{id:"fair",name:farm.communityArea==="farm"?"Feira dos Lopes":"Feira da vila",inDays:(7-s.day%7)%7},{id:"festival",name:"Festa de São João",inDays:farm.daysToFestival(s.day),complete:s.story.festivalYear===farm.yearOf(s.day)}],
+    events:[{id:"fair",name:farm.communityArea!=="village"?"Feira dos Lopes":"Feira da vila",inDays:(7-s.day%7)%7},{id:"festival",name:"Festa de São João",inDays:farm.daysToFestival(s.day),complete:s.story.festivalYear===farm.yearOf(s.day)}],
     memories:s.story.memories.length,totalMemories:Object.keys(farm.memories).length};
 }
 export function overviewTiles(farm,s,{staticOnly=false,maxAxis=96}={}){
@@ -35,7 +35,7 @@ export function mapMarkers(farm,s){
 export function mapOverview(farm,s){
   return {...farm.dimensions(s.area),tiles:overviewTiles(farm,s),markers:mapMarkers(farm,s)};
 }
-const terrainColors={forest:"#527953",riparian:"#668e60",pasture:"#b0bb80",hill:"#82966a",ridge:"#697d57",bridge:"#a97c51",plaza:"#c5c2ac",sport:"#89a36b",grass:"#89a76b",field:"#aa8253",path:"#d1b68c",stonepath:"#b9b4a1",building:"#91664a",wall:"#695d4b",floor:"#bc9c74",water:"#78a9ae"};
+const terrainColors={forest:"#527953",riparian:"#668e60",pasture:"#b0bb80",hill:"#82966a",ridge:"#697d57",bridge:"#a97c51",plaza:"#c5c2ac",sport:"#89a36b",grass:"#89a76b",field:"#aa8253",path:"#d1b68c",stonepath:"#b9b4a1",building:"#91664a",fence:"#856b47",wall:"#695d4b",floor:"#bc9c74",water:"#78a9ae"};
 export const terrainColor=t=>t.terrain==="water"?terrainColors.water:t.blocked?"#596651":terrainColors[t.terrain]??"#89a76b";
 function minimapLayout(canvas,map){
   const scale=Math.min(canvas.width/map.width,canvas.height/map.height);return {scale,ox:(canvas.width-map.width*scale)/2,oy:(canvas.height-map.height*scale)/2};
