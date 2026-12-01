@@ -1,24 +1,25 @@
-import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.7-beta";
-import { createFarm } from "./farm.js?v=0.7-alpha3";
-import { createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.7-alpha3";
-import { createRenderer } from "./renderer.js?v=0.7-beta";
-import { createControls } from "./controls.js?v=0.7-beta";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.3";
-import { createAudio } from "./audio.js?v=0.7-beta";
-import { effectFor, effectProgress } from "./effects.js?v=0.7-beta";
-import { drawPortrait } from "./sprites.js?v=0.6.3";
-import { TICK_MS } from "./clock.js?v=0.7-alpha3";
-import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.3";
-import { planClick, stillMatches } from "./navigation.js?v=0.6.3";
-import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7-beta";
-import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.6.3";
+import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.7.0";
+import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.7.0";
+import { createFarm } from "./farm.js?v=0.7.0";
+import { createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.7.0";
+import { createRenderer } from "./renderer.js?v=0.7.0";
+import { createControls } from "./controls.js?v=0.7.0";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.7.0";
+import { createAudio } from "./audio.js?v=0.7.0";
+import { effectFor, effectProgress } from "./effects.js?v=0.7.0";
+import { drawPortrait } from "./sprites.js?v=0.7.0";
+import { TICK_MS } from "./clock.js?v=0.7.0";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.7.0";
+import { planClick, stillMatches } from "./navigation.js?v=0.7.0";
+import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7.0";
+import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.7.0";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
-  const experimental=new URLSearchParams(window.location.search).get("territory")==="lopes";
-  const farm=experimental?createLopesFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
-  $("lopes-notice").hidden=!experimental;$("copy-legacy").hidden=!experimental;
-  if(experimental){$("game-version").textContent=" / 0.7 beta";$("game-subtitle").textContent="Pelos caminhos dos Lopes — prévia funcional";document.title="Fazenda Deriva — Lopes (beta)";$("schema-note").textContent="Save experimental v8. Importa v8 ou converte uma cópia validada de v7. A fazenda estável não é alterada.";}
-  const LEGACY_SAVE="fazendaDeriva:v7",SAVE=experimental?"fazendaDeriva:lopes:alpha1:v8":LEGACY_SAVE,SIXTH="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
+  const isLopes=territoryFromQuery(window.location.search)==="lopes";
+  const farm=isLopes?createLopesFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
+  $("lopes-notice").hidden=!isLopes;$("legacy-notice").hidden=isLopes;$("copy-legacy").hidden=!isLopes;
+  if(!isLopes){$("game-version").textContent=" / modo legado";$("game-subtitle").textContent="Fundamentos do território · mapa 0.6.3";document.title="Fazenda Deriva — modo legado";$("schema-note").textContent="Save legado v7, separado dos Lopes. Importa apenas v7 válido.";}else $("schema-note").textContent="Save v8. Importa v8 ou converte uma cópia validada de v7. O progresso legado não é alterado."
+  const SAVE=isLopes?LOPES_SAVE:LEGACY_SAVE;
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
   const AUDIO_PREF="fazendaDeriva:audio",TEXT_PREF="fazendaDeriva:instantText",VIEW_PREF="fazendaDeriva:camera",BACKUP=SAVE+":before-import";
@@ -26,7 +27,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   const PACE_PREF="fazendaDeriva:walkPace";let pace=readPreference(localStorage,PACE_PREF,"normal",Object.keys(walkPaces));
   const audio=createAudio({enabled:soundEnabled});
   function audioButton(){const b=$("audio-toggle");b.disabled=!audio.supported();b.textContent=!audio.supported()?"Áudio indisponível":audio.isEnabled()?"Som: ligado":"Som: desligado";b.setAttribute("aria-pressed",String(audio.isEnabled()));}
-  function syncAudio(){const ambient=ambientAt(farm,s);audio.setEnvironment({rainy:ambient==="rain",water:experimental&&ambient==="water",visible:!document.hidden});}
+  function syncAudio(){const ambient=ambientAt(farm,s);audio.setEnvironment({rainy:ambient==="rain",water:isLopes&&ambient==="water",visible:!document.hidden});}
   function sound(id){audio.play(id);}
 
   const weatherIcons={sun:"☀️",cloud:"☁️",rain:"🌧️",storm:"⛈️"};
@@ -34,11 +35,8 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   const cropIcons={milho:"🌽",feijao:"🫘",tomate:"🍅",abobora:"🎃",mandioca:"🌿",cafe:"☕"};
   let loadNotice="",storageFailed=false,saveBlocked=false;
   function load(){
-    if(experimental){try{const raw=localStorage.getItem(SAVE);if(raw){const result=parseLopesImport(raw,farm);if(result.ok){if(result.upgraded){localStorage.setItem(SAVE+":before-alpha3",raw);loadNotice="Novas descobertas nos Lopes! Seu progresso foi preservado.";}return result.state;}saveBlocked=true;loadNotice="Save experimental inválido. Cópia original protegida; exporte ou importe um save válido nas configurações.";}}catch{saveBlocked=true;loadNotice="Não foi possível ler o save experimental; gravação automática suspensa.";}return farm.fresh();}
-    try{const raw=localStorage.getItem(SAVE);if(raw){const s=JSON.parse(raw);if(farm.valid(s))return s;loadNotice="Save incompatível. Uma nova roça foi iniciada.";}
-      else {const previous=localStorage.getItem(SIXTH)||localStorage.getItem(LAST)||localStorage.getItem(PREVIOUS),old=previous||localStorage.getItem(THIRD)||localStorage.getItem(SECOND)||localStorage.getItem(OLD);if(old){const migrated=farm.migrate(JSON.parse(old));if(farm.valid(migrated)){loadNotice="Seu progresso anterior foi trazido para a nova fazenda!";return migrated;}}}
-    }catch{loadNotice="Não foi possível ler o save. Uma nova roça foi iniciada.";}
-    return farm.fresh();
+    try{const result=isLopes?loadLopesRelease(localStorage,farm):loadLegacyRelease(localStorage,farm);loadNotice=result.notice;saveBlocked=result.blocked;return result.state;}
+    catch{saveBlocked=true;loadNotice="Armazenamento indisponível. Gravação automática suspensa.";return farm.fresh();}
   }
   let s=load(),sleeping=false,frame=0,motion=null,effect=null,lastFrame=-Infinity,contextText=null;
   function tell(msg){$("message").textContent=msg;}
@@ -123,8 +121,8 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   const minimapRenderer=createMinimapRenderer($("minimap"),farm);
   let guideArea=null,lastNearby=null;
   function updateGuide(){
-    const section=$("territory-guide"),select=$("guide-destination");section.hidden=!experimental;
-    if(!experimental)return;
+    const section=$("territory-guide"),select=$("guide-destination");section.hidden=!isLopes;
+    if(!isLopes)return;
     const place=nearbyPlace(farm,s),label=farm.isRoom(s.area)?"Você está em "+areaName():place?"Próximo de: "+place.name:"Explorando os caminhos dos Lopes";if(label!==lastNearby){$("nearby-place").textContent=label;lastNearby=label;}
     if(guideArea!==s.area){guideArea=s.area;select.replaceChildren();const groups=new Map();for(const d of destinations(farm,s)){if(!groups.has(d.group)){const g=document.createElement("optgroup");g.label=d.group;groups.set(d.group,g);select.append(g);}const o=document.createElement("option");o.value=d.id;o.textContent=d.name;groups.get(d.group).append(o);}select.disabled=!select.options.length;$("guide-go").disabled=select.disabled;}
   }
@@ -253,7 +251,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
     $("memory-count").textContent=s.story.memories.length+"/"+Object.keys(farm.memories).length;
     $("festival-day").textContent=farm.festivalDay(s.day)?"Festa de São João hoje! Visite a fonte da praça.":"São João em "+farm.daysToFestival(s.day)+" dia(s).";
-    if(experimental){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração com Mãos. Cinza: conhecido, em renovação ou suspenso.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
+    if(isLopes){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração com Mãos. Cinza: conhecido, em renovação ou suspenso.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
     stockRows();socialRows();updateMinimap();
     const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="inventory")inventoryRows();if(active==="festival")festivalRows();
     syncAudio();redraw();
@@ -321,7 +319,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   $("act").addEventListener("click",act);
   $("inventory-open").addEventListener("click",()=>{if(!locked())dialogs.open("inventory",inventoryRows);});
   $("journal-open").addEventListener("click",()=>{if(!locked())openJournal();});
-  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;if(experimental&&saveBlocked&&!protectInvalid())return;saveBlocked=false;cancelRoute();controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
+  $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;if(saveBlocked&&!protectInvalid())return;saveBlocked=false;cancelRoute();controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
   function setView(mode,persist=true){renderer.setMode(mode);$("view-mode").textContent=mode==="follow"?"Visão geral":"Seguir jogador";$("view-mode").setAttribute("aria-pressed",String(mode==="overview"));$("settings-camera").value=mode;if(persist)writePreference(localStorage,VIEW_PREF,mode);redraw();}
   function toggleView(){setView(renderer.getMode()==="follow"?"overview":"follow");}
   $("view-mode").addEventListener("click",toggleView);
@@ -333,7 +331,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   function settingsRows(){
     $("settings-sound").checked=audio.isEnabled();$("settings-sound").disabled=!audio.supported();
     $("settings-text").checked=$("npc-instant").checked;$("settings-camera").value=renderer.getMode();$("settings-pace").value=pace;
-    $("save-file").value="";settingsNotice("");
+    $("save-file").value="";$("export-protected").hidden=!saveBlocked;settingsNotice(saveBlocked?"Gravação suspensa. Exporte o original protegido antes de importar ou reiniciar.":"");
   }
   $("settings-open").addEventListener("click",()=>{if(!locked())dialogs.open("settings",settingsRows);});
   $("settings-sound").addEventListener("change",()=>void setSound($("settings-sound").checked));
@@ -343,7 +341,8 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   function downloadBackup(content,name){
     const url=URL.createObjectURL(new Blob([content],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  $("export-save").addEventListener("click",()=>{downloadBackup(exportSave(s),"fazenda-deriva-dia-"+s.day+".json");settingsNotice("Backup preparado para download.");});
+  $("export-protected").addEventListener("click",()=>{try{const raw=localStorage.getItem(SAVE);if(raw===null){settingsNotice("Nenhum save original encontrado.");return;}downloadBackup(raw,"fazenda-deriva-original-protegido.json");settingsNotice("Cópia original preparada para download.");}catch{settingsNotice("Não foi possível acessar o save original.");}});
+  $("export-save").addEventListener("click",()=>{downloadBackup(exportSave(s),"fazenda-deriva-"+(isLopes?"lopes":"legado")+"-dia-"+s.day+".json");settingsNotice("Backup preparado para download.");});
   $("export-previous").addEventListener("click",()=>{try{const prior=localStorage.getItem(BACKUP);if(!prior){settingsNotice("Ainda não há backup anterior à importação.");return;}downloadBackup(prior,"fazenda-deriva-antes-da-importacao.json");}catch{settingsNotice("Não foi possível acessar o backup anterior.");}});
   function protectInvalid(){try{const raw=localStorage.getItem(SAVE);if(raw)localStorage.setItem(SAVE+":invalid",raw);return true;}catch{settingsNotice("Não foi possível proteger o save anterior.");return false;}}
   function applyImported(result){
@@ -351,13 +350,13 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     if(!commitImport(localStorage,SAVE,BACKUP,s,result.state)){settingsNotice("Não foi possível gravar o backup e o save. Seu jogo atual não foi substituído.");return false;}
     saveBlocked=false;cancelRoute();controls.clear();s=result.state;motion=null;effect=null;sync();tell("Save importado com sucesso.");settingsNotice("Save importado. Backup anterior disponível.");return true;
   }
-  $("copy-legacy").addEventListener("click",()=>{if(!experimental)return;try{const raw=localStorage.getItem(LEGACY_SAVE);if(!raw){settingsNotice("Nenhum save v7 encontrado neste navegador. Você também pode importar um JSON exportado.");return;}const result=parseLopesImport(raw,farm);if(!result.ok){settingsNotice(result.error);return;}if(!confirm("Copiar o progresso v7 para a prévia dos Lopes? A fazenda original permanecerá intacta; a cópia experimental atual será substituída após backup."))return;applyImported(result);}catch{settingsNotice("Não foi possível ler a fazenda estável.");}});
+  $("copy-legacy").addEventListener("click",()=>{if(!isLopes)return;try{const raw=localStorage.getItem(LEGACY_SAVE);if(!raw){settingsNotice("Nenhum save v7 encontrado neste navegador. Você também pode importar um JSON exportado.");return;}const result=parseLopesImport(raw,farm);if(!result.ok){settingsNotice(result.error);return;}if(!confirm("Copiar o progresso v7 para os Lopes? A fazenda legada permanecerá intacta; o progresso atual nos Lopes será substituído após backup."))return;applyImported(result);}catch{settingsNotice("Não foi possível ler a fazenda estável.");}});
   let importRequest=0;
   $("settings").addEventListener("close",()=>{importRequest++;});
   $("save-file").addEventListener("change",async()=>{
     const request=++importRequest,file=$("save-file").files?.[0];if(!file)return;
     if(file.size>MAX_BACKUP_BYTES){settingsNotice("Arquivo excede 1 MB.");return;}
-    let result;try{const raw=await file.text();result=experimental?parseLopesImport(raw,farm):parseSave(raw,farm);}catch{result={ok:false,error:"Não foi possível ler o arquivo."};}
+    let result;try{const raw=await file.text();result=isLopes?parseLopesImport(raw,farm):parseSave(raw,farm);}catch{result={ok:false,error:"Não foi possível ler o arquivo."};}
     if(request!==importRequest||dialogs.active()!=="settings")return;
     $("save-file").value="";
     if(!result.ok){settingsNotice(result.error+" O progresso atual foi preservado.");return;}
