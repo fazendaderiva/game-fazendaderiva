@@ -34,10 +34,14 @@ Provedor intercambiável (Groq como candidato experimental), gateway backend com
 
 Testar isolamento entre saves, comunidades e NPCs, conhecimento limitado, decisões e consequências, expiração, duplicidade, falhas, resposta inválida, prompt injection, migração e fallback. Playtest real obrigatório para experiência e latência. Não registrar um plano como implementação.
 
-## Primeiro recorte implementado em 0.8.2 (em revisão)
+## Primeiro recorte implementado em 0.8.2 (mergeada — PR #31)
 
 O [contrato de eventos semânticos](EVENTOS_SEMANTICOS.md) estabelece uma janela local de fatos e escolhas com referências estáveis. Não confundir com o motor futuro de memória: não há síntese de longo prazo, inferência de personalidade, marcos, seleção de contexto ou IA. Compromissos e entregas são separados; conclusão de etapa de mutirão tem ator comunitário. A falta de registro não constitui evidência de recusa.
 
 ## Autonomia regional (0.8.3)
 
 A transferência autônoma de ajuda entre produtores registra `neighbor.aid`, com ator comunitário, produtor de origem, destinatário e item efetivamente transferido. Não representa mérito nem participação do jogador. O registro continua local e limitado. A simulação regional distingue deslocamento observado e atualização distante; não há geração de texto, memória consolidada ou julgamento por IA.
+
+## Pesquisa e autoria em paralelo
+
+A pesquisa histórica, os personagens e a Bíblia Narrativa podem ser desenvolvidos em paralelo à engenharia da v0.9.0. Este documento permanece referência para o sistema de narrativa, memória e consequências; a história ficcional aprovada será registrada nos documentos autorais indicados em [Organização do projeto](ORGANIZACAO_PROJETO.md). Não converter hipóteses, relatos privados ou exemplos técnicos em cânone sem revisão. Distinguir acervo real, interpretação histórica, adaptação ficcional e conteúdo implementado; preservar consentimento, licenças e a privacidade da comunidade.

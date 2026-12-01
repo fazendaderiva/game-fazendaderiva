@@ -16,6 +16,8 @@ Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho)
 - [Narrativa e memória](docs/NARRATIVE_DESIGN.md) — marcos, consequências e IA opcional.
 - [Roadmap](docs/ROADMAP.md) — prioridades, dependências e critérios de aceitação.
 - [Desenvolvimento](docs/DESENVOLVIMENTO.md) — política de releases, arquitetura e qualidade.
+- [Organização do projeto](docs/ORGANIZACAO_PROJETO.md) — frentes paralelas, responsabilidades, decisões e integração.
+- [Guia de sessões](docs/GUIA_SESSOES.md) — ponto de entrada para novas conversas e protocolo de passagem de contexto.
 
 Os documentos de pré-produção são vivos: propostas não equivalem a funcionalidades implementadas. A cartografia privada não integra o repositório.
 

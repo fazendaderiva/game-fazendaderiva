@@ -33,7 +33,7 @@ As versões de refinamento devem consolidar o que já existe antes de ampliar o 
 2. Definir escopo da release e identificar módulos reutilizáveis; evitar regressões nas mecânicas existentes.
 3. Atualizar testes de regras, câmera, entradas e integração conforme o escopo. Executar npm test (Node 18+) e, idealmente, smoke tests em navegador real.
 4. Conferir desktop e celular, controles por toque/teclado, foco dos diálogos, tela cheia, acessibilidade, save e migrações. Documentar explicitamente o que não foi validado.
-5. Atualizar package.json, versão exibida no HTML, README/changelog e TODOS os sufixos de cache de CSS e importações JS. O versionamento de URLs não substitui a entrega do HTML atualizado.
+5. Quando houver release de código, atualizar package.json, versão exibida no HTML, README/changelog e TODOS os sufixos de cache de CSS e importações JS. O versionamento de URLs não substitui a entrega do HTML atualizado. PRs exclusivamente documentais mantêm versão, cache e esquema de save.
 6. Abrir PR descrevendo mudanças, testes, riscos e limitações. Revisar, testar jogando e fazer merge quando aprovado.
 
 ## Histórico e próximos ciclos
@@ -86,3 +86,9 @@ Consolidação incremental após v0.8.0 conforme Roadmap: contratos, tipagem gra
 - 0.8.2 — Fundamentos técnicos: JSDoc no contrato de eventos, validação em runtime, registro após sucesso e save v13 com campo opcional versionado. Sem novas dependências. [Eventos semânticos](EVENTOS_SEMANTICOS.md). Verificação estática ampla permanece etapa incremental; testes automatizados e playtest são gates distintos.
 
 - 0.8.3 — Um mundo vivo: relógio regional, agendas validadas, atualização distante sem rotas, populações isoladas por área, ajuda autônoma registrada. Save v13 mantido nos Lopes. [Simulação regional](SIMULACAO_REGIONAL.md). Testes sintéticos de carga e isolamento; medições reais e playtest separados.
+
+## Trabalho paralelo por frentes
+
+A partir do fechamento da v0.8.3, Engenharia, Game Design, Pesquisa e Narrativa, Direção Artística, Experiência e Qualidade e Coordenação podem atuar em sessões independentes. O [modelo de organização](ORGANIZACAO_PROJETO.md) estabelece responsabilidades, fonte canônica, aprovação, branches, integração e critérios de entrega. O [Guia de sessões](GUIA_SESSOES.md) contém instruções de abertura e retomada para cada frente.
+
+Antes de editar, conferir a main, SHA de base, PRs abertas e arquivos em disputa. Cada recorte tem branch própria, escopo explícito e revisão; não fazer merge por conta própria nem sobrescrever trabalho concorrente. Alterações transversais devem declarar dependências e responsável pela integração. Não presumir sincronização automática entre sessões. Decisão discutida não é código implementado, PR aberta não é merge e CI verde não é playtest. Segredos, acervos privados e referências não licenciadas não entram no repositório.
