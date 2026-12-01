@@ -13,8 +13,8 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Entregue; CI aprovado |
 | 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | 0.7.0 — candidata de lançamento (Beta aprovada pelo autor) |
 | 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Mergeada (#29) |
-| 0.8.1 | Raízes do mundo | Registro de comunidades e separação do conteúdo residente | Implementação em revisão |
-| 0.8.2 | Fundamentos técnicos | Contratos, validação, persistência e eventos semânticos | Planejado |
+| 0.8.1 | Raízes do mundo | Registro de comunidades e separação do conteúdo residente | Mergeada (#30) |
+| 0.8.2 | Fundamentos técnicos | Contratos, validação, persistência e eventos semânticos | Implementação em revisão |
 | 0.8.3 | Um mundo vivo | Rotinas multiárea e simulação regional | Planejado |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
 | 0.10.0 | Marcas do caminho | Memória episódica, comportamental e relacional; marcos e consequências locais | Horizonte |
@@ -162,3 +162,7 @@ Lopes é a comunidade de referência. Amadurecer infraestrutura comum antes de a
 ### 0.8.1 — primeiro recorte
 
 Registro estático, identidade territorial explícita, conteúdo residente extraído, compatibilidade com a API de domínio e save v13. A segunda comunidade testa estrutura e isolamento do registro; rotinas, economia, natureza e diálogos verdadeiramente multiárea ainda dependem dos próximos ciclos. Não há nova região jogável nem chamadas de IA.
+
+### 0.8.2 — registro semântico
+
+Primeiro contrato de fatos narrativos com JSDoc, validação de esquema e referências, log local limitado e persistência opcional no v13. Captura escolhas significativas, encomendas, partilha e mutirão após confirmação pelo domínio; não pontua comportamento nem chama IA. Ver [Eventos semânticos](EVENTOS_SEMANTICOS.md). A verificação estática ampla e validação de todos os catálogos continuam incrementais; não introduzir compilador ou dependência sem decisão. Próximo recorte: 0.8.3, generalizar rotinas e simulação multiárea sem ampliar território jogável prematuramente.

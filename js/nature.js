@@ -1,4 +1,4 @@
-import { roomFor } from "./quantities.js?v=0.8.1";
+import { roomFor } from "./quantities.js?v=0.8.2";
 // Domínio de exploração: estado compacto por ponto, sem timers ou dependências de Canvas.
 export const natureGoods=Object.freeze({wildFruit:{name:"Frutos silvestres",sale:7},riverFish:{name:"Peixe do ribeirão",sale:16}});
 const faces=[[0,-1],[1,0],[0,1],[-1,0]];

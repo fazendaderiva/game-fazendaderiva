@@ -14,7 +14,7 @@ const near=(s,d)=>s.area===d.area&&Math.abs(s.x-d.site.x)+Math.abs(s.y-d.site.y)
 const sum=(record,k)=>record.player[k]+Object.values(record.community).reduce((n,a)=>n+a[k],0);
 const full=(phase,record)=>keys.every(k=>sum(record,k)===phase.goals[k]);
 const activeIndex=p=>p.phases.findIndex(r=>r.completedDay===0);
-export function createCommunityProjects(definitions,world){
+export function createCommunityProjects(definitions,world,{onEvent=()=>{}}={}){
  const byId=new Map(),buildingIds=new Set(),sites=new Set(),byArea=new Map();
  for(const d of definitions){
   const b=world.get(d.area)?.buildings?.find(b=>b.id===d.buildingId),siteKey=d.area+":"+d.site.x+","+d.site.y,buildingKey=d.area+":"+d.buildingId;
@@ -74,6 +74,7 @@ export function createCommunityProjects(definitions,world){
   const spec=resources[k],r=p.phases[index],phase=d.phases[index];
   if(phase.goals[k]-sum(r,k)<spec.unit||!count(s[spec.source])||s[spec.source]<spec.cost||k==="labor"&&p.lastWorkDay===s.day)return "Contribuição indisponível: confira os recursos e o trabalho de hoje.";
   s[spec.source]-=spec.cost;r.player[k]+=spec.unit;if(k==="labor")p.lastWorkDay=s.day;
+  onEvent(s,"project.contributed",id,{phaseId:phase.id,resource:k,quantity:spec.unit});
   return k==="labor"?"Você dedicou um pouco do seu trabalho ao mutirão.":"Contribuição registrada. Cada ajuda faz parte da obra coletiva.";
  }
  function advance(s){
@@ -89,7 +90,7 @@ export function createCommunityProjects(definitions,world){
     const qty=Math.min(rate,phase.goals[k]-sum(r,k));r.community[a.id][k]+=qty;
    }
    const start=index===0?p.startedDay:p.phases[index-1].completedDay;
-   if(full(phase,r)&&s.day-start>=phase.minimumDays){r.completedDay=s.day;news.push(index===d.phases.length-1?d.name+": obra concluída por muitas mãos!":d.name+": "+phase.name+" concluída. Começa a próxima etapa.");}
+   if(full(phase,r)&&s.day-start>=phase.minimumDays){r.completedDay=s.day;onEvent(s,"project.phase-completed",d.id,{phaseId:phase.id},{area:d.area,actor:"community"});news.push(index===d.phases.length-1?d.name+": obra concluída por muitas mãos!":d.name+": "+phase.name+" concluída. Começa a próxima etapa.");}
   }
   n.lastDay=s.day;return news;
  }

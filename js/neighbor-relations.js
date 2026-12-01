@@ -5,7 +5,7 @@ const exact=(o,keys)=>dict(o)&&Object.keys(o).length===keys.length&&keys.every(k
 const positive=n=>count(n)&&n>0;
 const near=(s,p)=>s.area===p.area&&Math.abs(s.x-p.x)+Math.abs(s.y-p.y)===1;
 const weekday=day=>(day-1)%7+1;
-export function createNeighborRelations(definitions,network,world,goods){
+export function createNeighborRelations(definitions,network,world,goods,{onEvent=()=>{}}={}){
  const profiles=new Map(network.profiles.map(p=>[p.id,p])),byId=new Map(),anchors=new Set();
  for(const d of definitions){
   const p=profiles.get(d.id),h=d.home,v=d.visit,q=d.share;
@@ -54,11 +54,13 @@ export function createNeighborRelations(definitions,network,world,goods){
   const c=context(s,id);if(!c?.gifts.includes(item))return "Partilha indisponível neste encontro.";
   const r=s.neighbors.people[id];if(!count(r.points+2))return "Partilha indisponível.";
   s.stock[item]--;s.producers.farms[id].stock[item]++;r.points+=2;r.lastGift=s.day;
+  onEvent(s,"neighbor.shared",id,{item,quantity:1});
   return "Compartilhou "+goods[item].name+". O vizinho agradece; não há obrigação de retorno.";
  }
  function receive(s,id){
   const c=context(s,id);if(!c?.canShare)return "Não há excedente disponível para repartir agora.";
   const item=c.shareItem;s.producers.farms[id].stock[item]--;s.stock[item]++;s.neighbors.people[id].lastShare=s.day;
+  onEvent(s,"neighbor.received",id,{item,quantity:1});
   return "Recebeu "+goods[item].name+" que sobrou na propriedade. Um gesto de vizinhança!";
  }
  function advance(s){

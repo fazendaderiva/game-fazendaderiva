@@ -5,10 +5,10 @@ export const conversations={
  chico:{ask:"O que a terra ensina?",answer:"Que cada tempo tem seu trabalho. Na seca a gente prepara; quando chove, é hora de cuidar do que brota.",farewell:"Boa lida, e não esqueça de descansar."},
  rosa:{ask:"Como se aprende a fazer queijo?",answer:"Observando e praticando, de mão em mão. Cada família tem seu jeito, e a gente aprende também com as vizinhas.",farewell:"Até a próxima prosa!"}
 };
-export function createConversation(id,greeting){
+export function createConversation(id,greeting,{onChoice=()=>{}}={}){
  const p=conversations[id];if(!p)throw new Error("Morador desconhecido");
- const nodes={start:{text:greeting,choices:[{label:p.ask,next:"answer"},{label:"Como vai a vida na vila?",next:"village"},{label:"Até logo!",next:"end"}]},answer:{text:p.answer,choices:[{label:"Que interessante!",next:"end"}]},village:{text:"A vida segue no ritmo da roça. É bom ter gente nova para dividir as histórias.",choices:[{label:"Até a próxima!",next:"end"}]},end:{text:p.farewell,choices:[]}};
- let current="start";return {node:()=>nodes[current],choose(index){const choice=nodes[current].choices[index];if(!choice)return false;current=choice.next;return true;}};
+ const nodes={start:{text:greeting,choices:[{label:p.ask,next:"answer",id:"ask-story"},{label:"Como vai a vida na vila?",next:"village",id:"ask-community"},{label:"Até logo!",next:"end"}]},answer:{text:p.answer,choices:[{label:"Que interessante!",next:"end",id:"acknowledge-story"}]},village:{text:"A vida segue no ritmo da roça. É bom ter gente nova para dividir as histórias.",choices:[{label:"Até a próxima!",next:"end"}]},end:{text:p.farewell,choices:[]}};
+ let current="start";return {node:()=>nodes[current],choose(index){const choice=nodes[current].choices[index];if(!choice)return false;current=choice.next;if(choice.id)onChoice(choice.id);return true;}};
 }
 // Cancelável; respeita movimento reduzido e permite leitura imediata.
 export function createTypewriter({write,schedule=setInterval,cancel=clearInterval,instant=false}){
