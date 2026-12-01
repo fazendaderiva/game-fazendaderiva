@@ -1,5 +1,5 @@
 // Ferramenta reutilizável de pré-produção. Nenhum vínculo com save/economia.
-import { createWorld,contains } from "./world.js?v=0.6.3";
+import { createWorld } from "./world.js?v=0.6.3";
 import { findPath,directions,tileAt } from "./navigation.js?v=0.6.3";
 import { cameraView,project } from "./camera.js?v=0.6.3";
 import { visibleChunks,createChunkCache } from "./chunks.js?v=0.6.3";
