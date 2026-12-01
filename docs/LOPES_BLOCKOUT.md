@@ -1,45 +1,47 @@
-# Lopes — croqui autoral e blockout 01
+# Lopes — croqui autoral e blockout 02
 
-**Estado:** prévia experimental da v0.7, independente da versão jogável v0.6.3. Não altera o save, a economia, o calendário ou os mapas publicados. Escala, arte e nomes provisórios.
+**Estado:** prévia experimental da v0.7, independente da versão jogável v0.6.3. Não altera saves, economia, calendário nem os mapas jogáveis da versão estável.
 
-- [Croqui do território](lopes-blockout.svg), derivado dos mesmos descritores usados na prévia.
-- Para explorar: iniciar `python -m http.server 8000` na raiz e abrir `http://localhost:8000/preview/lopes.html`. WASD/setas, botões de toque, clique no terreno/edifícios, seleção de destino, visão geral (M) e reinício da posição. A listagem de destinos usa as mesmas coordenadas do modelo.
+- [Croqui atualizado](lopes-blockout.svg), gerado dos mesmos descritores do protótipo. Regenerar com `node scripts/render-lopes-croqui.mjs`; conferir com `node scripts/render-lopes-croqui.mjs --check`.
+- Para explorar: servidor HTTP na raiz; abrir `http://localhost:8000/preview/lopes.html`. WASD/setas, toque, clique no terreno/edifício, escolha de destino, visão geral (M) e reinício da posição.
 
-## Decisões espaciais
+## Referência e orientação
 
-Mapa contínuo de 112 × 88 (9.856 tiles; 42 chunks de 16×16, contando bordas parciais). A escala é provisória, escolhida para ensaiar densidade e circulação, não para medir distâncias reais. A quinta versão privada do levantamento foi consultada para entender as relações funcionais: escola e propriedade inicial no setor oriental do núcleo; serra e travessia do ribeirão a noroeste; ramificações produtivas para oeste, sul e sudeste; duas ligações com Ermida. A geometria foi criada do zero com segmentos ortogonais e regiões retangulares. Não é digitalização nem transformação métrica do KML. Nenhuma coordenada geográfica, limite privado, imagem aérea ou nome de proprietário foi publicado. As coordenadas de jogo, os deslocamentos e a forma da hidrografia são invenções; revisar com o autor.
+O croqui autoral enviado pelo responsável em 01/12/2026 substitui as inferências espaciais do blockout 01. Ele representa direções relativas, não escala nem distâncias. A base é um cruzamento central em "+", com norte para cima. Mantivemos 112 × 88 tiles (9.856 tiles, 42 chunks incluindo bordas). A posição exata em tiles, a densidade e as distâncias são hipóteses de design. Não foi publicado o desenho privado, KML, nomes de proprietários ou limites reais.
 
-- Núcleo: igreja, cruzeiro, venda, centro social, quadra, campo e antiga escola. Escola/centro são pontos de interesse, não projetos funcionais nesta prévia.
-- Produção: sete pontos produtivos ficcionalizados além da propriedade inicial; dois ranchos, duas hortas, duas fazendas leiteiras, uma fazenda de criação.
-- Natureza: Serra do Divino, Ribeirão dos Lopes, Corregozinho, confluência, nascente e mata ciliar. Água bloqueia o movimento salvo nos três trechos de ponte.
-- Saídas reservadas: Branquinhos/Córrego Falso, Choro, Cachoeirinha, Ermida pela via principal e Ermida pela via rural. Não são portais funcionais; não há destino jogável além do recorte.
-- A agropecuária permanece planejada em Ermida; não está no blockout de Lopes.
+| Setor | Elementos no blockout |
+|---|---|
+| Norte | Saída para Cachoeirinha, horta norte, rancho norte, fazenda leiteira norte e via secundária de Ermida acima do eixo principal |
+| Leste | Fazenda de criação, horta leste, rancho leste e saída principal de Ermida |
+| Sul | Fazenda leiteira sul, travessia do Ribeirão, Serra do Divino e conexão sudoeste a Branquinhos/Córrego Falso |
+| Oeste | Fazenda do jogador, escola, venda junto ao cruzamento e saída para Choro |
 
-## Medidas iniciais de circulação
+O campo fica ao sul da estrada principal; igreja, cruzeiro, quadra e centro social ficam ao norte dela, a leste do eixo vertical. Igreja ao norte da quadra dentro de um terreno compartilhado, com quatro tiles de terreiro livre entre os edifícios, e centro social a leste da quadra. Esse intervalo é provisório e deve ser verificado com sprites definitivos para evitar oclusão 2D. Não é medida do terreno real.
 
-Percursos mínimos por tiles caminháveis a partir do ponto inicial, incluindo atalhos pela grama. Tempo estimado pelo intervalo de 110 ms do protótipo, excluindo latência de renderização; não é duração medida em navegador ou tempo do jogo final.
+Hidrografia: Corregozinho no norte/oeste, Ribeirão no sul, encontro a sudoeste e trilha de acesso pela estrada das comunidades. Três pontes no norte, oeste e sul; água bloqueia o movimento fora delas. A extensão dos rios até as bordas e a posição da nascente são provisórias. A agropecuária segue planejada em Ermida, sem portal funcional nesta prévia.
+
+## Medidas de circulação
+
+Percurso mínimo partindo da Fazenda Deriva, podendo usar atalhos por campo aberto. Tempo nominal a 110 ms por passo, não medição de navegador. As proporções do croqui de referência não foram usadas como distâncias reais.
 
 | Destino | Passos | Tempo nominal |
 |---|---:|---:|
-| Venda local | 23 | 2.5 s |
-| Antiga escola | 13 | 1.4 s |
-| Igreja Nossa Senhora da Guia | 15 | 1.6 s |
-| Centro Social | 29 | 3.2 s |
-| Ponte do Ribeirão | 50 | 5.5 s |
-| Serra do Divino | 75 | 8.3 s |
-| Encontro das águas | 70 | 7.7 s |
-| Ponte do Corregozinho — norte | 20 | 2.2 s |
-| Ponte do Corregozinho — sul | 32 | 3.5 s |
-| Saída: Ermida | 110 | 12.1 s |
-| Saída: Ermida (via rural) | 69 | 7.6 s |
+| Cruzamento central | 47 | 5.2 s |
+| Venda local | 39 | 4.3 s |
+| Antiga escola | 26 | 2.9 s |
+| Igreja Nossa Senhora da Guia | 48 | 5.3 s |
+| Quadra de esportes | 55 | 6.0 s |
+| Centro Social | 67 | 7.4 s |
+| Ponte do Corregozinho — norte | 39 | 4.3 s |
+| Ponte do Corregozinho — oeste | 31 | 3.4 s |
+| Ponte do Ribeirão | 72 | 7.9 s |
+| Serra do Divino | 104 | 11.4 s |
+| Encontro das águas | 63 | 6.9 s |
+| Saída: Ermida | 111 | 12.2 s |
+| Saída: Ermida (via rural) | 93 | 10.2 s |
 
-Todos os 26 pontos têm rota através da rede de estradas, pontes, praças e espaço esportivo; o teste verifica acesso por essa rede separadamente da rota livre. O modelo reutiliza registro do mundo, câmera, busca de caminhos, cache de chunks, sprite e controles existentes. O visual do blockout é uma camada de depuração deliberadamente simples, não o renderer artístico definitivo do jogo.
+Os 27 POIs têm acesso tanto pela malha livre quanto pela rede de estradas, praças e pontes. O cruzamento central é um POI explícito para facilitar playtests. A geografia continua em uma única fonte de dados; câmera, navegação, cache e controles são reaproveitados.
 
-## Playtest e gate para integração
+## Gate de integração
 
-1. Conferir se os agrupamentos e as relações de vizinhança fazem sentido, especialmente núcleo, escola, Serra e caminhos produtivos.
-2. Percorrer fazenda → venda → escola → ponte → Serra; avaliar densidade, orientação, travessias, atalhos e deslocamentos. Percorrer as duas saídas de Ermida.
-3. Conferir a visão geral, clique/toque, controles manuais e tela cheia em navegadores reais; medir fluidez.
-4. Ajustar croqui e dimensões antes de migrar o jogo. Preservar posições/plantio por tabela de migração explícita, manter backup e testar saves. Integrar produção, interiores, NPCs, comércio e primeiro recorte natural somente após aprovação da geografia.
-
-O protótipo não tem save, relógio, plantio, interação econômica, minijogos ou interiores. Não representa a versão v0.7 lançada. Nenhuma verificação visual real ou medição de FPS é inferida dos testes Node/Canvas simulado.
+Validar direção, relação entre construções, escala e circulação com o autor. Testar a ida da fazenda à escola, cruzamento, igreja, quadra, saídas leste e sul e travessias. Conferir visual, toque e FPS em navegador real. Só depois integrar agricultura, interiores, NPCs e migração segura de saves. A prévia não tem save, relógio, plantio, comércio ou saídas regionais funcionais. A v0.7 ainda não foi lançada.
