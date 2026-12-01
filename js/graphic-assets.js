@@ -1,0 +1,29 @@
+// Gerenciador de imagens por ID, carregamento deduplicado e fallback pelo consumidor.
+export const graphicAssets=Object.freeze({
+ "venda-lab":Object.freeze({url:new URL("../assets/buildings/venda-lab-64.png",import.meta.url).href,width:384,height:256,tilesWide:6,tilesHigh:4,nativeDensity:64})
+});
+export function createAssetManager({catalog=graphicAssets,makeImage=()=>new Image(),makeCanvas=()=>document.createElement("canvas")}={}){
+ const pending=new Map(),images=new Map(),variants=new Map();
+ function load(id){
+  if(!Object.hasOwn(catalog,id))return Promise.reject(Error("Asset desconhecido: "+id));
+  if(images.has(id))return Promise.resolve(images.get(id));
+  if(pending.has(id))return pending.get(id);
+  const meta=catalog[id];
+  const p=Promise.resolve().then(()=>new Promise((resolve,reject)=>{
+   const image=makeImage();
+   image.onload=()=>{if(image.naturalWidth!==meta.width||image.naturalHeight!==meta.height){reject(Error("Dimensão incorreta: "+id));return;}images.set(id,image);resolve(image);};
+   image.onerror=()=>reject(Error("Não foi possível carregar: "+id));
+   image.src=meta.url;
+  })).finally(()=>pending.delete(id));
+  pending.set(id,p);return p;
+ }
+ function variant(id,density){
+  const image=images.get(id),meta=catalog[id];if(!image||![24,48,64].includes(density))return null;
+  if(density===meta.nativeDensity)return image;
+  const key=id+":"+density;if(variants.has(key))return variants.get(key);
+  const c=makeCanvas();c.width=meta.tilesWide*density;c.height=meta.tilesHigh*density;
+  const ctx=c.getContext("2d");ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);
+  variants.set(key,c);return c;
+ }
+ return {load,variant,stats(){return {loaded:images.size,variants:variants.size,decodedBytes:[...images.values()].reduce((n,i)=>n+i.naturalWidth*i.naturalHeight*4,0)+[...variants.values()].reduce((n,c)=>n+c.width*c.height*4,0)};}};
+}

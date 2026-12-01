@@ -1,3 +1,4 @@
+import {rasterProfile,LOGICAL_WIDTH,LOGICAL_HEIGHT} from "./raster-profile.js?v=0.8.3";
 import { gatePixels } from "./property-map.js?v=0.8.3";
 import { drawTerrainTile } from "./terrain-render.js?v=0.8.3";
 import { drawBuilding } from "./buildings.js?v=0.8.3";
@@ -9,11 +10,11 @@ import { cameraView, project, motionPosition } from "./camera.js?v=0.8.3";
 import { drawCharacter } from "./sprites.js?v=0.8.3";
 import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.3";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
-export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null}){
-  const T=tile,cache=createChunkCache(48);
+export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null,graphicTile=tile}){
+  const T=tile;let raster=rasterProfile(T,graphicTile),cache=createChunkCache(raster.maxChunks);
   const screen=canvas.getContext("2d");let ctx=screen,s,dirty=true,mode="follow",view=null,worldWidth,worldHeight,map,overviewBuffer=null;
   const intersects=(b,c,pad=1)=>overlaps({x:b.x-pad,y:b.y-pad,w:(b.w??1)+pad*2,h:(b.h??1)+pad*2},c);
-  canvas.width=384;canvas.height=264;
+  canvas.width=raster.width;canvas.height=raster.height;
   screen.imageSmoothingEnabled=false;
   function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
   const hash=(x,y,i=0)=>((x*79+y*137+i*43+x*y*13)%97+97)%97;
@@ -161,8 +162,8 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
   }
   function drawChunk(chunk){
     const buffer=document.createElement("canvas");
-    buffer.width=chunk.w*T;buffer.height=chunk.h*T;
-    ctx=buffer.getContext("2d");ctx.translate(-chunk.x*T,-chunk.y*T);
+    buffer.width=chunk.w*raster.graphicTile;buffer.height=chunk.h*raster.graphicTile;
+    ctx=buffer.getContext("2d");ctx.imageSmoothingEnabled=false;if(raster.ratio!==1)ctx.scale(raster.ratio,raster.ratio);ctx.translate(-chunk.x*T,-chunk.y*T);
     if(map.kind==="interior")interior();
     else if(map.kind==="village")village(chunk);
     else{
@@ -194,14 +195,14 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     if(nextSignature!==staticSignature){dirty=true;staticSignature=nextSignature;}
     if(dirty){cache.clear();overviewBuffer=null;dirty=false;}
     const pos=motionPosition(s,reducedMotion?null:motion,now);
-    view=cameraView({worldWidth,worldHeight,width:canvas.width,height:canvas.height,x:(pos.x+.5)*T,y:(pos.y+.5)*T,mode});
-    ctx=screen;ctx.setTransform(1,0,0,1,0,0);rect(0,0,canvas.width,canvas.height,"#263b2e");
+    view=cameraView({worldWidth,worldHeight,width:LOGICAL_WIDTH,height:LOGICAL_HEIGHT,x:(pos.x+.5)*T,y:(pos.y+.5)*T,mode});
+    ctx=screen;ctx.setTransform(raster.ratio,0,0,raster.ratio,0,0);rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,"#263b2e");
     ctx.save();ctx.translate(view.offsetX,view.offsetY);ctx.scale(view.scale,view.scale);ctx.imageSmoothingEnabled=false;
     if(mode==="overview"&&view.scale<.25){
       // Panorama distante: resolução limitada ao viewport, sem preencher o cache
       // de chunks com um mundo inteiro. Marcadores/personagens seguem dinâmicos.
       if(!overviewBuffer){
-        const image=document.createElement("canvas"),scale=Math.min(canvas.width/map.width,canvas.height/map.height,1);
+        const image=document.createElement("canvas"),scale=Math.min(LOGICAL_WIDTH/map.width,LOGICAL_HEIGHT/map.height,1);
         image.width=Math.max(1,Math.ceil(map.width*scale));image.height=Math.max(1,Math.ceil(map.height*scale));
         const c=image.getContext("2d");
         for(const t of overviewTiles(farm,s,{staticOnly:true,maxAxis:192})){
@@ -211,7 +212,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
       }
       ctx.drawImage(overviewBuffer,0,0,worldWidth,worldHeight);
     }else for(const chunk of visibleChunks(map,view,T)){
-      const buffer=cache.get(chunk.key,()=>drawChunk(chunk));ctx=screen;ctx.drawImage(buffer,chunk.x*T,chunk.y*T);
+      const buffer=cache.get(chunk.key,()=>drawChunk(chunk));ctx=screen;ctx.drawImage(buffer,chunk.x*T,chunk.y*T,chunk.w*T,chunk.h*T);
     }
     const i=farm.interaction(s),[tx,ty]=farm.target(s);
     if(tx>=0&&tx<map.width&&ty>=0&&ty<map.height){
@@ -223,7 +224,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         if(!r)continue;
         if(view.scale<.25){rect(r.x*T,r.y*T,r.w*T,r.h*T,active?color:"#c8b58c");continue;}
         const p=project(view,r.x*T,r.y*T);
-        if(p.x>canvas.width||p.y>canvas.height||p.x+r.w*T*view.scale<0||p.y+r.h*T*view.scale<0)continue;
+        if(p.x>LOGICAL_WIDTH||p.y>LOGICAL_HEIGHT||p.x+r.w*T*view.scale<0||p.y+r.h*T*view.scale<0)continue;
         rect(r.x*T+2,r.y*T+2,r.w*T-4,r.h*T-4,active?"#e7c39388":"#bcae8e66");
         for(let j=0;j<r.w;j++){const x=(r.x+j)*T+4,y=r.y*T+4;rect(x,y,16,3,active?["#c87554","#d7b565","#789474"][j%3]:"#a99b80");}
         ctx.fillStyle="#493f2f";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(label+(active?" ABERTA":" · FECHADA"),(r.x+r.w/2)*T,(r.y+.9)*T);
@@ -232,7 +233,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     // Recursos e descobertas são uma camada dinâmica: renovar não invalida chunks.
     if(farm.nature&&s.area===farm.nature.area)for(const n of farm.nature.nodes){
       const p=project(view,(n.x+.5)*T,(n.y+.5)*T);
-      if(p.x<-20||p.x>canvas.width+20||p.y<-20||p.y>canvas.height+20)continue;
+      if(p.x<-20||p.x>LOGICAL_WIDTH+20||p.y<-20||p.y>LOGICAL_HEIGHT+20)continue;
       const status=farm.nature.status(s,n),x=n.x*T,y=n.y*T;
       if(view.scale<.25){rect(x,y,Math.max(T,2/view.scale),Math.max(T,2/view.scale),status==="ready"?"#e3d082":"#a4ac94");continue;}
       if(n.kind==="observe"){rect(x+10,y+5,4,14,"#6c6045");rect(x+5,y+4,14,8,status==="known"?"#9da98b":"#e7d5a0");rect(x+7,y+6,10,2,"#806749");}
@@ -271,7 +272,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         if(track.x!==p.x||track.y!==p.y){track.fromX=track.x;track.fromY=track.y;track.x=p.x;track.y=p.y;track.start=now;}
         const blend=reducedMotion?1:Math.min(1,Math.max(0,(now-track.start)/300)),xPos=track.fromX+(p.x-track.fromX)*blend,yPos=track.fromY+(p.y-track.fromY)*blend;
         const point=project(view,(xPos+.5)*T,(yPos+.5)*T);
-        if(point.x<-32||point.x>canvas.width+32||point.y<-32||point.y>canvas.height+32)continue;
+        if(point.x<-32||point.x>LOGICAL_WIDTH+32||point.y<-32||point.y>LOGICAL_HEIGHT+32)continue;
         if(view.scale<.25){rect(xPos*T,yPos*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
         drawCharacter(ctx,xPos*T,yPos*T,id,{face:p.face,step:blend<1?Math.round(Math.sin(now/35)*2):0});
         ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2);
@@ -284,7 +285,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     }
     for(const p of farm.neighbors?.positions(s)??[]){
       const point=project(view,(p.x+.5)*T,(p.y+.5)*T);
-      if(point.x<-32||point.x>canvas.width+32||point.y<-32||point.y>canvas.height+32)continue;
+      if(point.x<-32||point.x>LOGICAL_WIDTH+32||point.y<-32||point.y>LOGICAL_HEIGHT+32)continue;
       if(view.scale<.25){rect(p.x*T,p.y*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
       // Encontro agregado: sem bloqueio dinâmico nem interpolação entre mapas.
       if(p.x!==s.x||p.y!==s.y)drawCharacter(ctx,p.x*T,p.y*T-(p.visiting?0:5),p.id,{face:"down"});
@@ -293,17 +294,17 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     ctx.restore();
     const weather=farm.isRoom(s.area)?"sun":farm.weatherFor(s.day);
     if(weather!=="sun"){
-      rect(0,0,canvas.width,canvas.height,weather==="storm"?"rgba(30,44,63,.26)":weather==="rain"?"rgba(47,73,81,.15)":"rgba(70,75,77,.10)");
+      rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,weather==="storm"?"rgba(30,44,63,.26)":weather==="rain"?"rgba(47,73,81,.15)":"rgba(70,75,77,.10)");
       if(farm.rainy(weather)){
-        for(const {x,y} of rainDrops(canvas.width,canvas.height,reducedMotion?0:now,weather==="storm")){rect(x,y,1,5,"rgba(210,235,247,.55)");rect(x+1,y-2,1,3,"rgba(210,235,247,.4)");}
+        for(const {x,y} of rainDrops(LOGICAL_WIDTH,LOGICAL_HEIGHT,reducedMotion?0:now,weather==="storm")){rect(x,y,1,5,"rgba(210,235,247,.55)");rect(x+1,y-2,1,3,"rgba(210,235,247,.4)");}
       }
     }
     const light=farm.lightAt(s.clock.minute,farm.isRoom(s.area));
-    if(light.warm>0)rect(0,0,canvas.width,canvas.height,`rgba(237,154,77,${light.warm})`);
-    if(light.night>0)rect(0,0,canvas.width,canvas.height,`rgba(25,38,72,${light.night})`);
-    if(effect?.type==="travel"&&!reducedMotion){const p=effectProgress(effect,now);if(p<1)rect(0,0,canvas.width,canvas.height,`rgba(28,45,34,${1-p})`);}
+    if(light.warm>0)rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,`rgba(237,154,77,${light.warm})`);
+    if(light.night>0)rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,`rgba(25,38,72,${light.night})`);
+    if(effect?.type==="travel"&&!reducedMotion){const p=effectProgress(effect,now);if(p<1)rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,`rgba(28,45,34,${1-p})`);}
     return pos.walking;
   }
-  return {draw,invalidate(){dirty=true;},setArt(value){if(art!==value){art=value;dirty=true;}},setMode(value){mode=value;},getMode(){return mode;},
-    anchor(x,y){return view?project(view,(x+.5)*T,y*T):null;},tileAt(x,y){return map?tileAt(view,x,y,T,map.width,map.height):null;},cacheStats:()=>cache.stats()};
+  return {draw,invalidate(){dirty=true;},setGraphicTile(value){const next=rasterProfile(T,value);if(next.graphicTile!==raster.graphicTile){cache.clear();raster=next;cache=createChunkCache(raster.maxChunks);canvas.width=raster.width;canvas.height=raster.height;screen.imageSmoothingEnabled=false;view=null;dirty=true;}},rasterStats(){return {...raster,cacheBytesUpper:cache.stats().size*raster.chunkBytes};},setArt(value){if(art!==value){art=value;dirty=true;}},setMode(value){mode=value;},getMode(){return mode;},
+    anchor(x,y){if(!view)return null;const p=project(view,(x+.5)*T,y*T);return {x:p.x*raster.ratio,y:p.y*raster.ratio};},tileAt(x,y){return map?tileAt(view,x/raster.ratio,y/raster.ratio,T,map.width,map.height):null;},cacheStats:()=>cache.stats()};
 }
