@@ -16,21 +16,42 @@ export function lightAt(minute,inside=false){
  const warm=minute>=960&&minute<1140?.18*Math.sin((minute-960)/180*Math.PI):minute<480?.10*(480-minute)/120:0;
  return {night,warm};
 }
-export function initialClock(){return {minute:DAWN,npcs:Object.fromEntries(Object.entries(schedules).map(([id,p])=>[id,{x:p.morning[0],y:p.morning[1],face:"down"}]))};}
+export function initialClock(routines=schedules,minute=DAWN,blocked=()=>false,layout){
+ const occupied=new Set(),npcs={};
+ for(const [id,p] of Object.entries(routines)){
+  const [x,y]=p[period(minute)];let chosen=null;
+  for(let r=0;r<=8&&!chosen;r++)for(let dy=-r;dy<=r&&!chosen;dy++)for(let dx=-r;dx<=r&&!chosen;dx++){
+   if(Math.abs(dx)+Math.abs(dy)!==r)continue;const a=x+dx,b=y+dy;
+   if(!blocked(a,b)&&!occupied.has(a+","+b))chosen={x:a,y:b,face:"down"};
+  }
+  if(!chosen)throw Error("Sem posição segura para "+id);
+  npcs[id]=chosen;occupied.add(chosen.x+","+chosen.y);
+ }
+ return {minute,npcs,...(layout?{layout}:{})};
+}
 export function validClock(clock,solid){
  if(!clock||!Number.isInteger(clock.minute)||clock.minute<DAWN||clock.minute>LAST_MINUTE||!clock.npcs||Object.keys(clock.npcs).length!==Object.keys(schedules).length)return false;
  const seen=new Set();
  return Object.keys(schedules).every(id=>{const p=clock.npcs[id];if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||solid(p.x,p.y)||!["up","down","left","right"].includes(p.face)||seen.has(p.x+","+p.y))return false;seen.add(p.x+","+p.y);return true;});
 }
 function nextStep(start,goal,blocked){return findPath(start,(x,y)=>x===goal[0]&&y===goal[1],blocked)?.[0]??null;}
-export function advanceClock(s,solid){
+// Rotas efêmeras por estado; não persistem e não executam por frame.
+const routeCaches=new WeakMap();
+export function advanceClock(s,solid,{routines=schedules,area="village",cached=false,goalFor=(id,phase)=>routines[id][phase]}={}){
  if(s.clock.minute>=LAST_MINUTE)return false;
  s.clock.minute=Math.min(LAST_MINUTE,s.clock.minute+TICK_MINUTES);
- const npcs=s.clock.npcs,phase=period(s.clock.minute);
+ const npcs=s.clock.npcs,phase=period(s.clock.minute);let cache=routeCaches.get(s);if(!cache){cache=new Map();routeCaches.set(s,cache);}
  for(const [id,p] of Object.entries(npcs)){
-  const blocked=(x,y)=>solid(x,y)||(s.area==="village"&&s.x===x&&s.y===y)||Object.entries(npcs).some(([other,a])=>other!==id&&a.x===x&&a.y===y);
-  const goal=schedules[id][phase],next=nextStep(p,goal,blocked);
-  if(next)Object.assign(p,next);
+  const blocked=(x,y)=>solid(x,y)||(s.area===area&&s.x===x&&s.y===y)||Object.entries(npcs).some(([other,a])=>other!==id&&a.x===x&&a.y===y);
+  const goal=goalFor(id,phase);
+  if(p.x===goal[0]&&p.y===goal[1]){cache.delete(id);continue;}
+  if(!cached){const next=nextStep(p,goal,blocked);if(next)Object.assign(p,next);continue;}
+  const signature=goal.join(",");let entry=cache.get(id);
+  if(!entry||entry.goal!==signature||entry.x!==p.x||entry.y!==p.y||(entry.path?.length&&blocked(entry.path[0].x,entry.path[0].y))){
+   entry={goal:signature,x:p.x,y:p.y,path:findPath(p,(x,y)=>x===goal[0]&&y===goal[1],blocked,10000),retry:s.clock.minute+30};cache.set(id,entry);
+  }else if(!entry.path?.length&&s.clock.minute>=entry.retry){cache.delete(id);continue;}
+  const next=entry.path?.shift();if(next){Object.assign(p,next);entry.x=p.x;entry.y=p.y;}
+ 
  }
  return true;
 }
