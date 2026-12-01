@@ -1,5 +1,5 @@
-import { lopesContent } from "../js/lopes-content.js?v=1";
-import { createBlockout,createBlockoutRenderer,blockoutColors } from "../js/blockout.js?v=1";
+import { lopesContent } from "../js/lopes-content.js?v=2";
+import { createBlockout,createBlockoutRenderer,blockoutColors } from "../js/blockout.js?v=2";
 import { createControls } from "../js/controls.js?v=0.6.3";
 const $=id=>document.getElementById(id),canvas=$("world"),model=createBlockout(lopesContent),renderer=createBlockoutRenderer(canvas,model);
 let route=[],timer=null,goal=null,steps=0;
