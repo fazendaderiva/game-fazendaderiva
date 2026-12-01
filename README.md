@@ -1,12 +1,12 @@
-# 🌾 Fazenda Deriva — Memórias da roça
+# 🌾 Fazenda Deriva — Pelos caminhos dos Lopes
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.6.3 — Fundamentos do território.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.7.0 — Pelos caminhos dos Lopes.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
-Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho). A próxima expansão territorial está em planejamento; a versão jogável continua sendo a 0.6.3.
+Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho). A primeira expansão territorial passa a ser o mapa principal na v0.7.0. O modo legado conserva a geografia e o save v7 da 0.6.3.
 
 - [Game Design Document](docs/GAME_DESIGN.md) — identidade, pilares, narrativa e diferenciais.
 - [World Design](docs/WORLD_DESIGN.md) — Lopes, Ermida, Divinópolis e arquitetura territorial.
@@ -18,13 +18,13 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 ## Prévia territorial dos Lopes
 
-Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É uma prévia isolada, sem save, da futura v0.7. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
+Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
-## Prévia funcional — v0.7 beta
+## O que mudou na 0.7.0
 
-Abra [Jogar nos Lopes](index.html?territory=lopes) pelo servidor HTTP. A mesma interface e regras da versão estável funcionam no território novo: casa, 40 tiles cultiváveis, galinheiro, curral, cozinha, venda e igreja. O save experimental v8 usa chave própria; a v0.6.3 continua com v7. Em Configurações, copie explicitamente a fazenda v7 ou importe um JSON validado; o original não é alterado.
+Abra [Jogar nos Lopes](index.html) pelo servidor HTTP; o território contínuo de 112×88 tiles é o padrão, com 27 POIs, 16 construções, 40 tiles cultiváveis, casa, galinheiro, curral, cozinha, venda e igreja. O save v8 conserva a chave das alphas/beta e tem prioridade sobre v7. Na primeira abertura sem v8, um v7 válido é convertido por cópia; o original permanece intacto. [Modo legado](index.html?territory=legacy) usa o mapa e save v7 antigos, com a interface compartilhada atual (não é um snapshot exato da versão 0.6.3).
 
-Os quatro moradores têm rotinas no território, amizades, presentes, encomendas e memórias; a feira abre a cada sete dias e São João acontece no dia 21 do ciclo ficcional. A exploração natural oferece 12 pontos: galhos, pedras, frutos, pesca e observação. Use Mãos e consulte o caderno de campo no diário. Na beta, use o Guia dos Lopes para caminhar até os lugares sem disparar ações, ajuste o ritmo em Configurações e acompanhe a disponibilidade dos recursos no minimapa. O som ambiente é opcional. O save alpha 1/1.1/2/3 v8 é atualizado automaticamente com backup, sem perder a posição do jogador. Consulte [Integração dos Lopes](docs/LOPES_INTEGRACAO.md) para escopo, correspondência de parcelas e limites.
+Os quatro moradores têm rotinas no território, amizades, presentes, encomendas e memórias; a feira abre a cada sete dias e São João acontece no dia 21 do ciclo ficcional. A exploração natural oferece 12 pontos: galhos, pedras, frutos, pesca e observação. Use Mãos e consulte o caderno de campo no diário. Use o Guia dos Lopes para caminhar até os lugares sem disparar ações, ajuste o ritmo em Configurações e acompanhe a disponibilidade dos recursos no minimapa. O som ambiente é opcional. Saves alpha 1/1.1/2 v8 são atualizados com backup, sem perder a posição do jogador; alpha 3 e beta v8 continuam diretamente compatíveis. Saves inválidos não são sobrescritos automaticamente. Consulte [Integração dos Lopes](docs/LOPES_INTEGRACAO.md) para escopo, correspondência de parcelas e limites.
 
 ## Como jogar
 
@@ -41,7 +41,7 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 - E ou Espaço: interagir com o quadrado destacado à frente do personagem. F: tela cheia; M: visão geral.
 - No celular, use os botões de direção e Agir. Clique/toque no mapa para caminhar ou interagir; use a ferramenta correta. Cancele pelo botão ou por movimento manual.
 - Casa: diante da porta, olhe para cima e interaja para entrar. Use a cama para dormir e a saída ao sul para retornar ao sítio.
-- Venda do Seu Zé: na vila, entre pela porta e interaja com o balcão para comprar e vender.
+- Venda do Seu Zé: no núcleo comunitário, entre pela porta e interaja com o balcão para comprar e vender.
 - Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é armazenada na despensa para venda, processamento, presentes ou encomendas.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
 
