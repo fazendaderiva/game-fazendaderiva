@@ -168,6 +168,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     else if(map.kind==="village")village(chunk);
     else{
       for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(x,y);
+      art?.drawBackdrop?.(ctx,map,chunk,T);
       if(map.kind==="farm"||map.layout){
         for(const b of map.buildings??[])if(intersects(b,chunk)){
           if(map.layout&&!Object.hasOwn(map.stations??{},b.type)){if(!art?.drawBuilding?.(ctx,map,b,T))drawBuilding(ctx,b,{tile:T,condition:farm.projects?.condition(s,s.area,b.id)});}
@@ -244,7 +245,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         if(n.kind==="fruit"){rect(x+3,y+8,18,13,"#466d46");rect(x+6,y+5,13,12,"#78a45d");for(const [a,b] of [[8,9],[15,8],[12,15]])rect(x+a,y+b,3,3,"#c18c55");}
       }else{rect(x+8,y+17,8,2,"#9a9d78");}
     }
-    drawCharacter(ctx,pos.x*T,pos.y*T,"player",{face:s.face,step:pos.walking?Math.round(Math.sin(now/35)*2):0});
+    if(!art?.drawActor?.(ctx,map,"player",pos.x*T,pos.y*T,T))drawCharacter(ctx,pos.x*T,pos.y*T,"player",{face:s.face,step:pos.walking?Math.round(Math.sin(now/35)*2):0});
     const phase=reducedMotion?0:now/400;
     // Pequenos detalhes ambientais, sem alterar colisões ou estado persistido.
     if(s.area==="village"){
@@ -274,11 +275,12 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         const point=project(view,(xPos+.5)*T,(yPos+.5)*T);
         if(point.x<-32||point.x>LOGICAL_WIDTH+32||point.y<-32||point.y>LOGICAL_HEIGHT+32)continue;
         if(view.scale<.25){rect(xPos*T,yPos*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
-        drawCharacter(ctx,xPos*T,yPos*T,id,{face:p.face,step:blend<1?Math.round(Math.sin(now/35)*2):0});
-        ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2);
+        if(!art?.drawActor?.(ctx,map,id,xPos*T,yPos*T,T))drawCharacter(ctx,xPos*T,yPos*T,id,{face:p.face,step:blend<1?Math.round(Math.sin(now/35)*2):0});
+        const labelOffset=art?.actorLabelOffset?.(map,id,xPos*T,yPos*T,T)??0;
+        ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2-labelOffset);
         if(!s.friends[id])continue;
         if(s.friends[id].lastTalk===s.day&&farm.orderStatus(s,id)!=="accepted"&&i?.id!==id)continue;
-        const x=xPos*T+12,y=yPos*T-12;
+        const x=xPos*T+12,y=yPos*T-12-labelOffset;
         rect(x-7,y-7,14,9,"#fff0d0");rect(x-2,y+2,4,3,"#fff0d0");
         ctx.fillStyle="#4e573a";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(farm.orderStatus(s,id)==="accepted"?"!":"…",x,y);
       }
