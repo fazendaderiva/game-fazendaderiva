@@ -22,7 +22,10 @@ export function parseSave(text,farm){
     const state=wrapped?raw.state:raw;
     // Importação explícita só aceita o esquema atual; migrações automáticas do
     // navegador continuam no fluxo existente e não confundem erro com save novo.
-    if(state?.version!==farm.fresh().version||!farm.valid(state))return {ok:false,error:"Save inválido ou de outra versão do esquema."};
+    const dictionary=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+    if(!dictionary(state)||!["clock","friends","story","stock","animals","seeds","plots","objects"].every(k=>dictionary(state[k]))||
+       !Object.keys(state.plots).every(k=>/^\d+,\d+$/.test(k)&&k===k.split(",").map(Number).join(",")&&farm.field(...k.split(",").map(Number)))||
+       state.version!==farm.fresh().version||!farm.valid(state))return {ok:false,error:"Save inválido ou de outra versão do esquema."};
     return {ok:true,state};
   }catch{return {ok:false,error:"Não foi possível ler o arquivo de save."};}
 }
