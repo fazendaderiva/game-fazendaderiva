@@ -1,30 +1,32 @@
+import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.7-beta";
 import { createFarm } from "./farm.js?v=0.7-alpha3";
 import { createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.7-alpha3";
-import { createRenderer } from "./renderer.js?v=0.7-alpha3";
-import { createControls } from "./controls.js?v=0.6.3";
+import { createRenderer } from "./renderer.js?v=0.7-beta";
+import { createControls } from "./controls.js?v=0.7-beta";
 import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.3";
-import { createAudio } from "./audio.js?v=0.6.3";
-import { effectFor, effectProgress } from "./effects.js?v=0.6.3";
+import { createAudio } from "./audio.js?v=0.7-beta";
+import { effectFor, effectProgress } from "./effects.js?v=0.7-beta";
 import { drawPortrait } from "./sprites.js?v=0.6.3";
 import { TICK_MS } from "./clock.js?v=0.7-alpha3";
 import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.3";
 import { planClick, stillMatches } from "./navigation.js?v=0.6.3";
-import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7-alpha3";
+import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7-beta";
 import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.6.3";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const experimental=new URLSearchParams(window.location.search).get("territory")==="lopes";
   const farm=experimental?createLopesFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
   $("lopes-notice").hidden=!experimental;$("copy-legacy").hidden=!experimental;
-  if(experimental){$("game-version").textContent=" / 0.7 alpha 3";$("game-subtitle").textContent="Pelos caminhos dos Lopes — prévia funcional";document.title="Fazenda Deriva — Lopes (alpha 3)";$("schema-note").textContent="Save experimental v8. Importa v8 ou converte uma cópia validada de v7. A fazenda estável não é alterada.";}
+  if(experimental){$("game-version").textContent=" / 0.7 beta";$("game-subtitle").textContent="Pelos caminhos dos Lopes — prévia funcional";document.title="Fazenda Deriva — Lopes (beta)";$("schema-note").textContent="Save experimental v8. Importa v8 ou converte uma cópia validada de v7. A fazenda estável não é alterada.";}
   const LEGACY_SAVE="fazendaDeriva:v7",SAVE=experimental?"fazendaDeriva:lopes:alpha1:v8":LEGACY_SAVE,SIXTH="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
   const AUDIO_PREF="fazendaDeriva:audio",TEXT_PREF="fazendaDeriva:instantText",VIEW_PREF="fazendaDeriva:camera",BACKUP=SAVE+":before-import";
   let soundEnabled=false;try{soundEnabled=localStorage.getItem(AUDIO_PREF)==="on";}catch{}
+  const PACE_PREF="fazendaDeriva:walkPace";let pace=readPreference(localStorage,PACE_PREF,"normal",Object.keys(walkPaces));
   const audio=createAudio({enabled:soundEnabled});
   function audioButton(){const b=$("audio-toggle");b.disabled=!audio.supported();b.textContent=!audio.supported()?"Áudio indisponível":audio.isEnabled()?"Som: ligado":"Som: desligado";b.setAttribute("aria-pressed",String(audio.isEnabled()));}
-  function syncAudio(){audio.setEnvironment({rainy:!farm.isRoom(s.area)&&farm.rainy(farm.weatherFor(s.day)),visible:!document.hidden});}
+  function syncAudio(){const ambient=ambientAt(farm,s);audio.setEnvironment({rainy:ambient==="rain",water:experimental&&ambient==="water",visible:!document.hidden});}
   function sound(id){audio.play(id);}
 
   const weatherIcons={sun:"☀️",cloud:"☁️",rain:"🌧️",storm:"⛈️"};
@@ -119,8 +121,15 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     });
   }
   const minimapRenderer=createMinimapRenderer($("minimap"),farm);
+  let guideArea=null,lastNearby=null;
+  function updateGuide(){
+    const section=$("territory-guide"),select=$("guide-destination");section.hidden=!experimental;
+    if(!experimental)return;
+    const place=nearbyPlace(farm,s),label=farm.isRoom(s.area)?"Você está em "+areaName():place?"Próximo de: "+place.name:"Explorando os caminhos dos Lopes";if(label!==lastNearby){$("nearby-place").textContent=label;lastNearby=label;}
+    if(guideArea!==s.area){guideArea=s.area;select.replaceChildren();const groups=new Map();for(const d of destinations(farm,s)){if(!groups.has(d.group)){const g=document.createElement("optgroup");g.label=d.group;groups.set(d.group,g);select.append(g);}const o=document.createElement("option");o.value=d.id;o.textContent=d.name;groups.get(d.group).append(o);}select.disabled=!select.options.length;$("guide-go").disabled=select.disabled;}
+  }
   function updateMinimap(){
-    const m=minimapRenderer.draw(s);
+    const m=minimapRenderer.draw(s);updateGuide();
     $("minimap-position").textContent=areaName()+" · "+s.x+", "+s.y;
     $("minimap").setAttribute("aria-label","Minimapa de "+areaName()+". Você em "+s.x+", "+s.y+". "+m.markers.filter(p=>p.kind!=="player").map(p=>p.name+" ("+p.x+", "+p.y+")").join("; "));
   }
@@ -244,27 +253,28 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
     $("memory-count").textContent=s.story.memories.length+"/"+Object.keys(farm.memories).length;
     $("festival-day").textContent=farm.festivalDay(s.day)?"Festa de São João hoje! Visite a fonte da praça.":"São João em "+farm.daysToFestival(s.day)+" dia(s).";
-    if(experimental){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração e coleta com Mãos.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
+    if(experimental){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração com Mãos. Cinza: conhecido, em renovação ou suspenso.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
     stockRows();socialRows();updateMinimap();
     const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="inventory")inventoryRows();if(active==="festival")festivalRows();
     syncAudio();redraw();
   }
   function selectTool(k){if(locked()||!Object.hasOwn(farm.tools,k))return;cancelRoute();s.tool=k;tell(`Ferramenta: ${farm.tools[k]}.`);sync();save();}
-  function move(face){if(locked())return;const old={x:s.x,y:s.y},area=s.area;if(farm.move(s,face)){if(area!==s.area){arrived();return;}sound("step");motion={...old,start:performance.now()};}else motion=null;redraw();updateMinimap();save();}
+  function move(face){if(locked())return;const old={x:s.x,y:s.y},area=s.area,oldFace=s.face;if(farm.move(s,face)){if(area!==s.area){arrived();return;}sound("step");motion={...old,start:performance.now(),duration:Math.min(130,paceMs(pace)-10)};syncAudio();redraw();updateMinimap();save();}else{motion=null;if(oldFace!==s.face){redraw();save();}}}
   let routeTimer=null,route=null;
-  function cancelRoute(){if(routeTimer!==null)clearInterval(routeTimer);routeTimer=null;route=null;$("cancel-route").disabled=true;}
+  function cancelRoute(){if(routeTimer!==null)clearInterval(routeTimer);routeTimer=null;route=null;$("cancel-route").disabled=true;$("route-progress").textContent="";}
   function routeStep(){
     if(!route||locked()||document.hidden||s.area!==route.area){cancelRoute();return;}
     const step=route.path[0];
     if(step){
       if(farm.blocked(s,step.x,step.y)){cancelRoute();tell("Caminho interrompido. Clique novamente.");return;}
       route.path.shift();move(step.face);
+      if(route?.destination)$("route-progress").textContent=route.destination+" · "+route.path.length+" passos restantes";
       if(!route)return;
       if(s.x!==step.x||s.y!==step.y){cancelRoute();tell("Caminho interrompido.");}
       return;
     }
     const finished=route;cancelRoute();
-    if(!finished.interaction)return;
+    if(!finished.interaction){if(finished.destination)tell("Você chegou perto de "+finished.destination+". Explore e interaja quando quiser.");return;}
     s.face=finished.pose.face;redraw();save();
     if(!stillMatches(farm,s,finished)){tell("O alvo mudou. Clique novamente.");return;}
     if(finished.interaction.kind==="work"&&finished.interaction.tool!==s.tool){tell("Selecione "+farm.tools[finished.interaction.tool]+" para agir.");return;}
@@ -279,8 +289,9 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     route=planClick(farm,s,tile.x,tile.y);
     if(!route){tell("Não há caminho até esse ponto.");return;}
     $("cancel-route").disabled=false;
-    routeStep();if(route)routeTimer=setInterval(routeStep,140);
+    routeStep();if(route)routeTimer=setInterval(routeStep,paceMs(pace));
   });
+  $("guide-go").addEventListener("click",()=>{if(locked()||document.hidden)return;cancelRoute();controls.clear();route=planDestination(farm,s,$("guide-destination").value);if(!route){tell("Não há caminho disponível até esse destino.");return;}$("cancel-route").disabled=false;$("route-progress").textContent=route.destination+" · "+route.path.length+" passos restantes";routeStep();if(route)routeTimer=setInterval(routeStep,paceMs(pace));});
   $("cancel-route").addEventListener("click",()=>{cancelRoute();tell("Caminhada cancelada.");});
   function manualMove(face){cancelRoute();move(face);}
   function act(){
@@ -315,19 +326,20 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   function toggleView(){setView(renderer.getMode()==="follow"?"overview":"follow");}
   $("view-mode").addEventListener("click",toggleView);
   const fullscreen=createFullscreen($("game-shell"),$("fullscreen"),()=>redraw());
-  const controls=createControls({move:manualMove,act,selectTool:index=>selectTool(toolKeys[index]),locked,onFullscreen:()=>fullscreen.toggle(),onView:toggleView});
+  const controls=createControls({move:manualMove,act,selectTool:index=>selectTool(toolKeys[index]),locked,onFullscreen:()=>fullscreen.toggle(),onView:toggleView,stepMs:paceMs(pace)});
   async function setSound(value){audio.setEnabled(value);writePreference(localStorage,AUDIO_PREF,audio.isEnabled()?"on":"off");audioButton();$("settings-sound").checked=audio.isEnabled();syncAudio();if(audio.isEnabled()&&await audio.unlock())sound("confirm");}
   $("audio-toggle").addEventListener("click",()=>void setSound(!audio.isEnabled()));
   function settingsNotice(text){$("settings-message").textContent=text;}
   function settingsRows(){
     $("settings-sound").checked=audio.isEnabled();$("settings-sound").disabled=!audio.supported();
-    $("settings-text").checked=$("npc-instant").checked;$("settings-camera").value=renderer.getMode();
+    $("settings-text").checked=$("npc-instant").checked;$("settings-camera").value=renderer.getMode();$("settings-pace").value=pace;
     $("save-file").value="";settingsNotice("");
   }
   $("settings-open").addEventListener("click",()=>{if(!locked())dialogs.open("settings",settingsRows);});
   $("settings-sound").addEventListener("change",()=>void setSound($("settings-sound").checked));
   $("settings-text").addEventListener("change",()=>setInstant($("settings-text").checked));
   $("settings-camera").addEventListener("change",()=>setView($("settings-camera").value));
+  $("settings-pace").addEventListener("change",()=>{const value=$("settings-pace").value;if(!Object.hasOwn(walkPaces,value))return;cancelRoute();pace=value;controls.setStepMs(paceMs(pace));writePreference(localStorage,PACE_PREF,pace);});
   function downloadBackup(content,name){
     const url=URL.createObjectURL(new Blob([content],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }

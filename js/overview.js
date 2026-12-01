@@ -28,7 +28,7 @@ export function mapMarkers(farm,s){
   if(farm.map(s.area).kind==="farm")for(const p of Object.values(farm.map(s.area).stations??{}))markers.push({x:p.door,y:p.y+p.h,kind:"facility",name:p.name});
   if(s.area===farm.communityArea)for(const p of Object.values(farm.residentPositions(s)))markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
   if(farm.map(s.area).npcSchedules)for(const [r,name] of [[farm.map(s.area).fair,"Feira"],[farm.map(s.area).festival,"Terreiro de São João"]])markers.push({x:r.x,y:r.y,kind:"facility",name});
-  if(farm.nature&&s.area===farm.nature.area)for(const n of farm.nature.nodes)markers.push({x:n.x,y:n.y,kind:"nature",name:n.name});
+  if(farm.nature&&s.area===farm.nature.area)for(const n of farm.nature.nodes)markers.push({x:n.x,y:n.y,kind:"nature",name:n.name,status:farm.nature.status(s,n)});
   markers.push({x:s.x,y:s.y,kind:"player",name:"Você"});
   return markers;
 }
@@ -49,7 +49,7 @@ function drawMinimapBase(canvas,map){
 function drawMinimapMarkers(canvas,map){
   const ctx=canvas.getContext("2d");if(!ctx)return;
   const {scale,ox,oy}=minimapLayout(canvas,map);
-  for(const m of map.markers){ctx.fillStyle={exit:"#ffd77a",npc:"#e99aa4",facility:"#85d7e1",nature:"#d9be74",player:"#ffffff"}[m.kind];const size=Math.max(2,m.kind==="player"?scale*.85:scale*.65);ctx.fillRect(ox+(m.x+.5)*scale-size/2,oy+(m.y+.5)*scale-size/2,size,size);}
+  for(const m of map.markers){ctx.fillStyle=m.kind==="nature"&&["resting","storm","known"].includes(m.status)?"#9ca38f":{exit:"#ffd77a",npc:"#e99aa4",facility:"#85d7e1",nature:"#d9be74",player:"#ffffff"}[m.kind];const size=Math.max(2,m.kind==="player"?scale*.85:scale*.65);ctx.fillRect(ox+(m.x+.5)*scale-size/2,oy+(m.y+.5)*scale-size/2,size,size);}
 }
 
 export function drawMinimap(canvas,map){drawMinimapBase(canvas,map);drawMinimapMarkers(canvas,map);}

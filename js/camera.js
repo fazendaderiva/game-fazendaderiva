@@ -10,6 +10,6 @@ export function cameraView({worldWidth,worldHeight,width,height,x,y,mode="follow
 export function project(view,x,y){return {x:x*view.scale+view.offsetX,y:y*view.scale+view.offsetY};}
 export function motionPosition(state,motion,now,duration=130){
   if(!motion)return {x:state.x,y:state.y,walking:false};
-  const p=clamp((now-motion.start)/duration,0,1);
+  const p=clamp((now-motion.start)/(motion.duration??duration),0,1);
   return {x:motion.x+(state.x-motion.x)*p,y:motion.y+(state.y-motion.y)*p,walking:p<1};
 }
