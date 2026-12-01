@@ -23,7 +23,7 @@ export function addNeighbors(base){
   const zones=p.id==="horta-north"?[{type:"field",regions:[rect(5,12,8,7),rect(19,12,8,7)]}]:[{type:"pasture",regions:[rect(5,12,8,8),rect(19,12,8,8)]}];
   extra.push({id:p.area,name:p.name,kind:"outdoor",layout:"neighbor",producerId:p.id,width,height,base:"grass",spawn:{...fence.gate},
     walkable:fence.walkable,solids:[...fence.fences,building],buildings:[building],
-    layers:[...zones,{type:"path",regions:[rect(14,south?9:2,3,south?15:8),rect(14,9,3,12),rect(12,9,7,2)]},{type:"fence",regions:fence.fences},{type:"building",regions:[building]}],
+    layers:[...zones,{type:"path",regions:[...(south?[rect(14,9,3,15)]:[rect(14,2,3,2),rect(9,3,7,1),rect(8,3,3,7),rect(10,9,6,2)]),rect(14,9,3,12),rect(12,9,7,2)]},{type:"fence",regions:fence.fences},{type:"building",regions:[building]}],
     points:[{id:"market",name:"Ponto de comércio",...p.market},{id:"gate",name:"Porteira · saída para Lopes",...fence.gate,kind:"gate"},{id:"production",name:p.id==="horta-north"?"Canteiros da horta":"Área de pastagem",x:8,y:15}],
     portals:[pair[1]]});
  }
