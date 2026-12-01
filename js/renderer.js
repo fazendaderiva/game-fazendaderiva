@@ -1,13 +1,13 @@
-import { gatePixels } from "./property-map.js?v=0.8.0-alpha.1";
-import { drawTerrainTile } from "./terrain-render.js?v=0.8.0-alpha.1";
-import { drawBuilding } from "./buildings.js?v=0.8.0-alpha.1";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.8.0-alpha.1";
-import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.0-alpha.1";
-import { overlaps } from "./world.js?v=0.8.0-alpha.1";
-import { tileAt } from "./navigation.js?v=0.8.0-alpha.1";
-import { cameraView, project, motionPosition } from "./camera.js?v=0.8.0-alpha.1";
-import { drawCharacter } from "./sprites.js?v=0.8.0-alpha.1";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.0-alpha.1";
+import { gatePixels } from "./property-map.js?v=0.8.0-alpha.2";
+import { drawTerrainTile } from "./terrain-render.js?v=0.8.0-alpha.2";
+import { drawBuilding } from "./buildings.js?v=0.8.0-alpha.2";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.8.0-alpha.2";
+import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.0-alpha.2";
+import { overlaps } from "./world.js?v=0.8.0-alpha.2";
+import { tileAt } from "./navigation.js?v=0.8.0-alpha.2";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.8.0-alpha.2";
+import { drawCharacter } from "./sprites.js?v=0.8.0-alpha.2";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.0-alpha.2";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const T=tile,cache=createChunkCache(48);

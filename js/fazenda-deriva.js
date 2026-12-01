@@ -1,24 +1,24 @@
-import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.8.0-alpha.1";
-import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.8.0-alpha.1";
-import { createFarm } from "./farm.js?v=0.8.0-alpha.1";
-import { createNeighborsFarm,parseNeighborsImport } from "./neighbors-world.js?v=0.8.0-alpha.1";
-import { createRenderer } from "./renderer.js?v=0.8.0-alpha.1";
-import { createControls } from "./controls.js?v=0.8.0-alpha.1";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.8.0-alpha.1";
-import { createAudio } from "./audio.js?v=0.8.0-alpha.1";
-import { effectFor, effectProgress } from "./effects.js?v=0.8.0-alpha.1";
-import { drawPortrait } from "./sprites.js?v=0.8.0-alpha.1";
-import { TICK_MS } from "./clock.js?v=0.8.0-alpha.1";
-import { createConversation, createTypewriter } from "./dialogue.js?v=0.8.0-alpha.1";
-import { planClick, stillMatches } from "./navigation.js?v=0.8.0-alpha.1";
-import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.8.0-alpha.1";
-import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.8.0-alpha.1";
+import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.8.0-alpha.2";
+import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.8.0-alpha.2";
+import { createFarm } from "./farm.js?v=0.8.0-alpha.2";
+import { createNeighborsFarm,parseNeighborsImport } from "./neighbors-world.js?v=0.8.0-alpha.2";
+import { createRenderer } from "./renderer.js?v=0.8.0-alpha.2";
+import { createControls } from "./controls.js?v=0.8.0-alpha.2";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.8.0-alpha.2";
+import { createAudio } from "./audio.js?v=0.8.0-alpha.2";
+import { effectFor, effectProgress } from "./effects.js?v=0.8.0-alpha.2";
+import { drawPortrait } from "./sprites.js?v=0.8.0-alpha.2";
+import { TICK_MS } from "./clock.js?v=0.8.0-alpha.2";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.8.0-alpha.2";
+import { planClick, stillMatches } from "./navigation.js?v=0.8.0-alpha.2";
+import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.8.0-alpha.2";
+import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.8.0-alpha.2";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const isLopes=territoryFromQuery(window.location.search)==="lopes";
   const farm=isLopes?createNeighborsFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
   $("lopes-notice").hidden=!isLopes;$("legacy-notice").hidden=isLopes;$("copy-legacy").hidden=!isLopes;
-  if(!isLopes){$("game-version").textContent=" / modo legado";$("game-subtitle").textContent="Fundamentos do território · mapa 0.6.3";document.title="Fazenda Deriva — modo legado";$("schema-note").textContent="Save legado v7, separado dos Lopes. Importa apenas v7 válido.";}else $("schema-note").textContent="Save v10. Importa v10 e converte cópias validadas de v9/v8/v7. O progresso legado não é alterado."
+  if(!isLopes){$("game-version").textContent=" / modo legado";$("game-subtitle").textContent="Fundamentos do território · mapa 0.6.3";document.title="Fazenda Deriva — modo legado";$("schema-note").textContent="Save legado v7, separado dos Lopes. Importa apenas v7 válido.";}else $("schema-note").textContent="Save v11. Importa v11 e converte cópias validadas de v10/v9/v8/v7. O progresso legado não é alterado."
   const SAVE=isLopes?LOPES_SAVE:LEGACY_SAVE;
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
