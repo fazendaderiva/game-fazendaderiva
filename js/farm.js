@@ -1,9 +1,9 @@
-import { createNature,natureGoods } from "./nature.js?v=0.7-alpha3";
-import { createWorld, contains, tileKey } from "./world.js?v=0.7-alpha2";
-import { worldContent } from "./world-content.js?v=0.6.3";
-import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.7-alpha2";
-import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.7-alpha3";
-import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.7-alpha2";
+import { createNature,natureGoods } from "./nature.js?v=0.7.0";
+import { createWorld, contains, tileKey } from "./world.js?v=0.7.0";
+import { worldContent } from "./world-content.js?v=0.7.0";
+import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.7.0";
+import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.7.0";
+import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.7.0";
 // Fazenda Deriva v0.6.3 — regras independentes da interface.
 export function createFarm(content=worldContent){
   const world=createWorld(content),{width:W,height:H}=world.dimensions("farm"); // compatibilidade de consumidores anteriores
