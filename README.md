@@ -2,11 +2,11 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.6.2 — Preparando o terreno.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.6.3 — Fundamentos do território.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
-Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho). A próxima expansão territorial está em planejamento; a versão jogável continua sendo a 0.6.2.
+Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho). A próxima expansão territorial está em planejamento; a versão jogável continua sendo a 0.6.3.
 
 - [Game Design Document](docs/GAME_DESIGN.md) — identidade, pilares, narrativa e diferenciais.
 - [World Design](docs/WORLD_DESIGN.md) — Lopes, Ermida, Divinópolis e arquitetura territorial.
@@ -34,6 +34,14 @@ Abra http://localhost:8000 no navegador. Também é possível hospedar o jogo no
 - Venda do Seu Zé: na vila, entre pela porta e interaja com o balcão para comprar e vender.
 - Selecione sementes na mochila. Prepare novos espaços com a enxada, plante, regue diariamente e colha com as mãos. A colheita é armazenada na despensa para venda, processamento, presentes ou encomendas.
 - Árvores e pedras bloqueiam a passagem; remova com a ferramenta apropriada.
+
+## O que mudou na 0.6.3
+
+- Registro de mapas com IDs, dimensões, camadas de terreno, geometria de colisões, spawns, entidades e portais validados. Conteúdo legado separado em world-content.js. Fazenda/vila 20×19, interiores 16×15 (mesmas posições jogáveis).
+- Renderização por chunks de 16×16 tiles sob demanda, cache LRU de até 48 superfícies estáticas; visão geral distante usa uma imagem panorâmica simplificada e limitada ao viewport. Minimap e navegação consultam as dimensões da região ativa.
+- Testes de equivalência da malha antiga, portais recíprocos, save v7 e mapa sintético 256×192, incluindo renderer com Canvas simulado. Sem mudança de calendário, economia, NPCs ou geografia jogável.
+- Documentação técnica: [motor territorial](docs/MOTOR_TERRITORIAL.md). Save v7 permanece válido sem migração; geometria dos canteiros e coordenadas acessíveis não foram alteradas. A futura migração de Lopes exigirá plano próprio e testes.
+- Limites: não há streaming de arquivos/chunks externos nem simulação regional agregada ainda. Visão geral distante e minimapa são amostrados. Desempenho real de rasterização e dispositivos móveis depende de teste em navegador.
 
 ## O que mudou na 0.6.2
 
