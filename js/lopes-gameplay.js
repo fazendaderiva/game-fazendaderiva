@@ -1,7 +1,7 @@
 // Primeiro recorte funcional dos Lopes. O mundo estável v7 permanece intacto.
 import { lopesContent } from "./lopes-content.js?v=4";
 import { worldContent } from "./world-content.js?v=0.6.3";
-import { createFarm } from "./farm.js?v=0.7-alpha1";
+import { createFarm } from "./farm.js?v=0.7-alpha1.1";
 import { parseSave } from "./persistence.js?v=0.6.3";
 const rect=(x,y,w,h)=>({x,y,w,h});
 const key=(x,y)=>x+","+y;

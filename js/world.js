@@ -4,8 +4,25 @@ export const contains=(r,x,y)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
 export const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const inside=(m,x,y)=>!!m&&Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<m.width&&y<m.height;
 const faces=["up","right","down","left"];
+// Índice derivado de descritores imutáveis. Até 1 milhão de tiles por mapa;
+// regiões maiores mantêm a consulta geométrica, sem alocação desproporcional.
+export const MAX_INDEX_TILES=1048576;
+function compileMap(m){
+ const size=m.width*m.height;
+ if(size>MAX_INDEX_TILES)return null;
+ const types=[...new Set([m.base,...(m.layers??[]).map(l=>l.type)])];
+ const ids=new Map(types.map((t,i)=>[t,i]));
+ const terrain=new Uint32Array(size),solid=new Uint8Array(size),field=new Uint8Array(size);
+ const paint=(buffer,r,v)=>{for(let y=r.y;y<r.y+r.h;y++)buffer.fill(v,y*m.width+r.x,y*m.width+r.x+r.w);};
+ if(m.walkable){solid.fill(1);for(const r of m.walkable)paint(solid,r,0);}
+ for(const r of m.solids??[])paint(solid,r,1);
+ for(const f of m.fixtures??[])solid[f.y*m.width+f.x]=1;
+ for(const r of m.fields??[])paint(field,r,1);
+ for(const l of m.layers??[])for(const r of l.regions)paint(terrain,r,ids.get(l.type));
+ return {types,terrain,solid,field};
+}
 export function createWorld(descriptors){
-  const maps=new Map(),portalIds=new Set();
+  const maps=new Map(),indices=new Map(),portalIds=new Set();
   for(const raw of descriptors){
     const m=JSON.parse(JSON.stringify(raw));
     if(typeof m.id!=="string"||!m.id||maps.has(m.id)||!Number.isSafeInteger(m.width)||!Number.isSafeInteger(m.height)||m.width<1||m.height<1||m.width>4096||m.height>4096)throw Error("Mapa inválido: "+m.id);
@@ -23,10 +40,10 @@ export function createWorld(descriptors){
     for(const e of [...(m.objects??[]),...(m.initialPlots??[]),...(m.npcReserved??[])])if(!inside(m,e.x,e.y))throw Error("Ponto fora do mapa: "+m.id);
     for(const p of m.initialPlots??[])if(!(m.fields??[]).some(r=>contains(r,p.x,p.y)))throw Error("Canteiro fora de área cultivável: "+m.id);
     for(const key of ["objects","initialPlots"]){const seen=new Set();for(const p of m[key]??[]){const k=tileKey(p.x,p.y);if(seen.has(k))throw Error("Ponto duplicado: "+m.id);seen.add(k);}}
-    maps.set(m.id,m);
+    maps.set(m.id,m);indices.set(m.id,compileMap(m));
   }
   const get=id=>maps.get(id);
-  const staticBlocked=(id,x,y)=>{const m=get(id);return !inside(m,x,y)||!!(m.walkable&&!m.walkable.some(r=>contains(r,x,y)))||(m.solids??[]).some(r=>contains(r,x,y))||(m.fixtures??[]).some(f=>f.x===x&&f.y===y);};
+  const staticBlocked=(id,x,y)=>{const m=get(id);if(!inside(m,x,y))return true;const i=indices.get(id);if(i)return !!i.solid[y*m.width+x];return !!(m.walkable&&!m.walkable.some(r=>contains(r,x,y)))||(m.solids??[]).some(r=>contains(r,x,y))||(m.fixtures??[]).some(f=>f.x===x&&f.y===y);};
   const initialBlocked=(id,x,y)=>staticBlocked(id,x,y)||(get(id)?.objects??[]).some(o=>o.x===x&&o.y===y);
   const allPortals=[];
   for(const m of maps.values()){
@@ -44,11 +61,11 @@ export function createWorld(descriptors){
   return Object.freeze({
     get,ids:()=>[...maps.keys()],dimensions:id=>{const m=get(id);return m?{width:m.width,height:m.height}:null;},
     inside:(id,x,y)=>inside(get(id),x,y),
-    terrain(id,x,y){const m=get(id);if(!inside(m,x,y))return null;let type=m.base;for(const layer of m.layers??[])if(layer.regions.some(r=>contains(r,x,y)))type=layer.type;return type;},
+    terrain(id,x,y){const m=get(id);if(!inside(m,x,y))return null;const i=indices.get(id);if(i)return i.types[i.terrain[y*m.width+x]];let type=m.base;for(const layer of m.layers??[])if(layer.regions.some(r=>contains(r,x,y)))type=layer.type;return type;},
     staticBlocked,
     portals:Object.freeze(allPortals),
     portalAt:(s,face=s.face)=>(get(s.area)?.portals??[]).find(p=>p.x===s.x&&p.y===s.y&&p.face===face),
     blocked(s,x,y){if(staticBlocked(s.area,x,y))return true;const kind=get(s.area).kind;return kind==="farm"&&!!s.objects[tileKey(x,y)]||kind==="village"&&Object.values(s.clock.npcs).some(p=>p.x===x&&p.y===y);},
-    canPlant:(id,x,y)=>inside(get(id),x,y)&&(get(id).fields??[]).some(r=>contains(r,x,y))
+    canPlant(id,x,y){const m=get(id);if(!inside(m,x,y))return false;const i=indices.get(id);return i?!!i.field[y*m.width+x]:(m.fields??[]).some(r=>contains(r,x,y));}
   });
 }

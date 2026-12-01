@@ -1,6 +1,6 @@
-import { createFarm } from "./farm.js?v=0.7-alpha1";
-import { createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.7-alpha1";
-import { createRenderer } from "./renderer.js?v=0.7-alpha1";
+import { createFarm } from "./farm.js?v=0.7-alpha1.1";
+import { createLopesFarm,parseLopesImport } from "./lopes-gameplay.js?v=0.7-alpha1.1";
+import { createRenderer } from "./renderer.js?v=0.7-alpha1.1";
 import { createControls } from "./controls.js?v=0.6.3";
 import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.6.3";
 import { createAudio } from "./audio.js?v=0.6.3";
@@ -9,14 +9,14 @@ import { drawPortrait } from "./sprites.js?v=0.6.3";
 import { TICK_MS } from "./clock.js?v=0.6.3";
 import { createConversation, createTypewriter } from "./dialogue.js?v=0.6.3";
 import { planClick, stillMatches } from "./navigation.js?v=0.6.3";
-import { inventorySlots, journalSummary, mapOverview, drawMinimap } from "./overview.js?v=0.7-alpha1";
+import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7-alpha1.1";
 import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.6.3";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const experimental=new URLSearchParams(window.location.search).get("territory")==="lopes";
   const farm=experimental?createLopesFarm():createFarm(),$=id=>document.getElementById(id),canvas=$("world");
   $("lopes-notice").hidden=!experimental;$("copy-legacy").hidden=!experimental;
-  if(experimental){$("game-version").textContent=" / 0.7 alpha 1";$("game-subtitle").textContent="Pelos caminhos dos Lopes — prévia funcional";document.title="Fazenda Deriva — Lopes (alpha 1)";$("schema-note").textContent="Save experimental v8. Importa v8 ou converte uma cópia validada de v7. A fazenda estável não é alterada.";}
+  if(experimental){$("game-version").textContent=" / 0.7 alpha 1.1";$("game-subtitle").textContent="Pelos caminhos dos Lopes — prévia funcional";document.title="Fazenda Deriva — Lopes (alpha 1.1)";$("schema-note").textContent="Save experimental v8. Importa v8 ou converte uma cópia validada de v7. A fazenda estável não é alterada.";}
   const LEGACY_SAVE="fazendaDeriva:v7",SAVE=experimental?"fazendaDeriva:lopes:alpha1:v8":LEGACY_SAVE,SIXTH="fazendaDeriva:v6",LAST="fazendaDeriva:v5",PREVIOUS="fazendaDeriva:v4",THIRD="fazendaDeriva:v3",SECOND="fazendaDeriva:v2",OLD="meuStardewSaveV2";
   const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
   const renderer=createRenderer({canvas,farm,reducedMotion});
@@ -118,8 +118,9 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
       }
     });
   }
+  const minimapRenderer=createMinimapRenderer($("minimap"),farm);
   function updateMinimap(){
-    const m=mapOverview(farm,s);drawMinimap($("minimap"),m);
+    const m=minimapRenderer.draw(s);
     $("minimap-position").textContent=areaName()+" · "+s.x+", "+s.y;
     $("minimap").setAttribute("aria-label","Minimapa de "+areaName()+". Você em "+s.x+", "+s.y+". "+m.markers.filter(p=>p.kind!=="player").map(p=>p.name+" ("+p.x+", "+p.y+")").join("; "));
   }
@@ -244,7 +245,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     if(experimental){$("fair-day").textContent="Feira: próxima integração";$("festival-day").textContent="Festividades: próxima integração";if(!farm.isRoom(s.area)){$("area-hint").textContent="Fazenda a oeste · Venda e igreja no núcleo";$("travel-hint").textContent="Use as setas ou clique. Casa, venda e igreja têm entrada; galinheiro, cozinha e curral ficam abaixo da horta.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul para os Lopes.";}
     stockRows();socialRows();updateMinimap();
     const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="inventory")inventoryRows();if(active==="festival")festivalRows();
-    syncAudio();renderer.invalidate();redraw();
+    syncAudio();redraw();
   }
   function selectTool(k){if(locked()||!Object.hasOwn(farm.tools,k))return;cancelRoute();s.tool=k;tell(`Ferramenta: ${farm.tools[k]}.`);sync();save();}
   function move(face){if(locked())return;const old={x:s.x,y:s.y},area=s.area;if(farm.move(s,face)){if(area!==s.area){arrived();return;}sound("step");motion={...old,start:performance.now()};}else motion=null;redraw();updateMinimap();save();}

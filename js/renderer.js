@@ -1,8 +1,8 @@
 import { drawTerrainTile } from "./terrain-render.js?v=0.7-alpha1";
 import { drawBuilding } from "./buildings.js?v=4";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.6.3";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.7-alpha1.1";
 import { visibleChunks, createChunkCache } from "./chunks.js?v=0.6.3";
-import { overlaps } from "./world.js?v=0.6.3";
+import { overlaps } from "./world.js?v=0.7-alpha1.1";
 import { tileAt } from "./navigation.js?v=0.6.3";
 import { cameraView, project, motionPosition } from "./camera.js?v=0.6.3";
 import { drawCharacter } from "./sprites.js?v=0.6.3";
@@ -179,11 +179,14 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     }
     return buffer;
   }
-  let lastArea=null,npcFrames={};
+  let lastArea=null,npcFrames={},staticSignature=null;
   function draw(state,motion,now,effect=null){
     if(lastArea!==state.area||s!==state){npcFrames={};lastArea=state.area;}
     if(s!==state||s?.area!==state.area||map?.id!==state.area)dirty=true;
     s=state;map=farm.map(s.area);worldWidth=map.width*T;worldHeight=map.height*T;
+    // Apenas mudanças que afetam a arte estática invalidam os chunks.
+    const nextSignature=JSON.stringify([s.area,farm.calendar(s.day).season,map.kind==="farm"?s.plots:null,map.kind==="farm"?s.objects:null,map.kind==="farm"?s.animals:null,map.kind==="village"?farm.fairDay(s.day):null,map.kind==="village"?farm.festivalDay(s.day):null]);
+    if(nextSignature!==staticSignature){dirty=true;staticSignature=nextSignature;}
     if(dirty){cache.clear();overviewBuffer=null;dirty=false;}
     const pos=motionPosition(s,reducedMotion?null:motion,now);
     view=cameraView({worldWidth,worldHeight,width:canvas.width,height:canvas.height,x:(pos.x+.5)*T,y:(pos.y+.5)*T,mode});
