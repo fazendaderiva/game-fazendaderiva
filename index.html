@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#263b2e">
-<title>Fazenda Deriva — Preparando o terreno</title>
-<link rel="stylesheet" href="css/styles.css?v=0.6.2">
+<title>Fazenda Deriva — Fundamentos do território</title>
+<link rel="stylesheet" href="css/styles.css?v=0.6.3">
 </head>
 <body>
-<header class="masthead"><div><p class="eyebrow">UM CANTINHO NO INTERIOR DE MINAS</p><h1>Fazenda Deriva<span> / 0.6.2</span></h1><p class="subtitle">Preparando o terreno</p></div><div class="seal" aria-hidden="true">☀<small>VIDA NA ROÇA</small></div></header>
+<header class="masthead"><div><p class="eyebrow">UM CANTINHO NO INTERIOR DE MINAS</p><h1>Fazenda Deriva<span> / 0.6.3</span></h1><p class="subtitle">Fundamentos do território</p></div><div class="seal" aria-hidden="true">☀<small>VIDA NA ROÇA</small></div></header>
 <main id="game-shell">
 <div class="game-toolbar"><span class="toolbar-title">Fazenda Deriva</span><div><button id="inventory-open" type="button">Inventário</button><button id="settings-open" type="button">Configurações</button><button id="view-mode" type="button" aria-pressed="false" title="M">Visão geral</button><button id="audio-toggle" type="button" aria-pressed="false">Som: desligado</button><button id="fullscreen" type="button" aria-pressed="false" title="F">Tela cheia</button></div></div>
 <section class="status" aria-label="Estado da fazenda"><div><small>CALENDÁRIO</small><strong>Dia <span id="day">1</span> · <span id="clock">06:00</span></strong><span id="day-period" class="clock-period">Manhã</span></div><div><small>ENERGIA</small><strong><span id="energy">100</span>%</strong><progress id="energy-bar" max="100" value="100" aria-label="Energia"></progress></div><div><small>CARTEIRA</small><strong id="money">R$ 20</strong></div><div><small>MATERIAIS</small><strong><span id="wood">0</span> madeira · <span id="stone">0</span> pedra</strong></div></section>
@@ -34,6 +34,6 @@
 <dialog id="settings" class="game-dialog" aria-labelledby="settings-title"><div class="shop-head"><div><p class="eyebrow">SUA EXPERIÊNCIA</p><h2 id="settings-title">Configurações</h2></div><button data-close-dialog aria-label="Fechar configurações">×</button></div><div class="settings-group"><label><input type="checkbox" id="settings-sound"> Ativar áudio</label><label><input type="checkbox" id="settings-text"> Texto instantâneo</label><label>Câmera <select id="settings-camera"><option value="follow">Seguir jogador</option><option value="overview">Visão geral</option></select></label></div><h3>Progresso e backup</h3><div class="settings-group"><button id="export-save" type="button">Exportar save atual</button><button id="export-previous" type="button">Exportar backup pré-importação</button><label>Importar save (JSON, até 1 MB)<input id="save-file" type="file" accept=".json,application/json"></label></div><p class="small-note">Importação aceita o esquema atual (v7), valida o arquivo e guarda uma cópia do progresso anterior neste navegador antes da substituição.</p><p id="settings-message" role="status" aria-live="polite"></p></dialog>
 </main>
 <noscript>Ative o JavaScript para jogar.</noscript>
-<script type="module" src="js/fazenda-deriva.js?v=0.6.2"></script>
+<script type="module" src="js/fazenda-deriva.js?v=0.6.3"></script>
 </body>
 </html>
