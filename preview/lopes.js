@@ -21,7 +21,7 @@ function manual(face){cancel();if(model.move(face))steps++;render();}
 function toggleView(){renderer.setMode(renderer.mode()==="follow"?"overview":"follow");$("view").textContent=renderer.mode()==="follow"?"Visão geral":"Seguir jogador";render();}
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if($("preview").requestFullscreen)await $("preview").requestFullscreen();else notice("Tela cheia indisponível neste navegador.");}catch{notice("Tela cheia indisponível neste navegador.");}}
 const controls=createControls({move:manual,act:()=>{notice(model.nearest().description);},selectTool:()=>{},locked:()=>document.hidden,onFullscreen:fullscreen,onView:toggleView,stepMs:110});
-canvas.addEventListener("click",e=>{const r=canvas.getBoundingClientRect(),t=renderer.tileAt((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);if(!t)return;const p=model.points.find(p=>p.x===t.x&&p.y===t.y);travel(t.x,t.y,p?.name);});
+canvas.addEventListener("click",e=>{const r=canvas.getBoundingClientRect(),t=renderer.tileAt((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);if(!t)return;const b=model.map.buildings.find(b=>t.x>=b.x&&t.x<b.x+b.w&&t.y>=b.y&&t.y<b.y+b.h);const p=model.points.find(p=>p.x===t.x&&p.y===t.y||b&&(p.id===b.id||b.id==="farm-house"&&p.id==="player-farm"));travel(p?.x??t.x,p?.y??t.y,p?.name);});
 $("view").addEventListener("click",toggleView);$("fullscreen").addEventListener("click",fullscreen);
 $("cancel").addEventListener("click",()=>{cancel();notice("Caminhada cancelada.");render();});
 $("reset").addEventListener("click",()=>{cancel();controls.clear();model.reset();steps=0;notice("Você voltou à Fazenda Deriva.");render();});
