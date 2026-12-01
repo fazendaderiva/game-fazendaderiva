@@ -2,15 +2,24 @@
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 const own=(o,k)=>Object.hasOwn(o,k);
 const dict=o=>!!o&&typeof o==="object"&&!Array.isArray(o);
+const positive=n=>integer(n)&&n>0;
+const processes=p=>Array.isArray(p.process)?p.process:p.process?[p.process]:[];
 export function createProducerNetwork(profiles,world,goods){
  const byId=new Map();
  for(const p of profiles){
   if(!p.id||byId.has(p.id)||world.get(p.area)?.producerId!==p.id||world.staticBlocked(p.area,p.market.x,p.market.y)||!integer(p.cash))throw Error("Produtor inválido: "+p.id);
   for(const [k,n] of Object.entries(p.capacity))if(!own(goods,k)||!integer(n)||n<1||!integer(p.initial[k])||p.initial[k]>n)throw Error("Estoque inválido: "+p.id);
   for(const table of [p.offers,p.requests])for(const [k,n] of Object.entries(table))if(!own(p.capacity,k)||!integer(n)||n<1)throw Error("Preço inválido: "+p.id);
+  if(Object.keys(p.initial).length!==Object.keys(p.capacity).length)throw Error("Estoque inicial inválido: "+p.id);
+  for(const [k,rate] of Object.entries(p.harvest??{}))if(!own(p.capacity,k)||!integer(rate.chuvas)||!integer(rate.seca??rate.chuvas))throw Error("Colheita inválida: "+p.id);
+  for(const r of processes(p))if(!own(p.capacity,r.input)||!own(p.capacity,r.output)||r.input===r.output||!positive(r.cost)||!positive(r.qty)||r.cost>p.capacity[r.input]||r.qty>p.capacity[r.output])throw Error("Processamento inválido: "+p.id);
+  for(const [k,r] of Object.entries(p.outlet??{}))if(!own(p.capacity,k)||!positive(r.qty)||!positive(r.price))throw Error("Demanda inválida: "+p.id);
   byId.set(p.id,p);
  }
- for(const p of profiles)if(p.supply&&(!byId.has(p.supply.from)||!own(p.capacity,p.supply.item)||!own(byId.get(p.supply.from).capacity,p.supply.item)))throw Error("Fornecimento inválido");
+ for(const p of profiles)if(p.supply){
+  const q=p.supply,supplier=byId.get(q.from);
+  if(!supplier||supplier===p||!own(p.capacity,q.item)||!own(supplier.capacity,q.item)||!positive(q.price)||!positive(q.daily)||!positive(q.target)||q.target>p.capacity[q.item])throw Error("Fornecimento inválido: "+p.id);
+ }
  const fresh=day=>({lastDay:day,farms:Object.fromEntries(profiles.map(p=>[p.id,{cash:p.cash,stock:{...p.initial},last:{produced:0,received:0,wholesale:0}}]))});
  function valid(s){
   const n=s.producers;if(!dict(n)||n.lastDay!==s.day||!dict(n.farms)||Object.keys(n.farms).length!==profiles.length)return false;
@@ -30,7 +39,7 @@ export function createProducerNetwork(profiles,world,goods){
    if(!Number.isSafeInteger(supplier.cash+qty*q.price))continue;
    supplier.stock[q.item]-=qty;f.stock[q.item]+=qty;f.cash-=qty*q.price;supplier.cash+=qty*q.price;f.last.received+=qty;
   }
-  for(const p of profiles){if(!p.process)continue;const f=n.farms[p.id],r=p.process;
+  for(const p of profiles)for(const r of processes(p)){const f=n.farms[p.id];
    if(f.stock[r.input]>=r.cost&&p.capacity[r.output]-f.stock[r.output]>=r.qty){f.stock[r.input]-=r.cost;f.stock[r.output]+=r.qty;f.last.produced+=r.qty;}
   }
   // A venda representa demanda regional agregada, uma fronteira explícita da

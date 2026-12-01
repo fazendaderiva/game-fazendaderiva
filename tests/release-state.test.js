@@ -42,7 +42,7 @@ test("armazenamento indisponível suspende gravação nos dois modos",()=>{
 });
 test("release: versão, entradas HTML e cache dos módulos coerentes",()=>{
  const pkg=JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8"));
- assert.equal(pkg.version,"0.8.0-alpha.1");
+ assert.equal(pkg.version,"0.8.0-alpha.2");
  const visited=new Set();
  function check(url){
   if(visited.has(url.href))return;visited.add(url.href);const content=readFileSync(url,"utf8");
@@ -52,6 +52,6 @@ test("release: versão, entradas HTML e cache dos módulos coerentes",()=>{
  }
  for(const p of ["../index.html","../preview/lopes.html"])check(new URL(p,import.meta.url));
  const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
- assert.match(html,/id="game-version"> \/ 0\.8\.0-alpha\.1/);assert.ok(html.includes("?territory=legacy"));
+ assert.match(html,/id="game-version"> \/ 0\.8\.0-alpha\.2/);assert.ok(html.includes("?territory=legacy"));
  assert.ok(visited.size>20);
 });

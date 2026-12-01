@@ -1,6 +1,6 @@
-# Entre vizinhos — produtores independentes (0.8 Alpha 1)
+# Entre vizinhos — produtores independentes (0.8 Alpha 2)
 
-## Recorte jogável
+## Recorte inicial (Alpha 1, histórico)
 
 | Perfil | Mapa | Produção | Oferta ao jogador | Compra do jogador |
 |---|---|---|---|---|
@@ -30,3 +30,19 @@ Save v10 mantém a chave histórica e preserva todo progresso v9. Adiciona apena
 ## Gates e próximos ciclos
 
 Testes: visita e retorno, guia, produção à distância, estoque/caixa, falhas sem mutação, idempotência, 100 dias, migração, cache e renderer simulado. Validar em navegador real o diálogo, porteiras, escala, legibilidade e fluidez. Não há balanceamento empírico nem simulação autônoma completa de comércio regional. Próximos recortes: relações entre produtores, mais perfis, NPCs multiárea, reciprocidade e mutirão coletivo do Centro Social. Só promover a v0.8.0 após beta aprovada.
+
+
+## Alpha 2 — ampliação orientada a dados
+
+| Perfil novo | Mapa | Produção | Oferta | Compra |
+| --- | --- | --- | --- | --- |
+| Horta leste | neighbor-horta-east, 32×26 | milho e capim | milho R$15, capim R$5 | — |
+| Fazenda leiteira norte | neighbor-dairy-north, 32×26 | leite e queijo | leite R$20, queijo R$60 | capim R$4, leite R$16 |
+
+Os acessos aproveitam os pontos existentes nos Lopes: horta leste (86,43), leiteira norte (88,21). As implantações são ficcionais. Os perfis declaram porteira, orientação pública e tipo de zona, sem selecionar geometria pelo ID. O gerador recebe comunidade e perfis; a rede agrega todos os perfis registrados nos mapas. Isso é preparação multicomunidades, não implementação de toda a arquitetura multiterritorial.
+
+A horta leste colhe 4 capins/4 milhos nas chuvas e 2/2 na seca, vende até 2 milhos a R$10. A leiteira norte compra até 4 capins a R$4 da horta leste (alvo 8), converte 2 capins em 3 leites e 2 leites em 1 queijo, vende até 1 queijo a R$40 à demanda regional. Os preços e taxas são provisórios. O motor valida colheita, insumos, processamento e saída antes de simular; mantém compatibilidade com uma etapa única.
+
+Save v11: leitor histórico v10 valida os dois produtores originais antes de acrescentar novos. Caixa, estoque, resumo, dia e demais dados são mantidos; novos produtores começam no dia atual. V7–v9 continuam migráveis sem retroatividade. Backup :before-0.8-alpha2; não reinicializar save corrompido. A chave histórica e o modo legado são mantidos.
+
+Testes de acesso, simulação, processamento sequencial e migrações incluídos. Playtest real e balanceamento ainda necessários. Próximo recorte: relações/reciprocidade e rotinas multiárea, depois mutirão do Centro Social.

@@ -1,17 +1,18 @@
-import { createProducerNetwork } from "./producers.js?v=0.8.0-alpha.1";
-import { createNature,natureGoods } from "./nature.js?v=0.8.0-alpha.1";
-import { createWorld, contains, tileKey } from "./world.js?v=0.8.0-alpha.1";
-import { worldContent } from "./world-content.js?v=0.8.0-alpha.1";
-import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.8.0-alpha.1";
-import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.8.0-alpha.1";
-import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.8.0-alpha.1";
+import { createProducerNetwork } from "./producers.js?v=0.8.0-alpha.2";
+import { createNature,natureGoods } from "./nature.js?v=0.8.0-alpha.2";
+import { createWorld, contains, tileKey } from "./world.js?v=0.8.0-alpha.2";
+import { worldContent } from "./world-content.js?v=0.8.0-alpha.2";
+import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.8.0-alpha.2";
+import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.8.0-alpha.2";
+import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.8.0-alpha.2";
 // Fazenda Deriva v0.6.3 — regras independentes da interface.
 export function createFarm(content=worldContent){
   const world=createWorld(content),{width:W,height:H}=world.dimensions("farm"); // compatibilidade de consumidores anteriores
   const dimensions=area=>world.dimensions(area),map=area=>world.get(area),isRoom=area=>map(area)?.kind==="interior";
   const communityArea=content.find(m=>m.npcSchedules)?.id??"village",communityMap=map(communityArea),routines=communityMap.npcSchedules??schedules;
   const natureNodes=communityMap.natureNodes??[],goods=natureNodes.length?{...baseGoods,...natureGoods}:baseGoods;
-  const producers=communityMap.producerProfiles?createProducerNetwork(communityMap.producerProfiles,world,goods):null;
+  const producerProfiles=content.flatMap(m=>m.producerProfiles??[]);
+  const producers=producerProfiles.length?createProducerNetwork(producerProfiles,world,goods):null;
   const saveVersion=map("farm").saveVersion??7;
   const stations=map("farm").stations,villageBuildings=map("village").buildings;
   const residents={

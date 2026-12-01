@@ -61,3 +61,10 @@ Próximos ciclos planejados: 0.6.2 (UX, navegação e CI), 0.6.3 (motor territor
 - 0.7.2 — Corrige saída da propriedade para leste/nordeste, redesenha entrada comunitária, generaliza perímetro orientável e arte de porteira. Save v9 preservado; adaptação localizada com backup para posições antigas bloqueadas. Testes de orientação, caminho e migração. Sem expansão de conteúdo.
 
 - 0.8.0-alpha.1 — Entre vizinhos: primeira rede produtiva, dois mapas visitáveis, `producers.js` (domínio), `neighbors-content.js` (dados), `neighbors-world.js` (composição/migração); UI reaproveita componentes de comércio; save v10. Atualização diária agregada, sem loops por frame. [Contrato](PRODUTORES.md). Alpha em PR para validação.
+
+
+## Preparação para múltiplas comunidades
+
+Motor e conteúdo devem evoluir separadamente, com registros e IDs estáveis. Novas comunidades devem reutilizar os mesmos contratos de território, produção, narrativa, calendário e persistência. A Alpha 2 inicia esse caminho no domínio produtivo: implantação parametrizada e registro agregado de perfis dos mapas. Não representa uma migração completa do motor nem altera as regras narrativas.
+
+Consolidação incremental após v0.8.0 conforme Roadmap: contratos, tipagem gradual, validação, estado territorial e simulação distante. Preservar execução nativa no navegador, sem exigir build nesta etapa; avaliar mudanças com testes e medidas. A licença open source e diretrizes de contribuição precisam de decisão explícita do autor.

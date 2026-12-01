@@ -106,3 +106,20 @@ Correção de playtest da 0.7.1: porteira a leste na metade norte, acesso comuni
 ### v0.8 Alpha 1 — Rede produtiva inicial
 
 Primeiro recorte de Entre vizinhos: horta norte e fazenda leiteira sul, portais, visitas, estoque/caixa independentes, colheita sazonal, insumos entre produtores, processamento de leite, demanda regional agregada e comércio direto. Save v10, backup e transações validadas. Próximos recortes: ampliar perfis e relações, integrar rotinas multiárea e reciprocidade, primeiro mutirão no Centro Social com contribuição autônoma. Beta de equilíbrio e experiência antes de publicar 0.8.0. [Contrato](PRODUTORES.md).
+
+
+### v0.8 Alpha 2 — rede ampliada
+
+Horta leste e leiteira norte visitáveis, segunda cadeia de abastecimento e processamento em etapas. Perfis parametrizam implantação territorial; registro produtivo agrega descritores de mapas. Save v11 com migração validada do v10, sem retroatividade. Validar em navegador e CI antes de merge.
+
+### Consolidação arquitetônica proposta após v0.8.0
+
+Preservar HTML, CSS, JavaScript modular, Canvas 2D e hospedagem estática. Não adotar engine externa, WebGL ou WebAssembly sem evidência de necessidade.
+
+- 0.8.1 — Raízes do mundo: separar conteúdo e motor, generalizar comunidades, propriedades e personagens; validar com comunidade sintética.
+- 0.8.2 — Fundamentos técnicos: tipagem gradual via JSDoc/verificação estática, contratos, validação de conteúdo, persistência e testes. Avaliar TypeScript incremental sem exigir build para jogar até decisão fundamentada.
+- 0.8.3 — Um mundo vivo: simulação regional e rotinas multiárea, testes sintéticos e medições reais.
+- 0.9.0 — Saberes e memórias: motor narrativo orientado a dados, condições, escolhas e consequências, oralidade e projetos coletivos.
+- 0.10.0 — Além dos Lopes: expansão física para Ermida, validação multicomunidades.
+
+A ordem é proposta, revisável conforme dependências e playtests. Antes de declarar o projeto open source, decidir licença explícita, contribuições e política de recursos de terceiros com o autor. O objetivo é que adicionar comunidade seja predominantemente trabalho de conteúdo e design, sem reimplementar sistemas.
