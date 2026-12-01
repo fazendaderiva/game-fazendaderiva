@@ -37,7 +37,7 @@ test("água bloqueia, pontes liberam e edifícios não podem ser atravessados",(
   if(type==="bridge"){assert.ok(!m.blocked(x,y));bridges++;}
   if(type==="building"){assert.ok(m.blocked(x,y));buildings++;}
  }
- assert.ok(water>0&&bridges>0&&buildings>0);assert.ok(m.pathTo(46,11));assert.equal(m.pathTo(20,12),null);assert.equal(m.pathTo(-1,0),null);
+ assert.ok(water>0&&bridges>0&&buildings>0);assert.ok(m.pathTo(46,11));assert.equal(m.pathTo(20,14),null);assert.equal(m.pathTo(-1,0),null);
  Object.assign(m.state,{x:46,y:67});assert.ok(m.move("up"));assert.ok(m.move("up"));assert.ok(m.move("up"));
 });
 test("renderer de prévia usa chunks, reutiliza cache e alterna panorama",()=>{
