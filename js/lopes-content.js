@@ -60,7 +60,7 @@ export const lopesPoints=[
  point("horta-east","Horta leste",91,53,"Horticultura familiar."),
  point("ranch-east","Rancho leste",100,78,"Criação de cavalos."),
  point("serra","Serra do Divino",13,12,"Vegetação natural e futuro circuito de trilhas.", "nature"),
- point("confluence","Encontro das águas",51,10,"Confluência ficcionalizada do Ribeirão e do Corregozinho.", "nature"),
+ point("confluence","Encontro das águas",48,10,"Confluência ficcionalizada do Ribeirão e do Corregozinho.", "nature"),
  point("spring","Nascente do Corregozinho",76,85,"Área natural; acesso de contemplação.", "nature"),
  point("bridge-river","Ponte do Ribeirão",33,17,"Travessia para o setor da Serra e acesso norte.", "bridge"),
  point("bridge-creek-north","Ponte do Corregozinho — norte",77,25,"Travessia do caminho da escola para Choro.", "bridge"),
@@ -91,7 +91,7 @@ export const lopesContent={
   layer("field",[rect(13,20,12,3),rect(13,29,11,7),rect(85,42,18,6),rect(86,57,8,8),rect(63,34,10,11)]),
   layer("plaza",[rect(35,31,24,15)]),
   layer("sport",[rect(28,27,10,10)]),
-  layer("path",[...lopesRoads.flatMap(r=>road(r.nodes)),...road([[39,6],[39,1]]),...road([[51,10],[55,10],[55,6]]),...road([[62,80],[76,80],[76,85]]),...road([[66,55],[66,45],[66,39]]),...road([[59,25],[68,25]])]),
+  layer("path",[...lopesRoads.flatMap(r=>road(r.nodes)),...road([[39,6],[39,1]]),...road([[33,10],[48,10]],1),...road([[62,80],[76,80],[76,85]]),...road([[66,55],[66,45],[66,39]]),...road([[59,25],[68,25]]),...road([[16,29],[16,28]],1),...road([[26,62],[20,62]]),...road([[26,61],[33,61]]),...road([[62,79],[68,79]]),...road([[91,55],[91,53]],1),...road([[94,78],[100,78]])]),
   layer("water",water),layer("bridge",bridges),layer("building",lopesBuildings)
  ],
  solids:[...waterSolids,...lopesBuildings],buildings:lopesBuildings,points:lopesPoints,portals:[]
