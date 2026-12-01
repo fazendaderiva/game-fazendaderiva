@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.8.0-alpha.4 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.8.0-beta.1 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
@@ -20,7 +20,11 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
-## O que mudou na 0.8 Alpha 4
+## O que mudou na 0.8 Beta 1
+
+Integração das quatro alphas, sem mudança territorial, novos sistemas ou migração de esquema: save v13 permanece. Limites de compra e transação respeitam saldo e capacidade numérica; coleta, receitas, presentes e encomendas não consomem recursos se o resultado não puder ser armazenado. O Guia dos Lopes inclui o mural; o painel de mutirão informa saldo, materiais, metas atendidas e espera pela virada do dia. Conversas indicam quando um excedente pode ser compartilhado; negociação permanece no balcão. Testes de integração, preços, simulação de quatro anos ficcionais e continuidade de save. [Checklist Beta](docs/BETA_08.md). Playtest e medições reais continuam necessários antes do release.
+
+## O que mudou na 0.8 Alpha 4 (histórico)
 
 O primeiro mutirão coletivo recupera o Centro Social dos Lopes. Aproxime-se da fachada pelo acesso ao sul e use E, ou clique junto ao mural (68,37 no mapa ficcional). Acompanhe as duas etapas, ajude com madeira, pedra, R$5 ou trabalho (10% de energia), e veja a participação dos moradores. A comunidade contribui diariamente sem depender do jogador; a fachada passa de fechada a em reparo e restaurada, sem alterar a geografia. O diário acompanha o progresso. Save v13 com backup :before-0.8-alpha4 e leitores históricos. [Contrato de mutirões](docs/MUTIROES.md). O interior e novos usos narrativos ficam para ciclos posteriores; próximo recorte Beta de equilíbrio e experiência.
 

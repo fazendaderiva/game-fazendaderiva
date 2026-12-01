@@ -1,3 +1,4 @@
+import { roomFor, remainingCapacity } from "./quantities.js?v=0.8.0-beta.1";
 // Catálogo, economia e produção animal: regras de domínio sem interface.
 export const crops={milho:{name:"Milho",price:5,sale:12,days:1,color:"#e8b94e"},feijao:{name:"Feijão",price:8,sale:20,days:2,color:"#a7c85e"},tomate:{name:"Tomate",price:12,sale:30,days:2,color:"#d95745"},abobora:{name:"Abóbora",price:25,sale:65,days:3,color:"#e98c38"},mandioca:{name:"Mandioca",price:15,sale:44,days:3,color:"#d7b78b"},cafe:{name:"Café",price:30,sale:38,days:5,regrow:3,color:"#bb473e"}};
 export const livestock={hen:{name:"Galinha",plural:"Galinhas",price:35,feed:"racao",product:"ovo",capacity:6},cow:{name:"Vaca",plural:"Vacas",price:120,feed:"capim",product:"leite",capacity:3}};
@@ -7,7 +8,12 @@ export const spend=(s,n)=>{if(s.energy<n)return false;s.energy-=n;return true;};
 export function createProduction(fairDay,communityArea="village",catalog=goods){
   const quantityOk=n=>Number.isSafeInteger(n)&&n>0;
   function purchasePrice(item){return item==="tonic"?15:Object.hasOwn(crops,item)?crops[item].price:Object.hasOwn(catalog,item)?catalog[item].price:undefined;}
-  function maxBuy(s,item){const cost=purchasePrice(item);return cost===undefined?0:item==="tonic"?Math.min(s.energy<100?1:0,Math.floor(s.money/cost)):Math.floor(s.money/cost);}
+  function maxBuy(s,item){
+    const cost=purchasePrice(item);if(cost===undefined)return 0;
+    if(item==="tonic")return Math.min(s.energy<100?1:0,Math.floor(s.money/cost));
+    const inventory=Object.hasOwn(crops,item)?s.seeds:s.stock;
+    return Math.min(Math.floor(s.money/cost),remainingCapacity(inventory[item]));
+  }
   function buy(s,item,qty=1){
     const cost=purchasePrice(item);
     if(cost===undefined)return "Item desconhecido.";
@@ -15,6 +21,7 @@ export function createProduction(fairDay,communityArea="village",catalog=goods){
     if(!quantityOk(qty)||item==="tonic"&&qty!==1)return "Quantidade inválida.";
     const total=cost*qty;
     if(!Number.isSafeInteger(total)||s.money<total)return "Dinheiro insuficiente.";
+    if(qty>maxBuy(s,item))return "Limite de quantidade atingido.";
     s.money-=total;if(item==="tonic"){s.energy=Math.min(100,s.energy+50);return "Energia recuperada.";}
     if(!Object.hasOwn(crops,item)){s.stock[item]+=qty;return `Comprou ${qty} × ${catalog[item].name}.`;}
     s.seeds[item]+=qty;s.seed=item;s.tool="seed";return `Comprou ${qty} × ${crops[item].name}.`;
@@ -51,6 +58,7 @@ export function createProduction(fairDay,communityArea="village",catalog=goods){
     }
     if(operation==="collect"){
       if(!a.pending)return "Nada para coletar ainda.";
+      if(!roomFor(s.stock[d.product],a.pending))return "Limite da despensa atingido.";
       if(!spend(s,2))return "Energia insuficiente.";
       const n=a.pending;s.stock[d.product]+=n;a.pending=0;return `Coletou ${n} × ${catalog[d.product].name}!`;
     }
@@ -64,6 +72,7 @@ export function createProduction(fairDay,communityArea="village",catalog=goods){
     if(!Object.hasOwn(recipes,item))return "Receita desconhecida.";
     const recipe=recipes[item];
     if(!Object.entries(recipe.ingredients).every(([k,n])=>s.stock[k]>=n))return "Faltam ingredientes.";
+    if(!roomFor(s.stock[item],1))return "Limite da despensa atingido.";
     if(!spend(s,recipe.energy))return "Energia insuficiente.";
     for(const [k,n] of Object.entries(recipe.ingredients))s.stock[k]-=n;
     s.stock[item]++;return `Preparou ${catalog[item].name}!`;

@@ -1,18 +1,18 @@
-import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.8.0-alpha.4";
-import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.8.0-alpha.4";
-import { createFarm } from "./farm.js?v=0.8.0-alpha.4";
-import { createNeighborsFarm,parseNeighborsImport } from "./neighbors-world.js?v=0.8.0-alpha.4";
-import { createRenderer } from "./renderer.js?v=0.8.0-alpha.4";
-import { createControls } from "./controls.js?v=0.8.0-alpha.4";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.8.0-alpha.4";
-import { createAudio } from "./audio.js?v=0.8.0-alpha.4";
-import { effectFor, effectProgress } from "./effects.js?v=0.8.0-alpha.4";
-import { drawPortrait } from "./sprites.js?v=0.8.0-alpha.4";
-import { TICK_MS } from "./clock.js?v=0.8.0-alpha.4";
-import { createConversation, createTypewriter } from "./dialogue.js?v=0.8.0-alpha.4";
-import { planClick, stillMatches } from "./navigation.js?v=0.8.0-alpha.4";
-import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.8.0-alpha.4";
-import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.8.0-alpha.4";
+import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.8.0-beta.1";
+import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.8.0-beta.1";
+import { createFarm } from "./farm.js?v=0.8.0-beta.1";
+import { createNeighborsFarm,parseNeighborsImport } from "./neighbors-world.js?v=0.8.0-beta.1";
+import { createRenderer } from "./renderer.js?v=0.8.0-beta.1";
+import { createControls } from "./controls.js?v=0.8.0-beta.1";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.8.0-beta.1";
+import { createAudio } from "./audio.js?v=0.8.0-beta.1";
+import { effectFor, effectProgress } from "./effects.js?v=0.8.0-beta.1";
+import { drawPortrait } from "./sprites.js?v=0.8.0-beta.1";
+import { TICK_MS } from "./clock.js?v=0.8.0-beta.1";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.8.0-beta.1";
+import { planClick, stillMatches } from "./navigation.js?v=0.8.0-beta.1";
+import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.8.0-beta.1";
+import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.8.0-beta.1";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const isLopes=territoryFromQuery(window.location.search)==="lopes";
@@ -85,12 +85,15 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   function projectRows(){
     const q=farm.projects?.status(s,projectId);if(!q)return;
     $("project-title").textContent=q.name;$("project-intro").textContent=q.description;
-    $("project-status").textContent=q.complete?"Restaurado no dia "+q.completedDay:"Etapa "+(q.index+1)+" de "+q.rows.length+" · "+q.phase+" · o mutirão continua mesmo sem sua ajuda.";
+    $("project-status").textContent=q.complete?"Restaurado no dia "+q.completedDay:"Etapa "+(q.index+1)+" de "+q.rows.length+" · "+q.phase+(q.awaitingDay?" · Metas reunidas. A próxima etapa começa após a virada do dia"+(q.minimumRemaining>1?" (mínimo "+q.minimumRemaining+" dias)":"")+".":" · O mutirão continua mesmo sem sua ajuda.");
     const rows=$("project-rows");rows.replaceChildren();
     for(const phase of q.rows){const section=document.createElement("section"),h=document.createElement("h3");h.textContent=phase.name+(phase.completedDay?" · concluída no dia "+phase.completedDay:"");section.append(h);
       for(const r of phase.resources){const p=document.createElement("p"),bar=document.createElement("progress");p.textContent=r.label+": "+r.total+"/"+r.goal+" · comunidade "+r.community+" · você "+r.player;bar.max=r.goal;bar.value=r.total;bar.setAttribute("aria-label",phase.name+" — "+r.label);section.append(p,bar);}rows.append(section);}
-    const c=$("project-actions");c.replaceChildren();
-    if(!q.complete){for(const a of q.actions)c.append(button(a.id==="labor"?"Trabalhar · 10% energia":a.id==="money"?"Contribuir · R$ 5":"Compartilhar "+a.amount+" "+a.label.toLowerCase(),()=>perform("project",()=>farm.projects.contribute(s,q.id,a.id)),!a.available));}
+    const c=$("project-actions");
+    refreshRegion(c,container=>{if(!q.complete){for(const a of q.actions){
+      const row=document.createElement("div"),info=document.createElement("small"),b=button(a.id==="labor"?"Trabalhar · "+a.cost+"% energia":a.id==="money"?"Contribuir · "+money(a.cost):"Compartilhar "+a.amount+" "+a.label.toLowerCase(),()=>perform("project",()=>farm.projects.contribute(s,q.id,a.id)),!a.available);
+      b.dataset.focus="project:"+a.id;info.textContent=a.reason||("Disponível: "+a.have+(a.id==="labor"?"% energia":""));row.append(b,info);container.append(row);
+    }}else container.textContent="A obra foi concluída. O mural guarda o registro coletivo.";});
     const people=$("project-people");people.replaceChildren();
     for(const p of q.participants){const row=document.createElement("p");row.textContent=p.name+" · "+(p.resources.length?p.resources.map(r=>r.label+": "+r.total).join(" · "):"participação prevista");people.append(row);}
   }
@@ -100,7 +103,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     const f=s.producers.farms[p.id];$("producer-title").textContent=p.name;
     $("producer-intro").textContent=p.role+" · estoque próprio · caixa "+money(f.cash)+" · seu saldo "+money(s.money);
     $("producer-report").textContent="Último ciclo: "+f.last.produced+" produzidos · "+f.last.received+" insumos recebidos de vizinhos · "+f.last.wholesale+" vendidos à demanda regional.";
-    refreshRegion($("producer-items"),c=>{for(const q of farm.producers.atMarket(s,p.id)?farm.producers.quotes(s,p.id):[]){
+    refreshRegion($("producer-items"),c=>{if(!farm.producers.atMarket(s,p.id)){c.textContent="Para negociar produtos, visite o balcão na propriedade.";return;}for(const q of farm.producers.quotes(s,p.id)){
       c.append(tradeRow({id:p.id+":"+q.side+":"+q.item,label:farm.goods[q.item].name,description:q.side==="buy"?q.available+" disponíveis":"Recebe até "+q.available+" no depósito",unitPrice:q.price,max:q.max,verb:q.side==="buy"?"Comprar":"Vender",run:n=>perform("producer",()=>farm.producers.trade(s,p.id,q.side,q.item,n))}));
     }});
     const social=$("producer-social");social.replaceChildren();social.hidden=!farm.neighbors;
@@ -109,6 +112,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
       if(c.local){
         const line=document.createElement("p");line.textContent=c.line;social.append(line,button("Prosear",()=>perform("producer",()=>farm.neighbors.talk(s,p.id)),!c.canTalk));
         for(const item of c.gifts)social.append(button("Compartilhar 1 "+farm.goods[item].name,()=>perform("producer",()=>farm.neighbors.gift(s,p.id,item))));
+        const share=document.createElement("p");share.className="small-note";share.textContent=c.shareReason;social.append(share);
         if(c.canShare)social.append(button("Aceitar excedente · "+farm.goods[c.shareItem].name,()=>perform("producer",()=>farm.neighbors.receive(s,p.id))));
       }
     }
@@ -228,7 +232,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
       if(farm.neighbors){const title=document.createElement("h3");title.textContent="Prosa e ajuda entre vizinhos";network.append(title);for(const d of farm.neighbors.definitions){const pos=farm.neighbors.position(s,d.id),r=s.neighbors.people[d.id],row=document.createElement("p");row.textContent=d.name+" · "+farm.map(pos.area).name+" · vínculo "+r.points+" · encontros à tarde nos dias "+d.visit.days.join(", ")+" do ciclo semanal";network.append(row);if(d.aid){const a=s.neighbors.aid[d.id],aid=document.createElement("p");aid.textContent="Ajuda de "+d.name+" a "+farm.neighbors.position(s,d.aid.to).name+": "+a.total+" "+farm.goods[d.aid.item].name+(a.lastDay?" · última partilha no dia "+a.lastDay:" · ainda sem partilha");network.append(aid);}}}
     }
     const projects=$("journal-projects");projects.replaceChildren();projects.hidden=!farm.projects;
-    if(farm.projects){const h=document.createElement("h3");h.textContent="Mutirões e projetos comunitários";projects.append(h);for(const d of farm.projects.definitions){const q=farm.projects.status(s,d.id),p=document.createElement("p");p.textContent=q.name+" · "+q.phase+(q.complete?" no dia "+q.completedDay:" · "+farm.map(q.area).name+" · procure o mural");projects.append(p);}}
+    if(farm.projects){const h=document.createElement("h3");h.textContent="Mutirões e projetos comunitários";projects.append(h);for(const d of farm.projects.definitions){const q=farm.projects.status(s,d.id),p=document.createElement("p");const phase=q.rows[q.index];p.textContent=q.name+" · "+q.phase+(q.complete?" no dia "+q.completedDay:" · "+farm.map(q.area).name+" · "+phase.resources.filter(r=>r.total===r.goal).length+"/"+phase.resources.length+" metas atendidas"+(q.awaitingDay?" · aguarde a virada do dia":" · procure o mural"));projects.append(p);}}
     const list=$("journal-content");list.replaceChildren();
     $("journal-progress").textContent=s.story.memories.length+" de "+Object.keys(farm.memories).length+" memórias descobertas";
     for(const [id,m] of Object.entries(farm.memories)){

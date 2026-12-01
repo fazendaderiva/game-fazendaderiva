@@ -24,3 +24,8 @@ Após a produção diária, no sétimo dia do ciclo, cada horta pode ajudar a le
 Save v12 acrescenta `neighbors: {lastDay, people, aid}`, sem alterar estado dos produtores v11. Inicializa relações no dia atual, sem ajuda retroativa. Leitor v11 valida antes de migrar; v7–v10 continuam aceitos através dos leitores históricos. Backup `:before-0.8-alpha3`, chave histórica preservada, v12 inválido não recebe reinicialização silenciosa.
 
 Testes automatizados: localização por horário, clique, minimapa, proximidade, partilha e repetição, conservação de recursos, 100 dias, idempotência, migração e corrupção. Playtest real, balanço e arte dos representantes precisam de validação. Próximo recorte: primeiro mutirão do Centro Social, coletivo e independente de pagamento exclusivo pelo jogador.
+
+
+## Beta 1
+
+O diálogo informa o motivo de indisponibilidade do excedente (vínculo, intervalo, reserva ou limite da despensa) e distingue encontro social de negociação no balcão. Regras e save permanecem os mesmos; sem novo deslocamento físico. [Checklist](BETA_08.md).

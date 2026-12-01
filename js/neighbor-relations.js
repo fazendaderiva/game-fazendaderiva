@@ -42,7 +42,8 @@ export function createNeighborRelations(definitions,network,world,goods){
   const local=near(s,p),canGift=local&&r.lastGift!==s.day;
   const gifts=Object.keys(profile.capacity).filter(item=>canGift&&s.stock[item]>0&&f.stock[item]<profile.capacity[item]);
   const canShare=local&&r.points>=3&&(!r.lastShare||s.day-r.lastShare>=7)&&f.stock[d.share.item]>d.share.reserve&&count(s.stock[d.share.item]+1);
-  return {position:p,local,points:r.points,canTalk:local&&r.lastTalk!==s.day,gifts,canShare,shareItem:d.share.item,line:d.line};
+  const shareReason=!local?"Encontre o vizinho para conversar.":r.points<3?"O vínculo ainda está começando.":r.lastShare&&s.day-r.lastShare<7?"Novo excedente possível em "+(7-(s.day-r.lastShare))+" dia(s).":f.stock[d.share.item]<=d.share.reserve?"O estoque está reservado às necessidades da propriedade.":!canShare?"Limite da despensa atingido.":"Há excedente disponível para compartilhar.";
+  return {position:p,local,points:r.points,canTalk:local&&r.lastTalk!==s.day&&count(r.points+1),gifts:gifts.filter(()=>count(r.points+2)),canShare,shareReason,shareItem:d.share.item,line:d.line};
  }
  function talk(s,id){
   const c=context(s,id);if(!c?.local)return "Procure o vizinho no horário de encontro.";

@@ -54,8 +54,15 @@ export function createCommunityProjects(definitions,world){
   });
   const participants=d.contributors.map(a=>({id:a.id,name:a.name,resources:keys.map(k=>({id:k,label:resources[k].label,total:p.phases.reduce((n,r)=>n+r.community[a.id][k],0)})).filter(r=>r.total>0)}));
   const local=near(s,d),phase=complete?null:d.phases[index],r=complete?null:p.phases[index];
-  const actions=complete?[]:keys.map(k=>{const spec=resources[k];return {id:k,label:spec.label,amount:spec.unit,cost:spec.cost,available:local&&phase.goals[k]-sum(r,k)>=spec.unit&&s[spec.source]>=spec.cost&&(k!=="labor"||p.lastWorkDay!==s.day)};});
-  return {id,name:d.name,area:d.area,local,complete,index,condition:complete?"restored":phase.condition,phase:complete?"Restaurado":phase.name,description:complete?d.restored:d.intro,rows,participants,actions,completedDay:complete?p.phases.at(-1).completedDay:0};
+  const actions=complete?[]:keys.map(k=>{
+   const spec=resources[k],remaining=phase.goals[k]-sum(r,k),have=s[spec.source];
+   const reason=!local?"Visite o mural.":remaining<spec.unit?"Meta atendida.":k==="labor"&&p.lastWorkDay===s.day?"Trabalho de hoje registrado.":!count(have)||have<spec.cost?"Recurso insuficiente.":"";
+   return {id:k,label:spec.label,amount:spec.unit,cost:spec.cost,have,remaining,available:!reason,reason};
+  });
+  const elapsed=complete?0:s.day-(index===0?p.startedDay:p.phases[index-1].completedDay);
+  const awaitingDay=!complete&&full(phase,r);
+  const minimumRemaining=complete?0:Math.max(0,phase.minimumDays-elapsed);
+  return {id,name:d.name,area:d.area,local,complete,index,condition:complete?"restored":phase.condition,phase:complete?"Restaurado":phase.name,description:complete?d.restored:d.intro,rows,participants,actions,awaitingDay,minimumRemaining,completedDay:complete?p.phases.at(-1).completedDay:0};
  }
  function interaction(s,x,y){
   const d=[...(byArea.get(s.area)?.values()??[])].find(d=>d.site.x===x&&d.site.y===y);

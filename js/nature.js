@@ -1,3 +1,4 @@
+import { roomFor } from "./quantities.js?v=0.8.0-beta.1";
 // Domínio de exploração: estado compacto por ponto, sem timers ou dependências de Canvas.
 export const natureGoods=Object.freeze({wildFruit:{name:"Frutos silvestres",sale:7},riverFish:{name:"Peixe do ribeirão",sale:16}});
 const faces=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -31,6 +32,8 @@ export function createNature(world,area,nodes,spend,weatherFor){
   const st=status(s,n);if(st==="storm")return {message:"O temporal torna a margem perigosa. Volte em outro dia."};
   if(st==="resting")return {message:"Este ponto está em renovação. Volte em "+(n.cooldown-(s.day-s.nature.taken[id]))+" dia(s)."};
   if(s.tool!=="hand")return {message:n.kind==="fish"?"Selecione Mãos para usar a vara simples da fazenda.":"Selecione Mãos para coletar sem danificar a vegetação."};
+  const current=n.kind==="branch"?s.wood:n.kind==="stone"?s.stone:s.stock[n.kind==="fish"?"riverFish":"wildFruit"];
+  if(!roomFor(current,n.qty))return {message:"Limite de recursos atingido."};
   if(!spend(s,n.energy))return {message:"Energia insuficiente."};
   if(n.kind==="branch")s.wood+=n.qty;else if(n.kind==="stone")s.stone+=n.qty;else s.stock[n.kind==="fish"?"riverFish":"wildFruit"]+=n.qty;
   s.nature.taken[id]=s.day;return {message:n.kind==="fish"?"Pescou "+n.qty+" peixe! Deixe o ponto descansar.":"Coletou "+n.qty+" × "+n.name+". A natureza precisa de tempo para renovar."};

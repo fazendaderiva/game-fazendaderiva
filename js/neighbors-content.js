@@ -1,5 +1,5 @@
 // Nomes e dimensões ficcionais, preservando os setores do croqui aprovado.
-import { rect,propertyConnection,fencedProperty } from "./property-map.js?v=0.8.0-alpha.4";
+import { rect,propertyConnection,fencedProperty } from "./property-map.js?v=0.8.0-beta.1";
 export const alpha1Profiles=[
  {id:"horta-north",area:"neighbor-horta",name:"Horta norte",role:"Horticultura familiar",site:{gate:"north",publicFace:"down",zone:"field",zoneName:"Canteiros da horta"},market:{x:15,y:9},cash:80,
   capacity:{capim:24,tomate:18},initial:{capim:8,tomate:5},offers:{capim:5,tomate:38},requests:{},

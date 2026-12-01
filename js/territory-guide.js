@@ -1,11 +1,12 @@
 // Orientação territorial: projeções do mesmo registro usado pelo motor.
-import { findPath } from "./navigation.js?v=0.8.0-alpha.4";
+import { findPath } from "./navigation.js?v=0.8.0-beta.1";
 export const walkPaces=Object.freeze({relaxed:180,normal:140,quick:110});
 export function paceMs(pace){return Object.hasOwn(walkPaces,pace)?walkPaces[pace]:walkPaces.normal;}
 export function destinations(farm,s){
  if(!farm.map(s.area).layout||farm.isRoom(s.area))return [];
  const map=farm.map(s.area);
- return [...(map.points??[]).map(p=>({...p,group:p.kind==="gate"?"Acessos":p.kind==="exit"?"Saídas futuras":p.kind==="nature"||p.kind==="bridge"?"Paisagem e travessias":"Comunidade e propriedades"})),
+ return [...(farm.projects?.definitions??[]).filter(d=>d.area===s.area).map(d=>({id:"project:"+d.id,name:"Mural · "+d.name,...d.meeting,group:"Projetos comunitários"})),
+ ...(map.points??[]).map(p=>({...p,group:p.kind==="gate"?"Acessos":p.kind==="exit"?"Saídas futuras":p.kind==="nature"||p.kind==="bridge"?"Paisagem e travessias":"Comunidade e propriedades"})),
  ...Object.entries(map.stations??{}).map(([id,b])=>({id:"station:"+id,name:b.name,x:b.door,y:b.y+b.h,group:"Instalações da fazenda"})),
  ...(farm.nature?.area===s.area?farm.nature.nodes:[]).filter(n=>n.kind!=="observe").map(n=>({...n,id:"nature:"+n.id,name:(n.kind==="fish"?"Pesca · ":"Coleta · ")+n.name,group:"Recursos naturais"}))];
 }

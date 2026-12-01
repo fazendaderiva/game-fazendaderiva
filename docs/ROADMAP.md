@@ -12,7 +12,7 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Entregue; CI aprovado |
 | 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Entregue; CI aprovado |
 | 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | 0.7.0 — candidata de lançamento (Beta aprovada pelo autor) |
-| 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Horizonte |
+| 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Beta 1 em revisão |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
 | 0.10.0 | Além dos Lopes | Ermida física, mobilidade regional, festa e conexões | Horizonte |
 | 1.0.0 | Um lugar para chamar de lar | Experiência inicial coesa e estável | Horizonte |
@@ -133,3 +133,8 @@ Representantes dos quatro produtores, encontros agregados por horário nas propr
 ### v0.8 Alpha 4 — De muitas mãos
 
 Primeiro mutirão do Centro Social: etapas e metas orientadas a dados, contribuições materiais/financeiras/trabalho, autonomia diária comunitária, registro individual e fachada com estados de conservação. Save v13 com migrações e backup. O interior e usos narrativos futuros não fazem parte deste recorte. [Mutirões](MUTIROES.md). Próximo: Beta de integração, equilíbrio, UX, estabilidade e revisão de desempenho; release final somente após aceite.
+
+
+### v0.8 Beta 1 — integração e refinamento
+
+Guia e mural integrados, explicações de disponibilidade e progresso, limites de transações e incrementos numéricos, testes de ciclo completo e quatro anos de simulação. Save v13 mantido. Não alterar preços sem evidência de desequilíbrio; verificar fluxo com e sem jogador. [Checklist de aceite](BETA_08.md). Release final depende de CI e playtest pelo autor.
