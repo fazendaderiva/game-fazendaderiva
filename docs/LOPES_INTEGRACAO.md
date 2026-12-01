@@ -61,3 +61,25 @@ Cada ponto guarda apenas o último dia de coleta; disponibilidade é derivada de
 Save v8: adiciona `nature: {taken:{},seen:[]}` e itens `wildFruit`, `riverFish` inicialmente zerados. Validação da versão anterior antes da migração, mesma chave, backup :before-alpha3 antes de gravação automática; preserva posição e relógio da alpha 2. Alpha 1/1.1 também é aceito e passa pela migração de NPCs; v7 só por importação explícita. Estado natural inválido não é descartado silenciosamente. Versão estável não ganha os itens nem sistemas novos.
 
 Testes de acesso, coleta repetida, renovação, tempestade, energia, observação, venda, migração e cache; Canvas/navegador real e balanceamento seguem como gates da beta. Sem mapa novo, ecossistema simulado ou inventário biológico real.
+
+## Beta — refinamento e preparação para lançamento
+
+A beta mantém os 112×88 tiles, 27 POIs, 16 edificações e 12 pontos naturais, o calendário de 28 dias, os quatro moradores e o save v8 da alpha 3, sem migração adicional. A prévia continua separada do save v7 da versão estável.
+
+- Guia dos Lopes: 38 destinos derivados do conteúdo existente (27 POIs, três instalações e oito pontos de coleta/pesca); caminhada automática sem interagir ao chegar. Saídas regionais seguem reservadas, sem transição para outros mapas. O guia mostra a referência mais próxima e passos restantes; em interiores fica indisponível. A rota usa a malha e as colisões existentes; se bloqueada, a caminhada é interrompida e pode ser reiniciada pelo jogador.
+- Ritmos de caminhada: tranquilo 180 ms, normal 140 ms (padrão anterior) e ágil 110 ms por passo; configuração independente do save, controles manuais e rota automática compartilham o intervalo. A interpolação respeita a duração. O relógio mantém sua cadência original, portanto um ritmo mais ágil permite cobrir mais distância no mesmo tempo do jogo. Caminhar não gasta energia.
+- Ambientação: som sintético de água próximo às margens (até dois tiles), chuva prioritária, silêncio ambiente em interiores. Áudio opcional; loops e buffers reutilizados; pausa ao ocultar a página. Feedback visual/sonoro para coleta bem-sucedida. Minimap distingue recursos disponíveis e pontos conhecidos/em renovação/suspensos. Caderno de campo separado da seção de memórias.
+- Desempenho: evita salvar ou redesenhar repetidamente quando o jogador mantém a mesma direção contra um obstáculo; cache territorial, chunks e minimapa preservados. Sem mudança para gravação assíncrona: movimento válido continua salvo imediatamente.
+- Balanceamento: milho rende R$12 por unidade e a semente custa R$5 (margem bruta R$7). Cenário de teto natural em 28 dias, sem deslocamentos nem bônus da feira, é calculado nos testes, respeitando renovação e temporais. Não alteramos preços e rendimentos nesta revisão sem dados de playtest, para evitar desequilibrar a progressão existente. O teto não é previsão de renda diária. Comparar tempo efetivo investido, energia, renda e progressão no jogo real antes de ajustar.
+
+### Checklist de aceite para v0.7.0
+
+- [ ] Testar a jornada de cultivo, colheita, comércio, criação e receitas em navegador real.
+- [ ] Usar guia, clique, teclado e toque; testar os três ritmos, visão geral, interiores e cancelamento de rota.
+- [ ] Jogar uma semana ficcional: amizade, encomenda, feira, pesca, renovação e caderno de campo; verificar se a renda inicial e as distâncias são agradáveis.
+- [ ] Conferir áudio opcional, redução de movimento, foco dos controles, legibilidade em tela pequena e suspensão quando a página perde visibilidade.
+- [ ] Verificar FPS e travamentos com ferramentas do navegador no computador de referência; o CI não mede experiência real.
+- [ ] Exportar e importar v8, recarregar e preservar o save v7 original; definir a mudança do acesso padrão e fallback para a versão antiga antes da publicação.
+- [ ] Corrigir regressões, aprovar CI, documentar critérios de lançamento e atualizar versão/cache na release final.
+
+O CI executa testes de domínio e simulados, incluindo acesso aos 38 destinos, preservação de estado, áudio, interpolação, economia e regressão. Validação visual/sonora real e aceitação do autor continuam necessárias; beta não é v0.7.0 estável.
