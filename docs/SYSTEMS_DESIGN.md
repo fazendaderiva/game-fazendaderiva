@@ -97,3 +97,7 @@ Limites numéricos e disponibilidade são derivados do domínio; transações re
 ### Baseline v0.8.0
 
 Rede de quatro produtores, reciprocidade e projeto comunitário integrados ao calendário diário e save v13. As alphas descritas acima são histórico de implementação. O motor narrativo amplo, viagens contínuas de NPCs e a economia doméstica integral permanecem futuros. [Registro de lançamento](RELEASE_08.md).
+
+## Contratos de evolução narrativa e comunitária
+
+O registro de comunidades v0.8.1 indexa áreas e identidades sem alterar o save. As próximas versões introduzem eventos semânticos, memórias e marcos; efeitos são propostas tipadas, aplicadas pelo domínio de modo idempotente e limitado. Não enviar save integral nem dados pessoais a provedores. A simulação social multiárea permanece futura. Ver [Comunidades](COMUNIDADES.md) e [Narrative Design](NARRATIVE_DESIGN.md).

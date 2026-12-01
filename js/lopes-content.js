@@ -2,7 +2,7 @@
 // croqui cardinal autoral do responsável pelo projeto.
 // Norte para cima, sem escala geográfica. Coordenadas de jogo e distâncias
 // inventadas; nomes e limites particulares não são publicados.
-import { rect,containsTile,maskRegions,strokeRegions,ribbonRegions,organicPatch } from "./terrain-shapes.js?v=0.8.0";
+import { rect,containsTile,maskRegions,strokeRegions,ribbonRegions,organicPatch } from "./terrain-shapes.js?v=0.8.1";
 const layer=(type,regions)=>({type,regions});
 const point=(id,name,x,y,description,kind="place")=>({id,name,x,y,description,kind});
 const W=112,H=88;

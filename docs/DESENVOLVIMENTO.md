@@ -80,3 +80,5 @@ Consolidação incremental após v0.8.0 conforme Roadmap: contratos, tipagem gra
 
 
 - v0.8.0 — Entre vizinhos: promoção da Beta mergeada, sem alteração de regras ou schema v13. Atualização de todos os sufixos de cache, entrada HTML, pacote, docs e teste de abertura sem migração. [Registro de lançamento](RELEASE_08.md). Próxima etapa: v0.8.1, separação de motor e conteúdo. Licença open source segue pendente de decisão explícita.
+
+- 0.8.1 — Raízes do mundo: registro de comunidades, conteúdo de moradores extraído, testes estruturais de segunda comunidade; save v13 preservado. [Contrato](COMUNIDADES.md). A partir daqui, preparar memória narrativa e consequências locais antes de provedores externos. Sem engine adicional, build ou backend obrigatório.

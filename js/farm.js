@@ -1,18 +1,22 @@
-import { roomFor, isCount } from "./quantities.js?v=0.8.0";
-import { createCommunityProjects } from "./community-projects.js?v=0.8.0";
-import { createNeighborRelations } from "./neighbor-relations.js?v=0.8.0";
-import { createProducerNetwork } from "./producers.js?v=0.8.0";
-import { createNature,natureGoods } from "./nature.js?v=0.8.0";
-import { createWorld, contains, tileKey } from "./world.js?v=0.8.0";
-import { worldContent } from "./world-content.js?v=0.8.0";
-import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.8.0";
-import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.8.0";
-import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.8.0";
+import { createCommunityRegistry } from "./communities.js?v=0.8.1";
+import { residentContent } from "./residents-content.js?v=0.8.1";
+import { roomFor, isCount } from "./quantities.js?v=0.8.1";
+import { createCommunityProjects } from "./community-projects.js?v=0.8.1";
+import { createNeighborRelations } from "./neighbor-relations.js?v=0.8.1";
+import { createProducerNetwork } from "./producers.js?v=0.8.1";
+import { createNature,natureGoods } from "./nature.js?v=0.8.1";
+import { createWorld, contains, tileKey } from "./world.js?v=0.8.1";
+import { worldContent } from "./world-content.js?v=0.8.1";
+import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.8.1";
+import { crops, livestock, goods as baseGoods, recipes, spend, createProduction } from "./production.js?v=0.8.1";
+import { rooms, roomBounds, freshStory, validStory, memories, preferences, storyThreshold, festivalDay, daysToFestival, yearOf, remember, canHear, hear, gift, celebrate } from "./story.js?v=0.8.1";
 // Fazenda Deriva v0.6.3 — regras independentes da interface.
 export function createFarm(content=worldContent){
   const world=createWorld(content),{width:W,height:H}=world.dimensions("farm"); // compatibilidade de consumidores anteriores
   const dimensions=area=>world.dimensions(area),map=area=>world.get(area),isRoom=area=>map(area)?.kind==="interior";
-  const communityArea=content.find(m=>m.npcSchedules)?.id??"village",communityMap=map(communityArea),routines=communityMap.npcSchedules??schedules;
+  const communities=createCommunityRegistry(world),primaryCommunity=communities.forArea("farm");
+  // Leitores históricos sem vínculo territorial mantêm o fallback anterior.
+  const communityArea=primaryCommunity?.centerArea??content.find(m=>m.npcSchedules)?.id??"village",communityMap=map(communityArea),routines=communityMap.npcSchedules??schedules;
   const natureNodes=communityMap.natureNodes??[],goods=natureNodes.length?{...baseGoods,...natureGoods}:baseGoods;
   const producerProfiles=content.flatMap(m=>m.producerProfiles??[]);
   const producers=producerProfiles.length?createProducerNetwork(producerProfiles,world,goods):null;
@@ -22,12 +26,7 @@ export function createFarm(content=worldContent){
   const projectDefinitions=content.flatMap(m=>m.communityProjects??[]);
   const projects=projectDefinitions.length?createCommunityProjects(projectDefinitions,world):null;
   const stations=map("farm").stations,villageBuildings=map("village").buildings;
-  const residents={
-    ze:{name:"Seu Zé",role:"Comerciante",x:12,y:6,color:"#b97548",lines:["Bão demais ver ocê por aqui! A venda agora fica na vila.","Quem planta com paciência colhe boas histórias.","Se precisar de sementes, minha venda está logo ali."],order:{item:"milho",qty:2,reward:32}},
-    ana:{name:"Dona Ana",role:"Quitandeira",x:4,y:9,color:"#a95860",lines:["Entra, menino! Hoje a conversa é por conta da casa.","Broa quentinha combina com uma prosa sem pressa.","Receita boa a gente aprende com quem veio antes."],order:{item:"ovo",qty:2,reward:24}},
-    chico:{name:"Chico",role:"Lavrador",x:15,y:12,color:"#647d92",lines:["A terra ensina a gente a esperar.","Na seca é bom guardar água e poupar o braço.","Um cafezinho e uma sombra: não precisa de mais nada."],order:{item:"cafe",qty:1,reward:50}},
-    rosa:{name:"Rosa",role:"Queijeira",x:5,y:12,color:"#8077a0",lines:["Queijo bom começa com cuidado no curral.","A feira é um encontro de sabores e de vizinhos.","Quando fizer queijo, lembra de mim!"],order:{item:"queijo",qty:1,reward:65}}
-  };
+  const residents=structuredClone(communityMap.residents??residentContent);
   const villageBlocked=(x,y)=>world.staticBlocked("village",x,y);
   const villageTerrain=(x,y)=>world.terrain("village",x,y);
   const fairDay=day=>day%7===0;
@@ -220,5 +219,5 @@ export function createFarm(content=worldContent){
     const count=isCount;
     return !!s&&s.version===saveVersion&&validClock(s.clock,(x,y)=>npcSolid(s,x,y))&&(!communityMap.npcSchedules||s.clock.layout==="lopes")&&!!map(s.area)&&!map(s.area).legacyOnly&&(!producers||producers.valid(s))&&(!neighbors||neighbors.valid(s))&&(!projects||projects.valid(s))&&(!nature||nature.valid(s))&&validStory(s,residents)&&!!s.friends&&Object.keys(residents).every(k=>{const f=s.friends[k];return !!f&&count(f.points)&&count(f.lastTalk)&&f.lastTalk<=s.day&&typeof f.accepted==="boolean"&&Number.isInteger(f.completedWeek)&&f.completedWeek>=-1&&f.completedWeek<=week(s.day);})&&count(s.day)&&s.day>0&&count(s.energy)&&s.energy<=100&&count(s.money)&&inside(s.x,s.y,s.area)&&Object.hasOwn(direction,s.face)&&Object.hasOwn(tools,s.tool)&&Object.hasOwn(crops,s.seed)&&!!s.seeds&&Object.keys(crops).every(c=>count(s.seeds[c]))&&count(s.wood)&&count(s.stone)&&typeof s.keepHarvest==="boolean"&&!!s.stock&&Object.keys(goods).every(k=>count(s.stock[k]))&&!!s.animals&&Object.entries(livestock).every(([k,d])=>Array.isArray(s.animals[k])&&s.animals[k].length<=d.capacity&&s.animals[k].every(a=>!!a&&typeof a.fed==="boolean"&&typeof a.cared==="boolean"&&count(a.pending)&&a.pending<=3))&&!!s.plots&&!!s.objects&&Object.entries(s.plots).every(([k,p])=>{const [x,y]=k.split(",").map(Number);return k===key(x,y)&&field(x,y)&&(p===null||!!p&&Object.hasOwn(crops,p.type)&&count(p.age)&&typeof p.wet==="boolean"&&(p.established===undefined||(p.type==="cafe"&&p.established===true)));})&&Object.entries(s.objects).every(([k,o])=>(map("farm").objects??[]).some(a=>key(a.x,a.y)===k&&a.type===o))&&!blocked(s,s.x,s.y);
   }
-  return {W,H,saveVersion,nature,producers,neighbors,projects,communityArea,routines,clockFor,world,map,dimensions,crops,tools,tick,clockLabel,periodLabel,lightAt,period,schedules,residentPositions,portals,rooms,roomBounds,isRoom:area=>map(area)?.kind==="interior",memories,preferences,storyThreshold,festivalDay,daysToFestival,yearOf,remember,canHear,hear:(s,id)=>hear(s,id,communityArea),gift:(s,id,item)=>gift(s,id,item,goods,communityArea),celebrate:(s,item)=>celebrate(s,item,communityArea),interaction,maxBuy,purchasePrice,residents,villageBuildings,villageTerrain,fairDay,week,talk,orderStatus,acceptOrder,deliverOrder,fairPrice,fairSell,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
+  return {W,H,saveVersion,communities,primaryCommunity,nature,producers,neighbors,projects,communityArea,routines,clockFor,world,map,dimensions,crops,tools,tick,clockLabel,periodLabel,lightAt,period,schedules,residentPositions,portals,rooms,roomBounds,isRoom:area=>map(area)?.kind==="interior",memories,preferences,storyThreshold,festivalDay,daysToFestival,yearOf,remember,canHear,hear:(s,id)=>hear(s,id,communityArea),gift:(s,id,item)=>gift(s,id,item,goods,communityArea),celebrate:(s,item)=>celebrate(s,item,communityArea),interaction,maxBuy,purchasePrice,residents,villageBuildings,villageTerrain,fairDay,week,talk,orderStatus,acceptOrder,deliverOrder,fairPrice,fairSell,livestock,goods,recipes,stations,buyAnimal,animalAction,sellGood,craft,calendar,weatherFor,weatherNames,rainy,irrigationCost,field,terrain,building,key,fresh,blocked,move,target,action,sleep,buy,sell,migrate,valid};
 }

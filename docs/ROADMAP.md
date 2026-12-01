@@ -12,9 +12,14 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | 0.6.2 | Preparando o terreno | UX, navegação e qualidade | Entregue; CI aprovado |
 | 0.6.3 | Fundamentos do território | Motor de mapas orientados a dados, dimensões e chunks | Entregue; CI aprovado |
 | 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | 0.7.0 — candidata de lançamento (Beta aprovada pelo autor) |
-| 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | PR de lançamento; Beta mergeada |
+| 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Mergeada (#29) |
+| 0.8.1 | Raízes do mundo | Registro de comunidades e separação do conteúdo residente | Implementação em revisão |
+| 0.8.2 | Fundamentos técnicos | Contratos, validação, persistência e eventos semânticos | Planejado |
+| 0.8.3 | Um mundo vivo | Rotinas multiárea e simulação regional | Planejado |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
-| 0.10.0 | Além dos Lopes | Ermida física, mobilidade regional, festa e conexões | Horizonte |
+| 0.10.0 | Marcas do caminho | Memória episódica, comportamental e relacional; marcos e consequências locais | Horizonte |
+| 0.11.0 | Entre escolhas e consequências | IA opcional e propostas de consequências validadas | Horizonte |
+| 0.12.0 | Além dos Lopes | Ermida física, mobilidade regional, festa e conexões | Horizonte |
 | 1.0.0 | Um lugar para chamar de lar | Experiência inicial coesa e estável | Horizonte |
 
 Divinópolis explorável e ferrovia completa não têm release definida. Referências e serviços remotos podem entrar antes de seus mapas físicos. Festas, cavalos e campeonato podem ser fatiados após seus pré-requisitos; não prometer tudo em uma release. A cada expansão, quantos patches forem necessários.
@@ -72,7 +77,9 @@ Aceite: percursos reais de gameplay medidos, objetivos acessíveis, caminhos leg
 
 - 0.8: primeiro produtor independente e rede comercial pequena; primeiro projeto de mutirão no centro social; depois ampliar perfis e reciprocidade. Depende de transações e simulação agregada.
 - 0.9: escola como arco de memória, acervo com perspectivas, saberes e motor de eventos; decidir calendário de 84 dias após protótipo e migração. Introduzir eventos locais em recortes.
-- 0.10: Ermida com agropecuária, duas rotas e núcleo central; primeiro festival regional em recorte (Santo Antônio), mobilidade gradual; leilão depende de economia e inventário, parque depende de motor de eventos. Campeonato e ferrovia podem vir em ciclos próprios.
+- 0.10: memória e marcos narrativos locais, catálogo de consequências e persistência.
+- 0.11: provedor generativo opcional, gateway seguro, limites e fallback; uma requisição por marco quando possível.
+- 0.12: Ermida com agropecuária, duas rotas e núcleo central; primeiro festival regional em recorte (Santo Antônio), mobilidade gradual; leilão depende de economia e inventário, parque depende de motor de eventos. Campeonato e ferrovia podem vir em ciclos próprios.
 - 1.0: consolidar narrativa, balanceamento, acessibilidade, testes, desempenho, arte e documentação. Não exige implementar todas as ideias do horizonte.
 
 ## 7. Registro de decisões e riscos
@@ -120,7 +127,9 @@ Preservar HTML, CSS, JavaScript modular, Canvas 2D e hospedagem estática. Não 
 - 0.8.2 — Fundamentos técnicos: tipagem gradual via JSDoc/verificação estática, contratos, validação de conteúdo, persistência e testes. Avaliar TypeScript incremental sem exigir build para jogar até decisão fundamentada.
 - 0.8.3 — Um mundo vivo: simulação regional e rotinas multiárea, testes sintéticos e medições reais.
 - 0.9.0 — Saberes e memórias: motor narrativo orientado a dados, condições, escolhas e consequências, oralidade e projetos coletivos.
-- 0.10.0 — Além dos Lopes: expansão física para Ermida, validação multicomunidades.
+- 0.10.0 — Marcas do caminho: memória comportamental, episódica e relacional, marcos narrativos e consequências locais.
+- 0.11.0 — Entre escolhas e consequências: provedor de IA opcional, validação e persistência de efeitos, orçamento e fallback.
+- 0.12.0 — Além dos Lopes: expansão física para Ermida após os gates, validação multicomunidades.
 
 A ordem é proposta, revisável conforme dependências e playtests. Antes de declarar o projeto open source, decidir licença explícita, contribuições e política de recursos de terceiros com o autor. O objetivo é que adicionar comunidade seja predominantemente trabalho de conteúdo e design, sem reimplementar sistemas.
 
@@ -145,3 +154,11 @@ Guia e mural integrados, explicações de disponibilidade e progresso, limites d
 Beta 1 mergeada e CI na main aprovado. A promoção mantém o save v13, mapas e mecânicas, atualiza a identidade da release e registra teste de abertura do save atual sem migração. Publicação após revisão e merge; o aceite técnico automatizado não comprova FPS ou experiência real. [Registro](RELEASE_08.md).
 
 Próximo recorte aprovado no planejamento: v0.8.1 — Raízes do mundo. Inventariar dependências territoriais implícitas, extrair registro de comunidades e conteúdo residente, definir contratos e validar uma segunda comunidade sintética sem duplicar o motor. Preservar save e geografia sempre que possível; separar essa refatoração da release 0.8.0.
+
+## Diretriz: profundidade antes da expansão
+
+Lopes é a comunidade de referência. Amadurecer infraestrutura comum antes de abrir Ermida; uma comunidade sintética valida contratos sem virar conteúdo jogável. Não exigir acabamento de todos os conteúdos nem disponibilidade de IA para expandir. O gate é motor narrativo local funcional, save seguro, regras de consequência determinísticas, integração generativa opcional validada ou desativável, testes de isolamento e medição real. Ver [Narrative Design](NARRATIVE_DESIGN.md) e [Comunidades](COMUNIDADES.md).
+
+### 0.8.1 — primeiro recorte
+
+Registro estático, identidade territorial explícita, conteúdo residente extraído, compatibilidade com a API de domínio e save v13. A segunda comunidade testa estrutura e isolamento do registro; rotinas, economia, natureza e diálogos verdadeiramente multiárea ainda dependem dos próximos ciclos. Não há nova região jogável nem chamadas de IA.
