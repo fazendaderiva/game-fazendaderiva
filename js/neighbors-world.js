@@ -1,9 +1,9 @@
-import { lopesCommunityProjects } from "./community-projects-content.js?v=0.8.0-alpha.4";
-import { lopesNeighborRelations } from "./neighbor-relations-content.js?v=0.8.0-alpha.4";
-import { createFarm } from "./farm.js?v=0.8.0-alpha.4";
-import { propertyWorldContent,createPropertyFarm,parsePropertyImport } from "./property-world.js?v=0.8.0-alpha.4";
-import { addNeighbors,alpha1Profiles } from "./neighbors-content.js?v=0.8.0-alpha.4";
-import { parseSave } from "./persistence.js?v=0.8.0-alpha.4";
+import { lopesCommunityProjects } from "./community-projects-content.js?v=0.8.0-beta.1";
+import { lopesNeighborRelations } from "./neighbor-relations-content.js?v=0.8.0-beta.1";
+import { createFarm } from "./farm.js?v=0.8.0-beta.1";
+import { propertyWorldContent,createPropertyFarm,parsePropertyImport } from "./property-world.js?v=0.8.0-beta.1";
+import { addNeighbors,alpha1Profiles } from "./neighbors-content.js?v=0.8.0-beta.1";
+import { parseSave } from "./persistence.js?v=0.8.0-beta.1";
 export const alpha2Content=addNeighbors(propertyWorldContent);
 export const createAlpha2Farm=()=>createFarm(alpha2Content);
 export const alpha3Content=addNeighbors(propertyWorldContent,{saveVersion:12}).map(m=>m.id==="lopes"?{...m,neighborRelations:lopesNeighborRelations}:m);

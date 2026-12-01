@@ -28,3 +28,8 @@ O contrato pode receber outras construções e projetos em outros mapas, mas nã
 Save v13 acrescenta `communityProjects: {lastDay, projects}`, com início, último trabalho do jogador, registros por fase e participante e dia de conclusão. O leitor v12 valida integralmente antes de migrar; leitores anteriores permanecem encadeados. Inicia no dia atual, sem contribuições retroativas; preserva progresso, economia e vínculos. Backup `:before-0.8-alpha4`, sem mudar chave ou reinicializar silenciosamente saves inválidos.
 
 Testes: interação e navegação, contribuições e débito, rejeição de excessos, autonomia, idempotência, conclusão sem jogador, 100 dias posteriores, migrações, estado visual e caches com Canvas simulado. Playtest de interface, visibilidade, fluidez e balanceamento precisam de validação real. Próximo ciclo: Beta de equilíbrio e experiência.
+
+
+## Beta 1
+
+O Guia dos Lopes inclui o acesso do mural. A interface mostra o saldo disponível e por que ações estão indisponíveis, distingue metas reunidas de mudança de etapa na virada do dia e mantém o histórico. Ações reaproveitam a região de atualização de interface; metas, ritmo e esquema v13 são preservados. [Checklist](BETA_08.md).

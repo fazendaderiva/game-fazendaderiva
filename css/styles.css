@@ -38,3 +38,13 @@ canvas.npc-portrait{display:block;width:64px;height:64px;image-rendering:pixelat
 #territory-guide select{display:block;width:100%;min-height:40px;margin:6px 0;font:inherit;background:#f4ecd8;color:#344b32;border:1px solid #9d9b83;border-radius:5px;padding:6px}#territory-guide label{font-size:12px}#guide-go{width:100%;min-height:38px}#territory-guide[hidden]{display:none}.route-progress{color:#f7e6b9;font-size:11px}.map-legend span:nth-child(5){color:#826323}#journal-nature{padding:10px 0;margin:10px 0;border-top:1px solid #d8cdb3;border-bottom:1px solid #d8cdb3}#journal-nature p{font-size:13px;line-height:1.5;margin:5px 0}
 
 .map-legend span:nth-child(6){color:#646d5c}#guide-destination:focus-visible,#guide-go:focus-visible{outline:2px solid #51784c;outline-offset:2px}
+
+/* Beta: leitura do mural em telas estreitas e ações com explicação contextual. */
+#project-rows{display:grid;gap:12px}
+#project-rows section{border:1px solid var(--line);border-radius:8px;padding:12px}
+#project-rows section p{margin-top:8px;font-size:13px;line-height:1.4}
+#project-rows progress{display:block;width:100%;height:10px;accent-color:var(--green)}
+#project-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+#project-actions>div{display:grid;gap:4px;align-content:start}
+#project-actions small{letter-spacing:0;font-weight:500;font-size:11px;line-height:1.4}
+#producer-social .small-note{flex-basis:100%}

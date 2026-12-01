@@ -56,3 +56,8 @@ As quatro propriedades têm representantes ficcionais e encontros por horário. 
 ## Alpha 4 — mutirão
 
 O primeiro mutirão do Centro Social integra o ciclo diário após produção e reciprocidade. As contribuições de famílias representam aportes externos aos estoques e caixas modelados, sem confundi-los com transações da rede produtiva. O jogador contribui voluntariamente de seus próprios recursos. Save v13 conserva a economia v12. [Mutirões](MUTIROES.md).
+
+
+## Beta 1
+
+Preços e taxas da Alpha 2 mantidos; a compra de produto acabado não pode gerar ganho imediato na feira ou por revenda entre produtores. O limite de compra considera também o caixa máximo do vendedor. Testes de preços e quatro anos ficcionais verificam continuidade de produção, estoques e saldos; isso não substitui balanceamento com jogadores. [Checklist](BETA_08.md).

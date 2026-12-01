@@ -87,3 +87,8 @@ Reciprocidade inicial: partilha voluntária, transferência finita de excedentes
 ### Recorte Alpha 4 — mutirão coletivo
 
 Primeiro projeto no Centro Social: dois estágios, aportes autônomos de famílias, contribuição voluntária de materiais, dinheiro ou trabalho, progresso individual/coletivo e condição visual da construção. Conclusão independe do jogador. Aportes externos às reservas domésticas não alteram caixas/estoques dos produtores. [Contrato](MUTIROES.md). Deliberação narrativa e interior independente são expansões futuras.
+
+
+### Beta 1 — integração de Entre vizinhos
+
+Limites numéricos e disponibilidade são derivados do domínio; transações recusadas não alteram o estado. O guia, a partilha e o mural recebem refinamentos, sem mudar a geografia, parâmetros de produção e o esquema v13. [Checklist Beta](BETA_08.md).

@@ -74,3 +74,6 @@ Consolidação incremental após v0.8.0 conforme Roadmap: contratos, tipagem gra
 
 
 - v0.8 Alpha 4: motor de projetos comunitários e conteúdo de mutirão separados, estado compartilhado, progressão diária idempotente e condição visual derivada. Save v13; renderer usa condição em assinatura estática apenas na área ativa. Não duplicar metas na interface. [Contrato](MUTIROES.md).
+
+
+- v0.8 Beta 1: guarda compartilhada de quantidades inteiras seguras, validação antes de consumir recursos, projeções do domínio para explicar indisponibilidade, manutenção do esquema v13. Regressão sintética de quatro anos não equivale a benchmark de navegador. [Checklist Beta](BETA_08.md).

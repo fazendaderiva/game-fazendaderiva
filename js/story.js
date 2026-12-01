@@ -1,4 +1,5 @@
-import { rooms, roomBounds, roomSpawn, roomPortals } from "./world-content.js?v=0.8.0-alpha.4";
+import { roomFor } from "./quantities.js?v=0.8.0-beta.1";
+import { rooms, roomBounds, roomSpawn, roomPortals } from "./world-content.js?v=0.8.0-beta.1";
 // Conteúdo narrativo e regras puras. Novos capítulos usam os mesmos descritores.
 export const memories={
   letter:{title:"A carta da casa",text:"Quem vier depois de mim, cuide desta terra sem pressa. A roça guarda os nomes de quem plantou, de quem colheu e de quem repartiu a mesa."},
@@ -38,6 +39,7 @@ export function gift(s,id,item,goods,area="village"){
   if(s.story.lastGift[id]===s.day)return "Já entregou um presente hoje.";
   if(s.stock[item]<1)return "Produto indisponível.";
   const points=preferences[id].includes(item)?2:1;
+  if(!roomFor(s.friends[id].points,points))return "Limite de vínculo atingido.";
   s.stock[item]--;s.friends[id].points+=points;s.story.lastGift[id]=s.day;
   return "Presente recebido com carinho! +"+points+" amizade.";
 }
@@ -45,6 +47,7 @@ export function celebrate(s,item,area="village"){
   if(s.area!==area||!festivalDay(s.day))return "A festa acontece no dia 21 de cada ano.";
   if(s.story.festivalYear===yearOf(s.day))return "Você já participou da festa deste ano.";
   if(!["milho","broa"].includes(item)||s.stock[item]<1)return "Traga um milho ou uma broa para a mesa comunitária.";
+  if(!Object.values(s.friends).every(f=>roomFor(f.points,1)))return "Limite de vínculo atingido.";
   s.stock[item]--;s.story.festivalYear=yearOf(s.day);for(const f of Object.values(s.friends))f.points++;
   remember(s,"festa");return "A comunidade agradece! +1 amizade com cada morador e uma nova memória.";
 }

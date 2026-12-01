@@ -60,7 +60,7 @@ export function createProducerNetwork(profiles,world,goods){
  function quotes(s,id){
   const p=byId.get(id);if(!p||!s.producers)return [];
   const f=s.producers.farms[id];
-  return [...Object.entries(p.offers).map(([item,price])=>({item,price,side:"buy",max:Math.min(f.stock[item],Math.floor(s.money/price),Number.MAX_SAFE_INTEGER-s.stock[item]),available:f.stock[item]})),
+  return [...Object.entries(p.offers).map(([item,price])=>({item,price,side:"buy",max:Math.min(f.stock[item],Math.floor(s.money/price),Number.MAX_SAFE_INTEGER-s.stock[item],Math.floor((Number.MAX_SAFE_INTEGER-f.cash)/price)),available:f.stock[item]})),
    ...Object.entries(p.requests).map(([item,price])=>({item,price,side:"sell",max:Math.min(s.stock[item],p.capacity[item]-f.stock[item],Math.floor(f.cash/price),Math.floor((Number.MAX_SAFE_INTEGER-s.money)/price)),available:p.capacity[item]-f.stock[item]}))];
  }
  function trade(s,id,side,item,qty){

@@ -1,5 +1,5 @@
 // Paisagem compartilhada entre a prévia cartográfica e o jogo funcional.
-import { tileNoise } from "./terrain-shapes.js?v=0.8.0-alpha.4";
+import { tileNoise } from "./terrain-shapes.js?v=0.8.0-beta.1";
 export const blockoutColors={grass:"#94ae73",forest:"#527953",riparian:"#668e60",pasture:"#b0bb80",hill:"#82966a",ridge:"#697d57",field:"#b89c63",plaza:"#c5c2ac",sport:"#89a36b",path:"#d9c09a",water:"#659faa",bridge:"#a97c51",building:"#a56c4c",fence:"#9aa77b"};
 export function drawTerrainTile(ctx,map,terrain,x,y,scale=24){
   const type=terrain(x,y),X=x*scale,Y=y*scale,noise=tileNoise(x,y,3);
