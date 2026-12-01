@@ -1,4 +1,4 @@
-import { createWorld, contains, tileKey } from "./world.js?v=0.6.3";
+import { createWorld, contains, tileKey } from "./world.js?v=0.7-alpha1.1";
 import { worldContent } from "./world-content.js?v=0.6.3";
 import { DAWN, initialClock, validClock, advanceClock, clockLabel, periodLabel, lightAt, period, schedules } from "./clock.js?v=0.6.3";
 import { crops, livestock, goods, recipes, spend, createProduction } from "./production.js?v=0.6.3";
