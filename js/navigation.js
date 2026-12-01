@@ -13,7 +13,7 @@ export function findPath(start,goal,blocked,limit=10000){
   }
   return null;
 }
-const same=(a,b)=>a&&b&&a.kind===b.kind&&a.id===b.id&&a.tool===b.tool&&a.x===b.x&&a.y===b.y&&a.direction===b.direction;
+const same=(a,b)=>!!a&&!!b&&a.kind===b.kind&&a.id===b.id&&a.tool===b.tool&&a.x===b.x&&a.y===b.y&&a.direction===b.direction;
 export function planClick(farm,s,x,y){
   if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=farm.W||y>=farm.H)return null;
   const blocked=(a,b)=>farm.blocked(s,a,b);
