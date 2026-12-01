@@ -83,3 +83,15 @@ A beta mantém os 112×88 tiles, 27 POIs, 16 edificações e 12 pontos naturais,
 - [ ] Corrigir regressões, aprovar CI, documentar critérios de lançamento e atualizar versão/cache na release final.
 
 O CI executa testes de domínio e simulados, incluindo acesso aos 38 destinos, preservação de estado, áudio, interpolação, economia e regressão. Validação visual/sonora real e aceitação do autor continuam necessárias; beta não é v0.7.0 estável.
+
+## v0.7.0 — lançamento
+
+Beta aprovada pelo autor. A raiz `index.html` agora abre Lopes por padrão; a URL anterior `?territory=lopes` continua válida. `?territory=legacy` abre o mapa antigo com save v7, usando o código compartilhado atual. A prévia cartográfica fica disponível como histórico, sem save. Nenhum novo mapa, item, regra econômica ou mudança de coordenadas nesta etapa.
+
+Política de abertura em `release-state.js`:
+
+1. Se existir `fazendaDeriva:lopes:alpha1:v8`, validar e manter seu progresso, mesmo se houver save legado. Chave histórica mantida intencionalmente. Alpha 3 e beta não exigem conversão; alpha 1/1.1/2 recebem backup `:before-release` antes da atualização. Se inválido ou se o backup falhar, suspender gravação automática sem recorrer silenciosamente ao legado.
+2. Se não existir v8, validar e converter cópia do v7 existente; preservar `fazendaDeriva:v7`. Sem v7 válido, iniciar novo jogo nos Lopes, mantendo o original antigo. Saves de esquemas mais antigos continuam no fluxo legado; abra esse modo antes de copiar para os Lopes.
+3. Importação e cópia manual permanecem explícitas, com backup. Em caso de save protegido, oferecer exportação do original e proteger a cópia antes de substituição confirmada. Os modos mantêm progressos independentes e não sincronizam alterações. Sem migração reversa de v8 para v7.
+
+A PR de lançamento atualiza package, HTML, documentação e sufixos de cache dos módulos. Testes de armazenamento simulado cobrem primeira abertura, recarga, prioridade, proteção e falha de backup. O autor aprovou a beta; não há relatório detalhado de todos os testes manuais do checklist, nem medição independente de navegador real nesta entrega. A publicação depende do merge da PR. Próximo ciclo de refinamento 0.7.x e expansão 0.8 — Entre vizinhos.
