@@ -10,7 +10,7 @@ const styles=Object.freeze({
 });
 export function effectFor(interaction,{energyBefore,energyAfter,now}){
   if(!interaction||!Number.isFinite(now))return null;
-  const type=interaction.kind==="travel"?"travel":interaction.kind==="work"&&energyAfter<energyBefore?interaction.tool:null;
+  const type=interaction.kind==="travel"?"travel":["work","nature"].includes(interaction.kind)&&energyAfter<energyBefore?interaction.tool:null;
   if(!type||!Object.hasOwn(styles,type))return null;
   return {type,x:interaction.x,y:interaction.y,start:now,...styles[type]};
 }
