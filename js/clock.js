@@ -1,3 +1,4 @@
+import { findPath } from "./navigation.js?v=0.6.2";
 // Relógio e rotinas: domínio puro, sem timers ou dependência de renderização.
 export const DAWN=360, LAST_MINUTE=1430, TICK_MS=5000, TICK_MINUTES=10;
 export const schedules={
@@ -21,16 +22,7 @@ export function validClock(clock,solid){
  const seen=new Set();
  return Object.keys(schedules).every(id=>{const p=clock.npcs[id];if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.y)||solid(p.x,p.y)||!["up","down","left","right"].includes(p.face)||seen.has(p.x+","+p.y))return false;seen.add(p.x+","+p.y);return true;});
 }
-const dirs=[[0,-1,"up"],[1,0,"right"],[0,1,"down"],[-1,0,"left"]];
-function nextStep(start,goal,blocked){
- if(start.x===goal[0]&&start.y===goal[1])return null;
- const q=[{x:start.x,y:start.y,first:null}],seen=new Set([start.x+","+start.y]);
- for(let i=0;i<q.length;i++){
-   const p=q[i];for(const [dx,dy,face] of dirs){const x=p.x+dx,y=p.y+dy,k=x+","+y;if(seen.has(k)||blocked(x,y))continue;
-     seen.add(k);const first=p.first??{x,y,face};if(x===goal[0]&&y===goal[1])return first;q.push({x,y,first});
-   }
- }return null;
-}
+function nextStep(start,goal,blocked){return findPath(start,(x,y)=>x===goal[0]&&y===goal[1],blocked)?.[0]??null;}
 export function advanceClock(s,solid){
  if(s.clock.minute>=LAST_MINUTE)return false;
  s.clock.minute=Math.min(LAST_MINUTE,s.clock.minute+TICK_MINUTES);
