@@ -50,7 +50,7 @@ export function createBlockoutRenderer(canvas,model,{tile=24}={}){
    screen.fillStyle=p.kind==="exit"?"#f0cc78":p.kind==="nature"?"#d5edb3":"#fff3da";screen.fillRect(pos.x-3,pos.y-3,6,6);
    if(mode==="follow"){screen.font="11px system-ui";screen.textAlign="center";const w=screen.measureText(p.name).width;screen.fillStyle="#253b30dc";screen.fillRect(pos.x-w/2-3,pos.y-20,w+6,15);screen.fillStyle="#fff8e7";screen.fillText(p.name,pos.x,pos.y-9);}
   }
-  const pos=project(view,(state.x+.5)*T,(state.y+.5)*T);if(mode==="overview"){screen.fillStyle="#fff";screen.fillRect(pos.x-3,pos.y-3,6,6);}
+  const pos=project(view,(state.x+.5)*T,(state.y+.5)*T);if(mode==="overview"){screen.fillStyle="#fff";screen.fillRect(pos.x-3,pos.y-3,6,6);screen.font="bold 14px system-ui";screen.textAlign="center";screen.fillText("N",canvas.width-16,16);screen.fillRect(canvas.width-17,20,2,16);screen.fillRect(canvas.width-20,23,8,2);}
  }
  return {draw,setMode:v=>{mode=v;},mode:()=>mode,tileAt:(x,y)=>tileAt(view,x,y,T,map.width,map.height),stats:()=>cache.stats()};
 }
