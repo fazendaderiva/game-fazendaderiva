@@ -59,3 +59,5 @@ Próximos ciclos planejados: 0.6.2 (UX, navegação e CI), 0.6.3 (motor territor
 - 0.7.1 — Da porteira para dentro: revisão de escala e circulação, mapa próprio da Fazenda Deriva, portais recíprocos, domínio e renderer por área, save v9 com migração testável. Versão anterior preservada como leitor histórico; modo legado v7 permanece. [Propriedades](PROPRIEDADES.md). Sem nova economia ou progressão nesta revisão.
 
 - 0.7.2 — Corrige saída da propriedade para leste/nordeste, redesenha entrada comunitária, generaliza perímetro orientável e arte de porteira. Save v9 preservado; adaptação localizada com backup para posições antigas bloqueadas. Testes de orientação, caminho e migração. Sem expansão de conteúdo.
+
+- 0.8.0-alpha.1 — Entre vizinhos: primeira rede produtiva, dois mapas visitáveis, `producers.js` (domínio), `neighbors-content.js` (dados), `neighbors-world.js` (composição/migração); UI reaproveita componentes de comércio; save v10. Atualização diária agregada, sem loops por frame. [Contrato](PRODUTORES.md). Alpha em PR para validação.
