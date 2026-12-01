@@ -43,3 +43,9 @@ As versões de refinamento devem consolidar o que já existe antes de ampliar o 
 - 0.5.2 — Identidade visual e experiência sensorial: sprites, efeitos, sons e ambiente.
 - 0.6.0 — Memórias da roça: interiores, presentes, caderno de memórias, histórias e São João.
 - 0.6.1 — Ritmos da vila: relógio, rotinas, diálogo em grafo, interiores e extração do domínio de produção.
+
+## Pré-produção territorial (01/12/2026)
+
+A partir da v0.6.1, decisões de identidade e conteúdo passam a ser registradas no [GDD](GAME_DESIGN.md), [World Design](WORLD_DESIGN.md), [Systems Design](SYSTEMS_DESIGN.md) e [Roadmap](ROADMAP.md). Este documento permanece como referência de normas técnicas; os documentos de design não substituem testes, revisão de arquitetura ou validação de saves.
+
+Próximos ciclos planejados: 0.6.2 (UX, navegação e CI), 0.6.3 (motor territorial) e 0.7.0 (primeiro recorte jogável dos Lopes). Escopos e critérios de aceitação no Roadmap. Mudanças exclusivamente documentais não incrementam a release nem o esquema do save. Dados cartográficos privados não devem ser versionados.
