@@ -1,7 +1,7 @@
 // Primeiro recorte funcional dos Lopes. O mundo estável v7 permanece intacto.
 import { lopesContent } from "./lopes-content.js?v=4";
 import { worldContent } from "./world-content.js?v=0.6.3";
-import { createFarm } from "./farm.js?v=0.7-alpha1.1";
+import { createFarm } from "./farm.js?v=0.7-alpha2";
 import { parseSave } from "./persistence.js?v=0.6.3";
 const rect=(x,y,w,h)=>({x,y,w,h});
 const key=(x,y)=>x+","+y;
@@ -22,8 +22,18 @@ const homePortals=Object.entries(roomEntries).flatMap(([area,p])=>[
  {id:"enter-"+area,area:"farm",...p,face:"up",actionOnly:true,label:"Entrar · "+({home:"Casa da Fazenda Deriva",store:"Venda local",chapel:"Igreja Nossa Senhora da Guia"}[area]),destination:{area,x:10,y:12,face:"up"}},
  {id:"exit-"+area,area,x:10,y:12,face:"down",label:"Voltar aos Lopes",destination:{area:"farm",...p,face:"down"}}
 ]);
+// Âncoras de rotina ficcionais, próximas a caminhos e locais de trabalho.
+export const lopesSchedules={
+ ze:{morning:[39,39],afternoon:[44,39],evening:[39,39]},
+ ana:{morning:[53,41],afternoon:[50,32],evening:[51,42]},
+ chico:{morning:[86,43],afternoon:[65,41],evening:[81,41]},
+ rosa:{morning:[39,62],afternoon:[45,42],evening:[40,60]}
+};
+const eventSchedules={ze:[63,41],ana:[65,41],chico:[68,41],rosa:[62,42]};
+const fair=rect(64,43,4,2),festival=rect(50,31,3,2);
 export const lopesGameplayContent=[
  {...lopesContent,id:"farm",kind:"farm",name:"Lopes",layout:"lopes-alpha1",saveVersion:8,
+  npcSchedules:lopesSchedules,eventSchedules,fair,festival,npcReserved:[...Object.values(roomEntries),...Object.values(stations).map(b=>({x:b.door,y:b.y+b.h})),...lopesContent.points.map(p=>({x:p.x,y:p.y})).filter(p=>!Object.values(lopesSchedules).flatMap(Object.values).some(([x,y])=>x===p.x&&y===p.y))],
   fields,stations,objects:legacy.objects.map(o=>({...point(objectMap[key(o.x,o.y)]),type:o.type})),
   initialPlots:legacy.initialPlots.map(p=>point(plotMap[key(p.x,p.y)])),
   buildings:[...lopesContent.buildings,...stationBuildings],solids:[...lopesContent.solids,...stationBuildings],
@@ -35,6 +45,16 @@ export const lopesGameplayContent=[
  ...worldContent.filter(m=>m.kind==="interior").map(m=>({...m,name:({home:"Casa da Fazenda Deriva",store:"Venda local",chapel:"Igreja Nossa Senhora da Guia"}[m.id]),portals:homePortals.filter(p=>p.area===m.id)}))
 ];
 export const createLopesFarm=()=>createFarm(lopesGameplayContent);
+// Alpha 1/1.1 possuía coordenadas dos moradores da vila antiga, ainda invisíveis.
+const oldContent=lopesGameplayContent.map(m=>{if(m.id!=="farm")return m;const {npcSchedules,eventSchedules,fair,festival,npcReserved,...old}=m;return old;});
+let alpha1;
+function previousFarm(){return alpha1??=createFarm(oldContent);}
+export function upgradeLopesState(old,nextFarm){
+ if(nextFarm.valid(old))return {ok:true,state:old};
+ if(old?.clock?.layout!==undefined||!previousFarm().valid(old))return {ok:false,error:"Save experimental inválido."};
+ const state=JSON.parse(JSON.stringify(old));state.clock=nextFarm.clockFor(state,state.clock.minute);
+ return nextFarm.valid(state)?{ok:true,state,upgraded:true}:{ok:false,error:"Não foi possível reposicionar os moradores."};
+}
 export function convertLopesSave(old,legacyFarm=createFarm(),nextFarm=createLopesFarm()){
  try{
   if(!legacyFarm.valid(old))return {ok:false,error:"Save v7 inválido; nenhuma parcela foi convertida."};
@@ -43,12 +63,14 @@ export function convertLopesSave(old,legacyFarm=createFarm(),nextFarm=createLope
   next.version=8;next.plots=remap(next.plots,plotMap);next.objects=remap(next.objects,objectMap);
   if(next.area==="farm")Object.assign(next,nextFarm.map("farm").spawn,{face:"down"});
   else if(next.area==="village")Object.assign(next,{area:"farm",...roomEntries.store,face:"down"});
+  next.clock=nextFarm.clockFor(next,next.clock.minute);
   if(!nextFarm.valid(next))return {ok:false,error:"A conversão não passou na validação do novo mapa."};
   return {ok:true,state:next};
  }catch(e){return {ok:false,error:"Não foi possível converter o save: "+e.message};}
 }
 export function parseLopesImport(text,nextFarm){
  const current=parseSave(text,nextFarm);if(current.ok)return current;
+ const previous=parseSave(text,previousFarm());if(previous.ok)return upgradeLopesState(previous.state,nextFarm);
  const legacy=parseSave(text,createFarm());
  return legacy.ok?convertLopesSave(legacy.state,createFarm(),nextFarm):current;
 }
