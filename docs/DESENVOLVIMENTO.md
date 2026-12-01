@@ -51,3 +51,5 @@ A partir da v0.6.1, decisões de identidade e conteúdo passam a ser registradas
 Próximos ciclos planejados: 0.6.2 (UX, navegação e CI), 0.6.3 (motor territorial) e 0.7.0 (primeiro recorte jogável dos Lopes). Escopos e critérios de aceitação no Roadmap. Mudanças exclusivamente documentais não incrementam a release nem o esquema do save. Dados cartográficos privados não devem ser versionados.
 
 - 0.6.2 — Preparando o terreno: inventário, diário, configuração, backup v7, navegação compartilhada e minimapa. Save independente e sem mudança de esquema. Novos módulos navigation.js, overview.js e persistence.js. Próximo ciclo: motor territorial (0.6.3).
+
+- 0.6.3 — Fundamentos do território: [motor territorial](MOTOR_TERRITORIAL.md), registro de conteúdo, chunks de renderização e cache limitado. Coordenadas jogáveis preservadas, save v7 mantido. Antes de integrar Lopes, validar em navegador real e documentar migração do layout.
