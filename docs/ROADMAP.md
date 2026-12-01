@@ -98,3 +98,7 @@ Ver [GDD](GAME_DESIGN.md), [World Design](WORLD_DESIGN.md), [Systems Design](SYS
 ### 0.7.1 — Da porteira para dentro
 
 Revisão de layout após aceite da v0.7.0: propriedade inicial em mapa próprio, porteira e limites físicos, faixa pública junto à escola/Choro desocupada, guia local e migração v9. A v0.8 deverá aproveitar o contrato de acesso e evoluir o estado por propriedade, em vez de duplicar a lógica da fazenda. [Critérios](PROPRIEDADES.md). PR de revisão antes de merge; playtest real ainda necessário.
+
+### 0.7.2 — Acesso nordeste
+
+Correção de playtest da 0.7.1: porteira a leste na metade norte, acesso comunitário alinhado à estrada secundária, sem ramal antigo; perímetro reutilizável nos quatro lados. Preserve cultivos, instalações, saves e geografia restante. Conferir aparência e circulação antes da v0.8.

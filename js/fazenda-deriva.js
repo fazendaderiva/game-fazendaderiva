@@ -1,18 +1,18 @@
-import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.7.1";
-import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.7.1";
-import { createFarm } from "./farm.js?v=0.7.1";
-import { createPropertyFarm,parsePropertyImport } from "./property-world.js?v=0.7.1";
-import { createRenderer } from "./renderer.js?v=0.7.1";
-import { createControls } from "./controls.js?v=0.7.1";
-import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.7.1";
-import { createAudio } from "./audio.js?v=0.7.1";
-import { effectFor, effectProgress } from "./effects.js?v=0.7.1";
-import { drawPortrait } from "./sprites.js?v=0.7.1";
-import { TICK_MS } from "./clock.js?v=0.7.1";
-import { createConversation, createTypewriter } from "./dialogue.js?v=0.7.1";
-import { planClick, stillMatches } from "./navigation.js?v=0.7.1";
-import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7.1";
-import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.7.1";
+import { LEGACY_SAVE,LOPES_SAVE,territoryFromQuery,loadLopesRelease,loadLegacyRelease } from "./release-state.js?v=0.7.2";
+import { destinations,planDestination,nearbyPlace,ambientAt,paceMs,walkPaces } from "./territory-guide.js?v=0.7.2";
+import { createFarm } from "./farm.js?v=0.7.2";
+import { createPropertyFarm,parsePropertyImport } from "./property-world.js?v=0.7.2";
+import { createRenderer } from "./renderer.js?v=0.7.2";
+import { createControls } from "./controls.js?v=0.7.2";
+import { button, money, tradeRow, refreshRegion, createDialogs, createFullscreen } from "./ui.js?v=0.7.2";
+import { createAudio } from "./audio.js?v=0.7.2";
+import { effectFor, effectProgress } from "./effects.js?v=0.7.2";
+import { drawPortrait } from "./sprites.js?v=0.7.2";
+import { TICK_MS } from "./clock.js?v=0.7.2";
+import { createConversation, createTypewriter } from "./dialogue.js?v=0.7.2";
+import { planClick, stillMatches } from "./navigation.js?v=0.7.2";
+import { inventorySlots, journalSummary, createMinimapRenderer } from "./overview.js?v=0.7.2";
+import { exportSave, parseSave, commitImport, readPreference, writePreference, MAX_BACKUP_BYTES } from "./persistence.js?v=0.7.2";
 // Orquestração, controles e persistência da Fazenda Deriva.
 (function boot(){
   const isLopes=territoryFromQuery(window.location.search)==="lopes";
@@ -251,7 +251,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     $("fair-day").textContent=farm.fairDay(s.day)?"Feira aberta hoje!":"Próxima feira em "+(7-s.day%7)+" dia(s).";
     $("memory-count").textContent=s.story.memories.length+"/"+Object.keys(farm.memories).length;
     $("festival-day").textContent=farm.festivalDay(s.day)?"Festa de São João hoje! Visite a fonte da praça.":"São João em "+farm.daysToFestival(s.day)+" dia(s).";
-    if(isLopes){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(s.area==="farm"){$("area-hint").textContent="Fazenda Deriva · porteira ao sul";$("travel-hint").textContent="Cultive e cuide dos animais. Siga o caminho até a porteira ao sul e use E para ir aos Lopes.";}else if(!farm.isRoom(s.area)){$("area-hint").textContent="Porteira da Fazenda a oeste · núcleo comunitário ao centro";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração com Mãos. Cinza: conhecido, em renovação ou suspenso. Use E na porteira para entrar na Fazenda Deriva.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul.";}
+    if(isLopes){if(farm.festivalDay(s.day))$("festival-day").textContent="Festa de São João hoje! Visite o terreiro da igreja.";if(s.area==="farm"){$("area-hint").textContent="Fazenda Deriva · porteira a nordeste";$("travel-hint").textContent="Cultive e cuide dos animais. Siga o caminho até a porteira no lado leste, mais ao norte, e use E olhando para a direita.";}else if(!farm.isRoom(s.area)){$("area-hint").textContent="Porteira da Fazenda a oeste · núcleo comunitário ao centro";$("travel-hint").textContent="Converse com os moradores. Feira perto do Centro Social; São João no terreiro. Pontos dourados no minimapa: exploração com Mãos. Cinza: conhecido, em renovação ou suspenso. Use E na porteira, olhando para a esquerda, para entrar na Fazenda Deriva.";}else $("travel-hint").textContent="Explore os móveis com E. Saia pela porta ao sul.";}
     stockRows();socialRows();updateMinimap();
     const active=dialogs.active();if(active==="shop"){buyRows();marketRows("shop-stock");}if(active==="station")renderStation();if(active==="npc")renderNpc();if(active==="fair")marketRows("fair-stock",true);if(active==="journal")journalRows();if(active==="inventory")inventoryRows();if(active==="festival")festivalRows();
     syncAudio();redraw();
