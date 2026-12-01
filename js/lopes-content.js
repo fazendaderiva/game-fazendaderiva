@@ -96,7 +96,7 @@ const hills=[...patch(73,82,23,9,9),...patch(99,80,16,11,10)];
 const ridge=[...patch(76,85,13,6,11),...patch(99,84,8,5,12)];
 const forest=[...patch(8,4,10,6,13),...patch(14,53,8,10,14),...patch(61,83,10,7,15),...patch(91,75,13,6,16)];
 export const lopesContent={
- id:"lopes-blockout",name:"Lopes — estudo territorial 03",kind:"outdoor",width:W,height:H,spawn:{x:17,y:22},base:"grass",
+ id:"lopes-blockout",name:"Lopes — estudo territorial 04",kind:"outdoor",width:W,height:H,spawn:{x:17,y:22},base:"grass",
  crossroads,communityGround,
  layers:[
   layer("pasture",pasture),
