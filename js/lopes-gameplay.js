@@ -27,7 +27,7 @@ export const lopesSchedules={
  ze:{morning:[39,39],afternoon:[44,39],evening:[39,39]},
  ana:{morning:[53,41],afternoon:[49,32],evening:[51,42]},
  chico:{morning:[85,43],afternoon:[65,41],evening:[81,41]},
- rosa:{morning:[38,62],afternoon:[45,42],evening:[40,60]}
+ rosa:{morning:[38,62],afternoon:[45,42],evening:[45,59]}
 };
 const eventSchedules={ze:[63,41],ana:[65,41],chico:[68,41],rosa:[62,42]};
 const fair=rect(64,43,4,2),festival=rect(50,31,3,2);
@@ -39,8 +39,7 @@ export const lopesGameplayContent=[
   buildings:[...lopesContent.buildings,...stationBuildings],solids:[...lopesContent.solids,...stationBuildings],
   layers:[...lopesContent.layers,{type:"path",regions:[rect(12,37,10,1),rect(17,33,1,5),rect(17,37,1,5)]},{type:"building",regions:stationBuildings}],
   portals:homePortals.filter(p=>p.area==="farm")},
- // Mantém o descritor da vila somente para o relógio legado e validação das
- // coordenadas dos NPCs. Não há portal nem área jogável acessível para ela.
+ // Descritor legado apenas para migração de saves alpha 1. Não há portal jogável.
  {...worldContent.find(m=>m.id==="village"),legacyOnly:true,portals:[]},
  ...worldContent.filter(m=>m.kind==="interior").map(m=>({...m,name:({home:"Casa da Fazenda Deriva",store:"Venda local",chapel:"Igreja Nossa Senhora da Guia"}[m.id]),portals:homePortals.filter(p=>p.area===m.id)}))
 ];
