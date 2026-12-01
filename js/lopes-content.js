@@ -1,27 +1,20 @@
-// Blockout 02: croqui cardinal autoral do responsável pelo projeto.
+// Blockout 03: paisagem orgânica sobre o Blockout 02 aprovado.
+// croqui cardinal autoral do responsável pelo projeto.
 // Norte para cima, sem escala geográfica. Coordenadas de jogo e distâncias
 // inventadas; nomes e limites particulares não são publicados.
-const rect=(x,y,w,h)=>({x,y,w,h});
+import { rect,containsTile,maskRegions,strokeRegions,ribbonRegions,organicPatch } from "./terrain-shapes.js?v=3";
 const layer=(type,regions)=>({type,regions});
 const point=(id,name,x,y,description,kind="place")=>({id,name,x,y,description,kind});
 const W=112,H=88;
 export const crossroads={x:46,y:40};
 export const communityGround=rect(48,24,16,15);
-const road=(nodes,width=3)=>{
- const regions=[],half=Math.floor(width/2);
- for(let i=1;i<nodes.length;i++){
-  const [a,b]=nodes[i-1],[x,y]=nodes[i];
-  if(a!==x&&b!==y)throw Error("Segmento deve ser ortogonal");
-  regions.push(a===x?rect(x-half,Math.min(b,y),width,Math.abs(b-y)+1):rect(Math.min(a,x),y-half,Math.abs(a-x)+1,width));
- }
- return regions;
-};
+const road=(nodes,width=3)=>strokeRegions(W,H,nodes,width);
 export const lopesRoads=[
  // Dois eixos contínuos se encontram no cruzamento em +.
- {id:"north-south",nodes:[[46,1],[46,40],[46,74]]},
- {id:"west-east",nodes:[[1,40],[46,40],[110,40]]},
+ {id:"north-south",nodes:[[46,1],[46,15],[44,18],[46,22],[46,40],[46,45],[48,50],[47,55],[46,62],[46,70],[46,74]]},
+ {id:"west-east",nodes:[[1,40],[8,40],[14,42],[19,41],[23,40],[46,40],[74,40],[79,39],[83,40],[110,40]]},
  // Eixo secundário acima do centro: sítio a oeste, propriedade e Ermida a leste.
- {id:"secondary-ermida",nodes:[[17,22],[46,22],[110,22]]},
+ {id:"secondary-ermida",nodes:[[17,22],[25,22],[30,24],[36,24],[40,22],[46,22],[67,22],[73,24],[79,24],[84,22],[94,22],[102,24],[110,22]]},
  {id:"north-producers",nodes:[[46,4],[69,4]]},
  {id:"spring-trail",width:1,nodes:[[64,4],[64,10],[108,10]]},
  {id:"farm-access",width:1,nodes:[[17,22],[17,27]]},
@@ -36,13 +29,17 @@ export const lopesRoads=[
  {id:"horta-east-access",width:1,nodes:[[86,40],[86,43]]},
  {id:"ranch-east-access",width:1,nodes:[[104,40],[104,43]]},
  {id:"dairy-south-access",nodes:[[46,62],[39,62]]},
- {id:"serra",nodes:[[46,74],[66,74],[66,77]]},
- {id:"south-communities",nodes:[[46,74],[29,74],[29,78],[1,78]]},
- {id:"confluence-trail",width:1,nodes:[[29,78],[18,78],[18,70],[7,70],[7,67]]}
+ {id:"serra",nodes:[[46,74],[53,75],[58,73],[63,74],[66,77]]},
+ {id:"south-communities",nodes:[[46,74],[38,76],[29,74],[25,78],[16,80],[8,79],[1,78]]},
+ {id:"confluence-trail",width:1,nodes:[[25,78],[18,76],[17,72],[12,70],[7,70],[7,67]]}
 ];
 // O Corregozinho passa pelo norte e oeste; encontra o Ribeirão no sudoeste.
 // Continuação até as bordas é uma escolha de composição, não uma medição real.
-const water=[rect(4,12,108,2),rect(4,12,2,55),rect(4,65,108,2)];
+const water=[
+ ...ribbonRegions(W,H,"x",[[4,12],[12,12],[20,14],[29,13],[36,14],[43,12],[49,12],[58,14],[67,13],[78,14],[88,12],[98,13],[111,12]]),
+ ...ribbonRegions(W,H,"y",[[12,4],[18,4],[26,7],[33,6],[38,4],[42,4],[51,7],[58,6],[65,4],[66,4]]),
+ ...ribbonRegions(W,H,"x",[[4,65],[10,65],[19,67],[28,66],[36,68],[44,65],[49,65],[58,67],[67,64],[78,66],[88,68],[99,65],[111,66]])
+];
 const bridges=[rect(45,12,3,2),rect(4,39,2,3),rect(45,65,3,2)];
 export const lopesBuildings=[
  {id:"farm-house",type:"home",...rect(11,16,10,6)},
@@ -76,7 +73,7 @@ export const lopesPoints=[
  point("horta-east","Horta leste",86,43,"Horticultura familiar no eixo leste."),
  point("ranch-east","Rancho leste",104,43,"Criação de cavalos no eixo leste."),
  point("dairy-south","Fazenda leiteira sul",39,62,"Propriedade no caminho do Ribeirão, ao sul."),
- point("serra","Serra do Divino",66,77,"Vegetação natural e futuro circuito de trilhas ao sul.", "nature"),
+ point("serra","Serra do Divino",66,77,"Encostas e cumes representados por faixas visuais; futura exploração de trilhas.", "nature"),
  point("confluence","Encontro das águas",7,67,"Acesso pela trilha a sudoeste, junto ao encontro do córrego e do ribeirão.", "nature"),
  point("spring","Nascente do Corregozinho",108,10,"Posição provisória no blockout; confirmar em revisão posterior.", "nature"),
  point("bridge-river","Ponte do Ribeirão",46,65,"Travessia sul em direção à Serra.", "bridge"),
@@ -88,23 +85,22 @@ export const lopesPoints=[
  point("exit-ermida","Saída: Ermida",110,40,"Acesso principal a leste; expansão futura.", "exit"),
  point("exit-ermida-secondary","Saída: Ermida (via rural)",110,22,"Via secundária acima do eixo principal, passando pela propriedade leiteira norte.", "exit")
 ];
-const has=(r,x,y)=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h;
-// A colisão da água é derivada da mesma geometria das camadas visuais.
-const waterSolids=[];
-for(let y=0;y<H;y++){
- let start=-1;
- for(let x=0;x<=W;x++){
-  const solid=x<W&&water.some(r=>has(r,x,y))&&!bridges.some(r=>has(r,x,y));
-  if(solid&&start<0)start=x;
-  if(!solid&&start>=0){waterSolids.push(rect(start,y,x-start,1));start=-1;}
- }
-}
+// Todos os limites físicos da água derivam da camada visual.
+const has=(regions,x,y)=>regions.some(r=>containsTile(r,x,y));
+const waterSolids=maskRegions(W,H,(x,y)=>has(water,x,y)&&!has(bridges,x,y));
+const patch=(x,y,rx,ry,seed)=>organicPatch(W,H,{x,y,rx,ry,seed});
+const pasture=[...patch(31,25,14,10,4),...patch(92,29,19,8,5),...patch(32,54,14,12,6),...patch(94,56,17,10,7),...patch(70,18,9,6,8)];
+// Faixa ciliar segue a água, incluindo transições de largura e pequenos bosques.
+const riparian=maskRegions(W,H,(x,y)=>!has(water,x,y)&&water.some(r=>x>=r.x-2&&x<r.x+r.w+2&&y>=r.y-2&&y<r.y+r.h+2));
+const hills=[...patch(73,82,23,9,9),...patch(99,80,16,11,10)];
+const ridge=[...patch(76,85,13,6,11),...patch(99,84,8,5,12)];
+const forest=[...patch(8,4,10,6,13),...patch(14,53,8,10,14),...patch(61,83,10,7,15),...patch(91,75,13,6,16)];
 export const lopesContent={
- id:"lopes-blockout",name:"Lopes — estudo territorial 02",kind:"outdoor",width:W,height:H,spawn:{x:17,y:22},base:"grass",
+ id:"lopes-blockout",name:"Lopes — estudo territorial 03",kind:"outdoor",width:W,height:H,spawn:{x:17,y:22},base:"grass",
  crossroads,communityGround,
  layers:[
-  layer("forest",[rect(0,0,4,88),rect(6,10,39,2),rect(48,10,64,2),rect(6,14,4,24),rect(6,42,4,23),rect(7,63,38,2),rect(48,63,64,2),rect(7,67,38,3),rect(48,67,64,3),rect(54,76,32,12),rect(86,72,26,16)]),
-  layer("pasture",[rect(24,17,18,10),rect(80,24,30,8),rect(28,46,16,17),rect(76,52,34,11),rect(66,16,16,5)]),
+  layer("pasture",pasture),
+  layer("hill",hills),layer("ridge",ridge),layer("forest",forest),layer("riparian",riparian),
   layer("field",[rect(11,25,12,8),rect(49,6,3,4),rect(60,6,8,4),rect(82,50,10,10)]),
   layer("plaza",[communityGround,rect(64,33,10,6),rect(36,33,8,6)]),
   layer("sport",[rect(50,44,15,9)]),
