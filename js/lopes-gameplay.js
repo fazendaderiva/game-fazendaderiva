@@ -25,15 +25,15 @@ const homePortals=Object.entries(roomEntries).flatMap(([area,p])=>[
 // Âncoras de rotina ficcionais, próximas a caminhos e locais de trabalho.
 export const lopesSchedules={
  ze:{morning:[39,39],afternoon:[44,39],evening:[39,39]},
- ana:{morning:[53,41],afternoon:[50,32],evening:[51,42]},
- chico:{morning:[86,43],afternoon:[65,41],evening:[81,41]},
- rosa:{morning:[39,62],afternoon:[45,42],evening:[40,60]}
+ ana:{morning:[53,41],afternoon:[49,32],evening:[51,42]},
+ chico:{morning:[85,43],afternoon:[65,41],evening:[81,41]},
+ rosa:{morning:[38,62],afternoon:[45,42],evening:[40,60]}
 };
 const eventSchedules={ze:[63,41],ana:[65,41],chico:[68,41],rosa:[62,42]};
 const fair=rect(64,43,4,2),festival=rect(50,31,3,2);
 export const lopesGameplayContent=[
  {...lopesContent,id:"farm",kind:"farm",name:"Lopes",layout:"lopes-alpha1",saveVersion:8,
-  npcSchedules:lopesSchedules,eventSchedules,fair,festival,npcReserved:[...Object.values(roomEntries),...Object.values(stations).map(b=>({x:b.door,y:b.y+b.h})),...lopesContent.points.map(p=>({x:p.x,y:p.y})).filter(p=>!Object.values(lopesSchedules).flatMap(Object.values).some(([x,y])=>x===p.x&&y===p.y))],
+  npcSchedules:lopesSchedules,eventSchedules,fair,festival,npcReserved:[...Object.values(roomEntries),...Object.values(stations).map(b=>({x:b.door,y:b.y+b.h})),...lopesContent.points.map(p=>({x:p.x,y:p.y}))],
   fields,stations,objects:legacy.objects.map(o=>({...point(objectMap[key(o.x,o.y)]),type:o.type})),
   initialPlots:legacy.initialPlots.map(p=>point(plotMap[key(p.x,p.y)])),
   buildings:[...lopesContent.buildings,...stationBuildings],solids:[...lopesContent.solids,...stationBuildings],
