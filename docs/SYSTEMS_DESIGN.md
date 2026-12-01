@@ -73,3 +73,7 @@ Meios futuros: caminhar, bicicleta, cavalo, motocicleta, caminhonete e ferrovia 
 Cada nova mecânica precisa de testes de sucesso, falha, repetição, limites e persistência; validar fluxo real em navegador desktop e móvel; verificar consumo de recursos, bloqueios de entrada, ausência de duplicação, pausa do relógio, compatibilidade de save. Medir desempenho com mapas grandes e NPCs ativos, registrar baseline antes de otimizar. Nenhum sistema futuro é considerado entregue por constar aqui.
 
 Ver [GDD](GAME_DESIGN.md), [World Design](WORLD_DESIGN.md), [Roadmap](ROADMAP.md) e [Desenvolvimento](DESENVOLVIMENTO.md).
+
+## Recorte implementado na v0.8 Alpha 1
+
+A rede inicial de dois produtores evolui ao descanso (um ciclo por dia, idempotente), com estoque e caixa próprios, troca de insumo entre vizinhos e demanda regional agregada explícita. As transações com o jogador são locais, limitadas por estoque, capacidade e saldo; não vendem sementes. A venda do Seu Zé continua com o catálogo anterior, sem simulação integral de cadeia regional. Reciprocidade ampliada e mutirão continuam propostas para próximos recortes. [Contrato de produtores](PRODUTORES.md).
