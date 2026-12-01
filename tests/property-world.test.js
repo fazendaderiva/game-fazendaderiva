@@ -26,8 +26,8 @@ test("propriedade 48×40 cercada, comunidade contínua 112×88 sem horta/instala
  assert.equal(m.buildings.length,4);assert.equal(l.buildings.length,12);assert.equal(l.points.length,27);
  assert.equal(l.buildings.some(b=>["farm-house","hen","cow","kitchen"].includes(b.id)),false);
  assert.notEqual(farm.world.terrain("lopes",15,30),"field");assert.equal(farm.world.terrain("lopes",19,41),"path");
- for(let x=2;x<=45;x++){assert.ok(farm.world.staticBlocked("farm",x,2));assert.equal(farm.world.staticBlocked("farm",x,37),x!==23);}
- for(let y=3;y<=37;y++){assert.ok(farm.world.staticBlocked("farm",2,y));assert.ok(farm.world.staticBlocked("farm",45,y));}
+ for(let x=2;x<=45;x++){assert.ok(farm.world.staticBlocked("farm",x,2));assert.ok(farm.world.staticBlocked("farm",x,37));}
+ for(let y=3;y<=37;y++){assert.ok(farm.world.staticBlocked("farm",2,y));assert.equal(farm.world.staticBlocked("farm",45,y),y!==11);}
  for(const r of m.fields)for(let y=r.y;y<r.y+r.h;y++)for(let x=r.x;x<r.x+r.w;x++){assert.equal(farm.world.terrain("farm",x,y),"field");assert.ok(!farm.world.staticBlocked("farm",x,y));}
 });
 test("portais recíprocos: porteira, casa, venda e igreja; clique revalidado",()=>{
