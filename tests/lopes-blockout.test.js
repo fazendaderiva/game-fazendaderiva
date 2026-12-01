@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { lopesContent } from "../js/lopes-content.js";
 import { createBlockout, createBlockoutRenderer } from "../js/blockout.js";
+import { containsTile,maskRegions,strokeRegions,ribbonRegions,organicPatch,tileNoise } from "../js/terrain-shapes.js";
 import { findPath } from "../js/navigation.js";
 
 test("blockout autoral: dimensões, POIs únicos e saída segura",()=>{
@@ -68,4 +69,30 @@ test("igreja e quadra compartilham terreno com quatro tiles livres entre as cons
  for(const p of [church,court])assert.ok(p.x>=site.x&&p.y>=site.y&&p.x+p.w<=site.x+site.w&&p.y+p.h<=site.y+site.h);
  assert.ok(church.y+church.h<=court.y-4);assert.ok(social.x>=court.x+court.w);
  for(let y=church.y+church.h;y<court.y;y++)for(let x=church.x;x<church.x+church.w;x++){assert.ok(!m.blocked(x,y));assert.equal(m.world.terrain(m.map.id,x,y),"plaza");}
+});
+
+test("blockout 03 conserva todas as âncoras aprovadas na revisão 02",()=>{
+ const m=createBlockout(lopesContent);
+ const expected={"player-farm":[17,22],"crossroads":[46,40],"church":[57,30],"cross":[49,27],"court":[56,38],"social-center":[68,38],"football":[57,44],"store":[40,38],"school":[27,38],"horta-north":[56,4],"ranch-north":[69,4],"dairy-north":[88,21],"livestock":[98,38],"horta-east":[86,43],"ranch-east":[104,43],"dairy-south":[39,62],"serra":[66,77],"confluence":[7,67],"spring":[108,10],"bridge-river":[46,65],"bridge-creek-north":[46,12],"bridge-creek-west":[4,40],"exit-south":[1,78],"exit-choro":[1,40],"exit-cachoeirinha":[46,1],"exit-ermida":[110,40],"exit-ermida-secondary":[110,22]};
+ assert.deepEqual(Object.fromEntries(m.points.map(p=>[p.id,[p.x,p.y]])),expected);
+ const buildings={"farm-house":[11,16,10,6],"church":[54,25,8,5],"court":[52,34,10,4],"social-center":[65,34,8,4],"store":[37,34,6,4],"school":[23,34,9,4],"horta-north":[52,6,8,4],"ranch-north":[70,2,8,7],"dairy-north":[84,16,8,5],"livestock":[94,32,8,6],"horta-east":[82,44,8,6],"ranch-east":[100,44,8,6],"dairy-south":[33,56,9,6]};
+ assert.deepEqual(Object.fromEntries(m.map.buildings.map(b=>[b.id,[b.x,b.y,b.w,b.h]])),buildings);
+ assert.deepEqual(m.map.crossroads,{x:46,y:40});assert.deepEqual(m.map.spawn,{x:17,y:22});
+});
+test("geração de formas é determinística, compacta e conectada",()=>{
+ const mask=maskRegions(10,10,(x,y)=>x>=2&&x<6&&y>=3&&y<8);assert.deepEqual(mask,[{x:2,y:3,w:4,h:5}]);
+ const path=strokeRegions(20,20,[[2,2],[7,9],[17,4]],1),blocked=(x,y)=>!path.some(r=>containsTile(r,x,y));
+ assert.ok(findPath({x:2,y:2},(x,y)=>x===17&&y===4,blocked,400));
+ const args={x:10,y:10,rx:8,ry:6,seed:5};
+ assert.deepEqual(organicPatch(20,20,args),organicPatch(20,20,args));assert.equal(tileNoise(3,4,7),tileNoise(3,4,7));
+ assert.ok(ribbonRegions(20,20,"x",[[1,3],[5,5],[15,4]]).length>1);
+});
+test("paisagem: margens orgânicas, três pontes sobre água e nenhuma construção inundada",()=>{
+ const m=createBlockout(lopesContent),regions=type=>m.map.layers.find(l=>l.type===type).regions;
+ const water=regions("water"),has=(rs,x,y)=>rs.some(r=>containsTile(r,x,y));
+ for(const bridge of regions("bridge"))for(let y=bridge.y;y<bridge.y+bridge.h;y++)for(let x=bridge.x;x<bridge.x+bridge.w;x++){assert.ok(has(water,x,y));assert.ok(!m.blocked(x,y));}
+ for(const b of m.map.buildings)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)assert.ok(!has(water,x,y),b.id);
+ const counts={};for(let y=0;y<m.map.height;y++)for(let x=0;x<m.map.width;x++){const t=m.world.terrain(m.map.id,x,y);counts[t]=(counts[t]??0)+1;if(t==="riparian")assert.ok(!m.blocked(x,y));}
+ for(const t of ["hill","ridge","riparian","forest"])assert.ok(counts[t]>0,t);
+ assert.ok(water.length>3,"água não deve voltar ao traçado retangular inicial");
 });
