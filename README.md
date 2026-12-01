@@ -16,6 +16,10 @@ Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho)
 
 Os documentos de pré-produção são vivos: propostas não equivalem a funcionalidades implementadas. A cartografia privada não integra o repositório.
 
+## Prévia territorial dos Lopes
+
+Explore o [blockout 01](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É uma prévia isolada, sem save, da futura v0.7. Consulte o [croqui](docs/lopes-blockout.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
+
 ## Como jogar
 
 Clone o repositório e inicie um servidor HTTP estático na raiz (módulos JavaScript não são compatíveis com abertura direta via file://):
