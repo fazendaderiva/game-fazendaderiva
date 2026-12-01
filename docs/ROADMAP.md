@@ -15,7 +15,7 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Mergeada (#29) |
 | 0.8.1 | Raízes do mundo | Registro de comunidades e separação do conteúdo residente | Mergeada (#30) |
 | 0.8.2 | Fundamentos técnicos | Contratos, validação, persistência e eventos semânticos | Mergeada (#31) |
-| 0.8.3 | Um mundo vivo | Rotinas multiárea e simulação regional | Implementação em revisão |
+| 0.8.3 | Um mundo vivo | Rotinas multiárea e simulação regional | Mergeada (#32) |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
 | 0.10.0 | Marcas do caminho | Memória episódica, comportamental e relacional; marcos e consequências locais | Horizonte |
 | 0.11.0 | Entre escolhas e consequências | IA opcional e propostas de consequências validadas | Horizonte |
@@ -24,7 +24,7 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 
 Divinópolis explorável e ferrovia completa não têm release definida. Referências e serviços remotos podem entrar antes de seus mapas físicos. Festas, cavalos e campeonato podem ser fatiados após seus pré-requisitos; não prometer tudo em uma release. A cada expansão, quantos patches forem necessários.
 
-## 2. Pré-produção (etapa atual)
+## 2. Pré-produção (baseline histórico)
 
 - Consolidar GDD, World Design, Systems Design e Roadmap.
 - Manter cartografia original privada; preparar inventário funcional e topologia anonimizados.
@@ -170,3 +170,18 @@ Primeiro contrato de fatos narrativos com JSDoc, validação de esquema e refer�
 ### 0.8.3 — simulação regional
 
 Relógio único, agendas por centro, rotas locais reutilizadas, atualização agregada de centros distantes em mudanças de turno e agenda especial, validação de colisões e referências. Segunda comunidade sintética com população própria e cenário de 17 centros; ajuda autônoma de produtores ganha evento factual comunitário. Save v13 dos Lopes sem migração. Ver [Simulação regional](SIMULACAO_REGIONAL.md). Próximo: 0.9.0 Saberes e memórias, motor narrativo orientado a dados; não abrir Ermida antes dos gates da expansão. Playtest e medição real continuam necessários; não confundir teste sintético com FPS de navegador.
+
+## Frentes paralelas — a partir da v0.9.0
+
+A v0.8.3 está mergeada na main. A v0.9.0 continua sendo a próxima expansão, sem antecipar IA ou a abertura física de Ermida. O trabalho criativo não precisa esperar pela conclusão da engenharia. A organização das frentes e os critérios de integração estão em [Organização do projeto](ORGANIZACAO_PROJETO.md); o [Guia de sessões](GUIA_SESSOES.md) permite iniciar trabalhos independentes.
+
+| Frente | Agora / v0.9.x | v0.10.x–v0.11.x | v0.12.x em diante |
+| --- | --- | --- | --- |
+| Engenharia | Motor narrativo local em recortes, contratos e testes | Memória, consequências, IA opcional com fallback | Reutilização da infraestrutura e expansão |
+| Game Design | Regras de diálogo, aprendizagem, eventos e progressão comunitária | Marcos, equilíbrio e consequências | Adaptação regional e integração |
+| Pesquisa e narrativa | História oral, cânone inicial, personagens e arcos dos Lopes | Desenvolvimento dos arcos e revisão do contexto generativo | Pesquisa e narrativas de outras comunidades |
+| Direção artística | Pesquisa visual, guia de estilo, escala e pequeno protótipo | Produção modular conforme contratos estabilizados | Ampliação da biblioteca e polimento |
+| Experiência e qualidade | Playtests, legibilidade, acessibilidade, áudio e baseline de desempenho | Testes de persistência, equilíbrio, segurança e latência | Regressões regionais e consolidação |
+| Coordenação | Ordenar dependências, registrar decisões e integrar PRs | Avaliar gates e evitar duplicação | Autorizar expansão conforme maturidade |
+
+A sequência das alphas da v0.9.0 será definida na sua especificação técnica, não nesta PR documental. O primeiro recorte de engenharia pode usar exemplos ficcionais provisórios para validar contratos; não exige a Bíblia Narrativa completa. A produção artística em massa depende de um guia e uma amostra jogável aprovados, não da finalização de todas as mecânicas. Melhorias de legibilidade, UX e correções de arte podem entrar antes. A expansão física continua condicionada ao gate de profundidade antes da expansão. As colunas representam horizontes revisáveis, não prazos.
