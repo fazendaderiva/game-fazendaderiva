@@ -105,3 +105,7 @@ O registro de comunidades v0.8.1 indexa áreas e identidades sem alterar o save.
 ## Registro semântico inicial (0.8.2)
 
 O domínio registra fatos confirmados em um log local de janela limitada, com tipo, sujeito, ator, área/comunidade, dia, minuto e sequência. A UI registra escolhas pelo grafo de diálogo através da API de domínio e salva imediatamente; não interpreta textos de sucesso. Ver [contrato](EVENTOS_SEMANTICOS.md). Não há memória comportamental consolidada, efeitos generativos nem API externa.
+
+## Simulação regional (0.8.3)
+
+Relógio global avança uma vez; cada centro com agenda possui população local. Apenas a área observada calcula rotas; centros distantes atualizam destinos em mudanças de período/agenda, com posições seguras e sem pathfinding. Produção, reciprocidade e projetos continuam ciclos diários agregados. A ajuda entre produtores registra fato com ator comunitário. Colisão, renderização e minimapa consultam a população da área; vínculos narrativos completos de novos centros ainda não foram generalizados. [Contrato](SIMULACAO_REGIONAL.md).

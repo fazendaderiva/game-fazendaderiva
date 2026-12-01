@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.8.2 — Fundamentos técnicos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.8.3 — Um mundo vivo.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
@@ -11,6 +11,7 @@ Fazenda Deriva — *Entre terras, caminhos e memórias* (subtítulo de trabalho)
 - [Game Design Document](docs/GAME_DESIGN.md) — identidade, pilares, narrativa e diferenciais.
 - [World Design](docs/WORLD_DESIGN.md) — Lopes, Ermida, Divinópolis e arquitetura territorial.
 - [Systems Design](docs/SYSTEMS_DESIGN.md) — economia, comunidade, eventos, natureza, mobilidade e integração.
+- [Simulação regional](docs/SIMULACAO_REGIONAL.md) — relógio único, rotinas locais e distantes.
 - [Eventos semânticos](docs/EVENTOS_SEMANTICOS.md) — contrato factual, validação e persistência.
 - [Narrativa e memória](docs/NARRATIVE_DESIGN.md) — marcos, consequências e IA opcional.
 - [Roadmap](docs/ROADMAP.md) — prioridades, dependências e critérios de aceitação.
@@ -21,6 +22,10 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 ## Prévia territorial dos Lopes
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
+
+## O que mudou na 0.8.3 — Um mundo vivo
+
+Relógio regional compartilhado, movimento local com rotas e atualização agregada em centros não observados. Populações por área, validação de agendas, colisões e minimapa; comunidade sintética com rotinas reais e teste de 17 centros. Ajuda autônoma entre produtores agora gera evento semântico comunitário. Save dos Lopes v13 preservado; nenhuma região jogável nova nem IA. [Contrato](docs/SIMULACAO_REGIONAL.md).
 
 ## O que mudou na 0.8.2 — Fundamentos técnicos
 

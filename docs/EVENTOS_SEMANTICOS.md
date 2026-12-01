@@ -29,3 +29,7 @@ Nenhuma chamada externa, dados pessoais, texto livre ou IA. Não há alteração
 ## Aceite
 
 Testar escolhas válidas e inválidas, duplicação diária, compromisso versus entrega, partilha, mutirão e conclusão independente, round-trip, log limitado, corrupção de dados e save anterior sem registro. Suíte geral no CI. JSDoc documenta o contrato inicial, mas ainda não há verificação estática de todo o projeto. Playtest de interface e desempenho real são gates separados.
+
+## Extensão na 0.8.3
+
+`neighbor.aid` é emitido após a transferência autônoma bem-sucedida entre produtores: sujeito é o doador, `actor: community`, área da propriedade de origem, detalhe `recipientId,item,quantity`. O destinatário e o item devem corresponder à relação de ajuda cadastrada. Repetir o ciclo do mesmo dia não duplica o evento. Contrato v1 aditivo, sem reescrever ocorrências anteriores; leitor 0.8.2 não conhece o novo tipo. Não atribuir esses fatos ao jogador.

@@ -84,3 +84,5 @@ Consolidação incremental após v0.8.0 conforme Roadmap: contratos, tipagem gra
 - 0.8.1 — Raízes do mundo: registro de comunidades, conteúdo de moradores extraído, testes estruturais de segunda comunidade; save v13 preservado. [Contrato](COMUNIDADES.md). A partir daqui, preparar memória narrativa e consequências locais antes de provedores externos. Sem engine adicional, build ou backend obrigatório.
 
 - 0.8.2 — Fundamentos técnicos: JSDoc no contrato de eventos, validação em runtime, registro após sucesso e save v13 com campo opcional versionado. Sem novas dependências. [Eventos semânticos](EVENTOS_SEMANTICOS.md). Verificação estática ampla permanece etapa incremental; testes automatizados e playtest são gates distintos.
+
+- 0.8.3 — Um mundo vivo: relógio regional, agendas validadas, atualização distante sem rotas, populações isoladas por área, ajuda autônoma registrada. Save v13 mantido nos Lopes. [Simulação regional](SIMULACAO_REGIONAL.md). Testes sintéticos de carga e isolamento; medições reais e playtest separados.

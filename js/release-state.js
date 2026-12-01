@@ -1,8 +1,8 @@
-import { parseNeighborsImport } from "./neighbors-world.js?v=0.8.2";
-import { parsePropertyImport } from "./property-world.js?v=0.8.2";
+import { parseNeighborsImport } from "./neighbors-world.js?v=0.8.3";
+import { parsePropertyImport } from "./property-world.js?v=0.8.3";
 // Política de entrada da v0.7.0. Independente do DOM, com armazenamento injetável.
-import { parseSave } from "./persistence.js?v=0.8.2";
-import { parseLopesImport } from "./lopes-gameplay.js?v=0.8.2";
+import { parseSave } from "./persistence.js?v=0.8.3";
+import { parseLopesImport } from "./lopes-gameplay.js?v=0.8.3";
 export const LEGACY_SAVE="fazendaDeriva:v7";
 // Preservar a chave histórica de alpha evita perder saves de quem fez playtest.
 export const LOPES_SAVE="fazendaDeriva:lopes:alpha1:v8";

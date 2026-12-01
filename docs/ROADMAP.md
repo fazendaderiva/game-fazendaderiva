@@ -14,8 +14,8 @@ A política de ciclos permanece em [Desenvolvimento](DESENVOLVIMENTO.md): minor 
 | 0.7.0 | Pelos caminhos dos Lopes | Primeira expansão territorial jogável | 0.7.0 — candidata de lançamento (Beta aprovada pelo autor) |
 | 0.8.0 | Entre vizinhos | Economia regional, reciprocidade, produtores e mutirões | Mergeada (#29) |
 | 0.8.1 | Raízes do mundo | Registro de comunidades e separação do conteúdo residente | Mergeada (#30) |
-| 0.8.2 | Fundamentos técnicos | Contratos, validação, persistência e eventos semânticos | Implementação em revisão |
-| 0.8.3 | Um mundo vivo | Rotinas multiárea e simulação regional | Planejado |
+| 0.8.2 | Fundamentos técnicos | Contratos, validação, persistência e eventos semânticos | Mergeada (#31) |
+| 0.8.3 | Um mundo vivo | Rotinas multiárea e simulação regional | Implementação em revisão |
 | 0.9.0 | Saberes e memórias | Acervo, aprendizagem, escola e calendário cultural | Horizonte |
 | 0.10.0 | Marcas do caminho | Memória episódica, comportamental e relacional; marcos e consequências locais | Horizonte |
 | 0.11.0 | Entre escolhas e consequências | IA opcional e propostas de consequências validadas | Horizonte |
@@ -166,3 +166,7 @@ Registro estático, identidade territorial explícita, conteúdo residente extra
 ### 0.8.2 — registro semântico
 
 Primeiro contrato de fatos narrativos com JSDoc, validação de esquema e referências, log local limitado e persistência opcional no v13. Captura escolhas significativas, encomendas, partilha e mutirão após confirmação pelo domínio; não pontua comportamento nem chama IA. Ver [Eventos semânticos](EVENTOS_SEMANTICOS.md). A verificação estática ampla e validação de todos os catálogos continuam incrementais; não introduzir compilador ou dependência sem decisão. Próximo recorte: 0.8.3, generalizar rotinas e simulação multiárea sem ampliar território jogável prematuramente.
+
+### 0.8.3 — simulação regional
+
+Relógio único, agendas por centro, rotas locais reutilizadas, atualização agregada de centros distantes em mudanças de turno e agenda especial, validação de colisões e referências. Segunda comunidade sintética com população própria e cenário de 17 centros; ajuda autônoma de produtores ganha evento factual comunitário. Save v13 dos Lopes sem migração. Ver [Simulação regional](SIMULACAO_REGIONAL.md). Próximo: 0.9.0 Saberes e memórias, motor narrativo orientado a dados; não abrir Ermida antes dos gates da expansão. Playtest e medição real continuam necessários; não confundir teste sintético com FPS de navegador.

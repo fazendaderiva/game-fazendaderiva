@@ -26,9 +26,9 @@ export function overviewTiles(farm,s,{staticOnly=false,maxAxis=96}={}){
 export function mapMarkers(farm,s){
   const markers=farm.portals.filter(p=>p.area===s.area).map(p=>({x:p.x,y:p.y,kind:"exit",name:p.label}));
   if(farm.map(s.area).kind==="farm")for(const p of Object.values(farm.map(s.area).stations??{}))markers.push({x:p.door,y:p.y+p.h,kind:"facility",name:p.name});
-  if(s.area===farm.communityArea)for(const p of Object.values(farm.residentPositions(s)))markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
+  for(const p of Object.values(farm.residentPositions(s,s.area)))markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
   for(const p of farm.neighbors?.positions(s)??[])markers.push({x:p.x,y:p.y,kind:"npc",name:p.name});
-  if(farm.map(s.area).npcSchedules)for(const [r,name] of [[farm.map(s.area).fair,"Feira"],[farm.map(s.area).festival,"Terreiro de São João"]])markers.push({x:r.x,y:r.y,kind:"facility",name});
+  if(farm.map(s.area).npcSchedules)for(const [r,name] of [[farm.map(s.area).fair,"Feira"],[farm.map(s.area).festival,"Terreiro de São João"]])if(r)markers.push({x:r.x,y:r.y,kind:"facility",name});
   if(farm.nature&&s.area===farm.nature.area)for(const n of farm.nature.nodes)markers.push({x:n.x,y:n.y,kind:"nature",name:n.name,status:farm.nature.status(s,n)});
   if(farm.map(s.area).producerId)for(const p of farm.producers.profiles.filter(p=>p.area===s.area))markers.push({...p.market,kind:"facility",name:"Comércio · "+p.name});
   for(const d of farm.projects?.definitions??[])if(d.area===s.area)markers.push({...d.meeting,kind:"facility",name:(farm.projects.condition(s,d.area,d.buildingId)==="restored"?"Restaurado · ":"Mutirão · ")+d.name});

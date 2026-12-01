@@ -1,5 +1,5 @@
 // Contrato factual, local e versionado. Não atribui mérito ou intenção.
-/** @typedef {"dialogue.choice"|"order.accepted"|"order.delivered"|"project.contributed"|"project.phase-completed"|"neighbor.shared"|"neighbor.received"} EventKind */
+/** @typedef {"dialogue.choice"|"order.accepted"|"order.delivered"|"project.contributed"|"project.phase-completed"|"neighbor.shared"|"neighbor.received"|"neighbor.aid"} EventKind */
 /** @typedef {{seq:number,day:number,minute:number,communityId:string,area:string,actor:"player"|"community",kind:EventKind,subjectId:string,detail:Record<string,string|number>}} SemanticEvent */
 /** @typedef {{version:1,nextSeq:number,events:SemanticEvent[]}} SemanticLog */
 export const SEMANTIC_LOG_VERSION=1;
@@ -30,6 +30,7 @@ export function createSemanticEvents({world,communities,residents,goods,projects
    case "project.contributed":return e.actor==="player"&&project?.area===e.area&&exact(d,["phaseId","resource","quantity"])&&project.phases.some(p=>p.id===d.phaseId)&&own(resources,d.resource)&&d.quantity===resources[d.resource];
    case "project.phase-completed":return e.actor==="community"&&project?.area===e.area&&exact(d,["phaseId"])&&project.phases.some(p=>p.id===d.phaseId);
    case "neighbor.shared":case "neighbor.received":return e.actor==="player"&&!!neighbor&&communities.forResident(e.subjectId)===community&&(neighbor.home.area===e.area||neighbor.visit.area===e.area)&&exact(d,["item","quantity"])&&own(goods,d.item)&&d.quantity===1&&(e.kind!=="neighbor.received"||d.item===neighbor.share.item);
+   case "neighbor.aid":return e.actor==="community"&&!!neighbor?.aid&&neighbor.home.area===e.area&&exact(d,["recipientId","item","quantity"])&&d.recipientId===neighbor.aid.to&&d.item===neighbor.aid.item&&own(goods,d.item)&&d.quantity===1&&!!communities.forProducer(d.recipientId);
    default:return false;
   }
  }

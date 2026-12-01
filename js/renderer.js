@@ -1,13 +1,13 @@
-import { gatePixels } from "./property-map.js?v=0.8.2";
-import { drawTerrainTile } from "./terrain-render.js?v=0.8.2";
-import { drawBuilding } from "./buildings.js?v=0.8.2";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.8.2";
-import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.2";
-import { overlaps } from "./world.js?v=0.8.2";
-import { tileAt } from "./navigation.js?v=0.8.2";
-import { cameraView, project, motionPosition } from "./camera.js?v=0.8.2";
-import { drawCharacter } from "./sprites.js?v=0.8.2";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.2";
+import { gatePixels } from "./property-map.js?v=0.8.3";
+import { drawTerrainTile } from "./terrain-render.js?v=0.8.3";
+import { drawBuilding } from "./buildings.js?v=0.8.3";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.8.3";
+import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.3";
+import { overlaps } from "./world.js?v=0.8.3";
+import { tileAt } from "./navigation.js?v=0.8.3";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.8.3";
+import { drawCharacter } from "./sprites.js?v=0.8.3";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.3";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const T=tile,cache=createChunkCache(48);
@@ -265,8 +265,8 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         for(const q of particles(effect,now,T)){ctx.globalAlpha=q.alpha;rect(q.x,q.y,q.size,q.size,q.color);}ctx.globalAlpha=1;
       }
     }
-    if(s.area===farm.communityArea){
-      for(const [id,p] of Object.entries(farm.residentPositions(s))){
+    {
+      for(const [id,p] of Object.entries(farm.residentPositions(s,s.area))){
         let track=npcFrames[id];if(!track)track=npcFrames[id]={x:p.x,y:p.y,fromX:p.x,fromY:p.y,start:now-300};
         if(track.x!==p.x||track.y!==p.y){track.fromX=track.x;track.fromY=track.y;track.x=p.x;track.y=p.y;track.start=now;}
         const blend=reducedMotion?1:Math.min(1,Math.max(0,(now-track.start)/300)),xPos=track.fromX+(p.x-track.fromX)*blend,yPos=track.fromY+(p.y-track.fromY)*blend;
@@ -275,6 +275,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
         if(view.scale<.25){rect(xPos*T,yPos*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
         drawCharacter(ctx,xPos*T,yPos*T,id,{face:p.face,step:blend<1?Math.round(Math.sin(now/35)*2):0});
         ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2);
+        if(!s.friends[id])continue;
         if(s.friends[id].lastTalk===s.day&&farm.orderStatus(s,id)!=="accepted"&&i?.id!==id)continue;
         const x=xPos*T+12,y=yPos*T-12;
         rect(x-7,y-7,14,9,"#fff0d0");rect(x-2,y+2,4,3,"#fff0d0");

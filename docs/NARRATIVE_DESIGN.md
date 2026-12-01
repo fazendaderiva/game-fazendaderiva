@@ -37,3 +37,7 @@ Testar isolamento entre saves, comunidades e NPCs, conhecimento limitado, decis�
 ## Primeiro recorte implementado em 0.8.2 (em revisão)
 
 O [contrato de eventos semânticos](EVENTOS_SEMANTICOS.md) estabelece uma janela local de fatos e escolhas com referências estáveis. Não confundir com o motor futuro de memória: não há síntese de longo prazo, inferência de personalidade, marcos, seleção de contexto ou IA. Compromissos e entregas são separados; conclusão de etapa de mutirão tem ator comunitário. A falta de registro não constitui evidência de recusa.
+
+## Autonomia regional (0.8.3)
+
+A transferência autônoma de ajuda entre produtores registra `neighbor.aid`, com ator comunitário, produtor de origem, destinatário e item efetivamente transferido. Não representa mérito nem participação do jogador. O registro continua local e limitado. A simulação regional distingue deslocamento observado e atualização distante; não há geração de texto, memória consolidada ou julgamento por IA.

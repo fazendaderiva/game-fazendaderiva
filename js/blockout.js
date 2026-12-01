@@ -1,12 +1,12 @@
-import { drawBuilding,conservationStates } from "./buildings.js?v=0.8.2";
-import { drawTerrainTile,blockoutColors } from "./terrain-render.js?v=0.8.2";
+import { drawBuilding,conservationStates } from "./buildings.js?v=0.8.3";
+import { drawTerrainTile,blockoutColors } from "./terrain-render.js?v=0.8.3";
 export { blockoutColors };
 // Ferramenta reutilizável de pré-produção. Nenhum vínculo com save/economia.
-import { createWorld } from "./world.js?v=0.8.2";
-import { findPath,directions,tileAt } from "./navigation.js?v=0.8.2";
-import { cameraView,project } from "./camera.js?v=0.8.2";
-import { visibleChunks,createChunkCache } from "./chunks.js?v=0.8.2";
-import { drawCharacter } from "./sprites.js?v=0.8.2";
+import { createWorld } from "./world.js?v=0.8.3";
+import { findPath,directions,tileAt } from "./navigation.js?v=0.8.3";
+import { cameraView,project } from "./camera.js?v=0.8.3";
+import { visibleChunks,createChunkCache } from "./chunks.js?v=0.8.3";
+import { drawCharacter } from "./sprites.js?v=0.8.3";
 
 export function createBlockout(content){
  const world=createWorld([content]),map=world.get(content.id),points=map.points??[],seen=new Set();
