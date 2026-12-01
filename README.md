@@ -2,7 +2,7 @@
 
 Um pequeno RPG de fazendinha inspirado no interior de Minas Gerais, criado para brincar de programar e cultivar um mundo próprio.
 
-**Versão 0.8.0-alpha.3 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
+**Versão 0.8.0-alpha.4 — Entre vizinhos.** HTML, CSS e JavaScript puro, sem dependências, backend ou build. Arte pixelada original desenhada em Canvas.
 
 ## Visão e pré-produção
 
@@ -20,7 +20,11 @@ Os documentos de pré-produção são vivos: propostas não equivalem a funciona
 
 Explore o [blockout 04](preview/lopes.html) servido pelo mesmo servidor HTTP do jogo. É um estudo cartográfico isolado, sem save, preservado como histórico de autoria. Consulte o [croqui](docs/lopes-blockout.svg), a [prancha arquitetônica](docs/lopes-arquitetura.svg) e o [plano de validação](docs/LOPES_BLOCKOUT.md).
 
-## O que mudou na 0.8 Alpha 3
+## O que mudou na 0.8 Alpha 4
+
+O primeiro mutirão coletivo recupera o Centro Social dos Lopes. Aproxime-se da fachada pelo acesso ao sul e use E, ou clique junto ao mural (68,37 no mapa ficcional). Acompanhe as duas etapas, ajude com madeira, pedra, R$5 ou trabalho (10% de energia), e veja a participação dos moradores. A comunidade contribui diariamente sem depender do jogador; a fachada passa de fechada a em reparo e restaurada, sem alterar a geografia. O diário acompanha o progresso. Save v13 com backup :before-0.8-alpha4 e leitores históricos. [Contrato de mutirões](docs/MUTIROES.md). O interior e novos usos narrativos ficam para ciclos posteriores; próximo recorte Beta de equilíbrio e experiência.
+
+## O que mudou na 0.8 Alpha 3 (histórico)
 
 Conheça Lúcia, Bento, Célia e Vicente, representantes ficcionais dos quatro produtores. Pela manhã e noite estão na propriedade; em tardes alternadas encontram-se no núcleo dos Lopes. Proseie, compartilhe um produto que caiba no estoque ou aceite um excedente quando houver vínculo e disponibilidade. Hortas podem doar capim às leiteiras no fim do ciclo semanal, mesmo sem participação do jogador. Diário e minimapa mostram encontros e ajuda. Save v12 preserva os estados anteriores, com backup :before-0.8-alpha3. Deslocamento entre mapas é agregado por horário, não caminhada contínua; comércio no balcão permanece disponível. [Reciprocidade](docs/RECIPROCIDADE.md).
 

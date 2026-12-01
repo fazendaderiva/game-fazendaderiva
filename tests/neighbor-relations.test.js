@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createNeighborsFarm,createAlpha2Farm,createAlpha1Farm,parseNeighborsImport} from "../js/neighbors-world.js";
+import {createAlpha3Farm,createAlpha2Farm,createAlpha1Farm,parseNeighborsImport} from "../js/neighbors-world.js";
 import {createPropertyFarm} from "../js/property-world.js";
 import {planClick,stillMatches} from "../js/navigation.js";
 import {mapMarkers} from "../js/overview.js";
 import {exportSave} from "../js/persistence.js";
 import {loadLopesRelease,LOPES_SAVE} from "../js/release-state.js";
-const farm=createNeighborsFarm(),social=farm.neighbors;
+const farm=createAlpha3Farm(),social=farm.neighbors;
 function meet(s,id){
  const p=social.position(s,id);
  for(const [dx,dy,face] of [[1,0,"left"],[-1,0,"right"],[0,1,"up"],[0,-1,"down"]]){

@@ -71,3 +71,6 @@ Consolidação incremental após v0.8.0 conforme Roadmap: contratos, tipagem gra
 
 
 - v0.8 Alpha 3: domínio de reciprocidade separado de conteúdo de encontros, rede econômica e apresentação. Presença multiarea agregada pelo calendário existente; sem timers próprios, busca de caminhos distante ou novo cache estático. Save v12 com migração histórica. Ver [Reciprocidade](RECIPROCIDADE.md).
+
+
+- v0.8 Alpha 4: motor de projetos comunitários e conteúdo de mutirão separados, estado compartilhado, progressão diária idempotente e condição visual derivada. Save v13; renderer usa condição em assinatura estática apenas na área ativa. Não duplicar metas na interface. [Contrato](MUTIROES.md).

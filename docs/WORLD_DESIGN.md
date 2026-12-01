@@ -119,3 +119,8 @@ O contrato evoluiu para descritores JavaScript serializáveis com `width`, `heig
 Decisão do autor: manter a comunidade dos Lopes contínua, mas separar propriedades produtivas em mapas detalhados quando houver justificativa de gameplay. A Fazenda Deriva é o primeiro caso (48×40); a comunidade mantém 112×88, direções, pontos de referência e travessias. A porteira liga os mapas por portais recíprocos e as áreas livres permanecem disponíveis para evoluções futuras. O calendário, inventário, produção, relações e descobertas continuam em estado global. Não é streaming sem transição nem simulação produtiva autônoma das propriedades vizinhas. [Contrato e migração](PROPRIEDADES.md).
 
 A revisão 0.7.2 corrige a orientação da entrada da Fazenda Deriva para leste/nordeste e o acesso comunitário voltado para oeste. A propriedade continua no setor oeste dos Lopes. Portais e cercas suportam orientações cardinais, sem mudar a lógica econômica global.
+
+
+### Centro Social — Alpha 4
+
+Primeira restauração coletiva no footprint aprovado, com mural na fachada e acesso existente. Estados fechado, reparo e restaurado reutilizam a arte modular. Sem alteração de geografia, colisões ou interior jogável; usos futuros permanecem em aberto. [Mutirões](MUTIROES.md).

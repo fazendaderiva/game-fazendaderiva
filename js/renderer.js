@@ -1,13 +1,13 @@
-import { gatePixels } from "./property-map.js?v=0.8.0-alpha.3";
-import { drawTerrainTile } from "./terrain-render.js?v=0.8.0-alpha.3";
-import { drawBuilding } from "./buildings.js?v=0.8.0-alpha.3";
-import { overviewTiles, terrainColor } from "./overview.js?v=0.8.0-alpha.3";
-import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.0-alpha.3";
-import { overlaps } from "./world.js?v=0.8.0-alpha.3";
-import { tileAt } from "./navigation.js?v=0.8.0-alpha.3";
-import { cameraView, project, motionPosition } from "./camera.js?v=0.8.0-alpha.3";
-import { drawCharacter } from "./sprites.js?v=0.8.0-alpha.3";
-import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.0-alpha.3";
+import { gatePixels } from "./property-map.js?v=0.8.0-alpha.4";
+import { drawTerrainTile } from "./terrain-render.js?v=0.8.0-alpha.4";
+import { drawBuilding } from "./buildings.js?v=0.8.0-alpha.4";
+import { overviewTiles, terrainColor } from "./overview.js?v=0.8.0-alpha.4";
+import { visibleChunks, createChunkCache } from "./chunks.js?v=0.8.0-alpha.4";
+import { overlaps } from "./world.js?v=0.8.0-alpha.4";
+import { tileAt } from "./navigation.js?v=0.8.0-alpha.4";
+import { cameraView, project, motionPosition } from "./camera.js?v=0.8.0-alpha.4";
+import { drawCharacter } from "./sprites.js?v=0.8.0-alpha.4";
+import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.0-alpha.4";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
   const T=tile,cache=createChunkCache(48);
@@ -169,11 +169,12 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
       for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(x,y);
       if(map.kind==="farm"||map.layout){
         for(const b of map.buildings??[])if(intersects(b,chunk)){
-          if(map.layout&&!Object.hasOwn(map.stations??{},b.type))drawBuilding(ctx,b,{tile:T});
+          if(map.layout&&!Object.hasOwn(map.stations??{},b.type))drawBuilding(ctx,b,{tile:T,condition:farm.projects?.condition(s,s.area,b.id)});
           else if(b.type==="home")house(b.x,b.y,false);else ruralStation(b.type,b);
         }
         if(map.kind==="farm")for(const [k,type] of Object.entries(s.objects)){const [x,y]=k.split(",").map(Number);if(intersects({x,y},chunk))object(x,y,type);}
       }
+      for(const d of farm.projects?.definitions??[])if(d.area===s.area&&intersects(d.site,chunk)){const x=d.site.x*T,y=d.site.y*T;rect(x+2,y+3,T-4,17,"#70513d");rect(x+4,y+5,T-8,11,"#f1dfb6");sign(x+12,y+13,farm.projects.condition(s,d.area,d.buildingId)==="restored"?"M":"!");}
       if(map.producerId){const market=farm.producers.profiles.find(p=>p.id===map.producerId).market;if(intersects(market,chunk)){const x=market.x*T,y=market.y*T;rect(x+2,y+4,T-4,12,"#76583b");rect(x+3,y+3,T-6,4,"#ddc39a");rect(x+6,y+8,4,4,"#a3b56d");rect(x+13,y+8,4,4,"#c98c57");sign(x+12,y+18,"$");}}
       for(const p of map.portals??[])if((!p.actionOnly||map.layout)&&intersects(p,chunk)){
         if(p.gate||p.id==="enter-player-farm"||p.id==="exit-player-farm"){
@@ -189,7 +190,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false}){
     if(s!==state||s?.area!==state.area||map?.id!==state.area)dirty=true;
     s=state;map=farm.map(s.area);worldWidth=map.width*T;worldHeight=map.height*T;
     // Apenas mudanças que afetam a arte estática invalidam os chunks.
-    const nextSignature=JSON.stringify([s.area,farm.calendar(s.day).season,map.kind==="farm"?s.plots:null,map.kind==="farm"?s.objects:null,map.kind==="farm"?s.animals:null,map.kind==="village"?farm.fairDay(s.day):null,map.kind==="village"?farm.festivalDay(s.day):null]);
+    const nextSignature=JSON.stringify([s.area,farm.calendar(s.day).season,map.kind==="farm"?s.plots:null,map.kind==="farm"?s.objects:null,map.kind==="farm"?s.animals:null,map.kind==="village"?farm.fairDay(s.day):null,map.kind==="village"?farm.festivalDay(s.day):null,farm.projects?.signature(s,s.area)??[]]);
     if(nextSignature!==staticSignature){dirty=true;staticSignature=nextSignature;}
     if(dirty){cache.clear();overviewBuffer=null;dirty=false;}
     const pos=motionPosition(s,reducedMotion?null:motion,now);
