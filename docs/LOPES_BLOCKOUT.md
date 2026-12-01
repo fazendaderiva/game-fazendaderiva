@@ -1,4 +1,4 @@
-# Lopes — croqui autoral e blockout 02
+# Lopes — croqui autoral e blockout 03
 
 **Estado:** prévia experimental da v0.7, independente da versão jogável v0.6.3. Não altera saves, economia, calendário nem os mapas jogáveis da versão estável.
 
@@ -7,7 +7,7 @@
 
 ## Referência e orientação
 
-O croqui autoral enviado pelo responsável em 01/12/2026 substitui as inferências espaciais do blockout 01. Ele representa direções relativas, não escala nem distâncias. A base é um cruzamento central em "+", com norte para cima. Mantivemos 112 × 88 tiles (9.856 tiles, 42 chunks incluindo bordas). A posição exata em tiles, a densidade e as distâncias são hipóteses de design. Não foi publicado o desenho privado, KML, nomes de proprietários ou limites reais.
+O croqui autoral enviado pelo responsável em 01/12/2026 substituiu as inferências espaciais do blockout 01 e foi aprovado no blockout 02. O blockout 03 mantém todas as coordenadas de POIs, construções, cruzamento, terreno comunitário e travessias. Ele representa direções relativas, não escala nem distâncias. A base é um cruzamento central em "+", com norte para cima. Mantivemos 112 × 88 tiles (9.856 tiles, 42 chunks incluindo bordas). A posição exata em tiles, a densidade e as distâncias são hipóteses de design. Não foi publicado o desenho privado, KML, nomes de proprietários ou limites reais.
 
 | Setor | Elementos no blockout |
 |---|---|
@@ -19,6 +19,16 @@ O croqui autoral enviado pelo responsável em 01/12/2026 substitui as inferênci
 O campo fica ao sul da estrada principal; igreja, cruzeiro, quadra e centro social ficam ao norte dela, a leste do eixo vertical. Igreja ao norte da quadra dentro de um terreno compartilhado, com quatro tiles de terreiro livre entre os edifícios, e centro social a leste da quadra. Esse intervalo é provisório e deve ser verificado com sprites definitivos para evitar oclusão 2D. Não é medida do terreno real.
 
 Hidrografia: Corregozinho no norte/oeste, Ribeirão no sul, encontro a sudoeste e trilha de acesso pela estrada das comunidades. Três pontes no norte, oeste e sul; água bloqueia o movimento fora delas. A extensão dos rios até as bordas e a posição da nascente são provisórias. A agropecuária segue planejada em Ermida, sem portal funcional nesta prévia.
+
+## Paisagem orgânica (revisão 03)
+
+- `terrain-shapes.js`: polilinhas conectadas em quatro direções, faixas de água interpoladas, manchas orgânicas determinísticas e compactação de máscaras em retângulos; sem alteração no contrato do motor territorial.
+- Eixos principais recebem curvas suaves em tiles, preservando o cruzamento em +, entradas, ramais e pontes. Corregozinho e Ribeirão ganham pequenas variações no traçado; colisão da água continua derivada da geometria visual.
+- Pastagens, bosques e mata ciliar ganham limites menos retangulares; a mata ciliar acompanha as margens em uma faixa de aproximadamente dois tiles. Cultivos e construções preservam a posição aprovada.
+- Serra: faixas visuais de encosta/cume, texturas de vegetação e pedras decorativas. Não há altura física, inclinação que afete movimento, penhascos, nova colisão por árvores ou modelo altimétrico real. A paisagem continua caminhável como antes, salvo a água e edifícios.
+- Texturas por coordenada e semente, estáveis entre frames/chunks; margens de estradas e água dependem dos vizinhos, pranchas e corrimãos seguem a orientação das pontes. A visão geral e o SVG usam a mesma paleta e camadas. Nenhuma dependência externa adicionada.
+
+A forma exata dos meandros, os limites de mata e as faixas de relevo são escolhas artísticas ficcionais, não novos dados cartográficos. A posição da nascente segue provisória. O blockout ainda não incorpora sprites definitivos nem a simulação da fazenda.
 
 ## Medidas de circulação
 
@@ -44,4 +54,4 @@ Os 27 POIs têm acesso tanto pela malha livre quanto pela rede de estradas, pra�
 
 ## Gate de integração
 
-Validar direção, relação entre construções, escala e circulação com o autor. Testar a ida da fazenda à escola, cruzamento, igreja, quadra, saídas leste e sul e travessias. Conferir visual, toque e FPS em navegador real. Só depois integrar agricultura, interiores, NPCs e migração segura de saves. A prévia não tem save, relógio, plantio, comércio ou saídas regionais funcionais. A v0.7 ainda não foi lançada.
+Orientação e núcleo comunitário aprovados pelo autor após o blockout 02. Validar a paisagem orgânica e escala em jogo sem reposicionar os POIs. Testar a ida da fazenda à escola, cruzamento, igreja, quadra, saídas leste e sul e travessias. Conferir visual, toque e FPS em navegador real. Só depois integrar agricultura, interiores, NPCs e migração segura de saves. A prévia não tem save, relógio, plantio, comércio ou saídas regionais funcionais. A v0.7 ainda não foi lançada.
