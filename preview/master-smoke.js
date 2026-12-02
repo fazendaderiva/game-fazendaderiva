@@ -1,7 +1,7 @@
 // Executed only by the Chromium smoke runner; opens the real lab page.
 export async function checkMasterLab(){
  const $=id=>document.getElementById(id),wait=async(fn,label)=>{for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,100));}throw Error("Timeout: "+label);};
- await wait(()=>$("metrics").textContent.includes("Arte 02.2A: WebP"),"assets");
+ await wait(()=>$("metrics")?.textContent.includes("Arte 02.2A: WebP"),"assets");
  if($("style").value!=="pictorial-master"||$("density").value!=="64")throw Error("Estilo inicial incorreto");
  const canvas=$("world"),initial=canvas.toDataURL("image/png");
  if(canvas.width!==1024||canvas.height!==704)throw Error("Canvas inválido");

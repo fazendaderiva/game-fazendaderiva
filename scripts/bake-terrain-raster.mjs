@@ -25,18 +25,37 @@ const server=createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 const url="http://127.0.0.1:"+server.address().port;
 const page=masterSmoke?"/preview/lab-visual-01.html":"/__bake";
-const browser=spawn(chrome,["--headless=new","--disable-gpu","--no-sandbox","--remote-debugging-port=0","--user-data-dir="+profile,url+page],{stdio:"ignore"});
-let ws;
+// Start on the lightweight page first, then navigate after CDP is available.
+const browser=spawn(chrome,["--headless=new","--disable-gpu","--disable-dev-shm-usage","--no-first-run","--no-default-browser-check","--no-sandbox","--remote-debugging-port=0","--user-data-dir="+profile,url+"/__bake"],{stdio:["ignore","ignore","pipe"]});
+let ws,launchError=null,exitInfo=null,stderr="";
+browser.stderr.on("data",b=>{stderr=(stderr+b.toString()).slice(-6000);});
+browser.on("error",e=>{launchError=e;});
+browser.on("exit",(code,signal)=>{exitInfo={code,signal};});
+function checkBrowser(){
+ if(launchError)throw Error("Falha ao executar Chromium: "+launchError.message+"\n"+stderr);
+ if(exitInfo)throw Error("Chromium encerrou: "+JSON.stringify(exitInfo)+"\n"+stderr);
+}
+async function until(fn,label,timeout=45000){
+ const deadline=Date.now()+timeout;
+ do{checkBrowser();let value;try{value=await fn();}catch{}if(value)return value;await sleep(150);}while(Date.now()<deadline);
+ throw Error(label+" (limite "+timeout+" ms)\n"+stderr);
+}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 try{
- let port;for(let i=0;i<100&&!port;i++){try{port=(await readFile(resolve(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];}catch{await sleep(100);}}
- if(!port)throw Error("Chrome não iniciou");
- let tab;for(let i=0;i<100&&!tab;i++){try{const pages=await (await fetch("http://127.0.0.1:"+port+"/json/list")).json();tab=pages.find(p=>p.type==="page"&&p.url===url+page);}catch{}if(!tab)await sleep(100);}
- if(!tab)throw Error("Página de bake não abriu");
- ws=new WebSocket(tab.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.addEventListener("open",r,{once:true});ws.addEventListener("error",j,{once:true});});
+ const port=await until(async()=>{const p=(await readFile(resolve(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];return /^\d+$/.test(p)?p:null;},"Chrome não iniciou");
+ const endpoint="http://127.0.0.1:"+port;
+ const tab=await until(async()=>{const pages=await (await fetch(endpoint+"/json/list",{signal:AbortSignal.timeout(2000)})).json();return pages.find(p=>p.type==="page"&&p.url===url+"/__bake");},"Página de bootstrap não abriu");
+ ws=new WebSocket(tab.webSocketDebuggerUrl);
+ await new Promise((r,j)=>{const timer=setTimeout(()=>j(Error("Timeout WebSocket CDP")),10000);ws.addEventListener("open",()=>{clearTimeout(timer);r();},{once:true});ws.addEventListener("error",e=>{clearTimeout(timer);j(e);},{once:true});});
+ if(masterSmoke){
+  ws.send(JSON.stringify({id:2,method:"Page.navigate",params:{url:url+page}}));
+  await until(async()=>{const pages=await (await fetch(endpoint+"/json/list",{signal:AbortSignal.timeout(2000)})).json();return pages.find(p=>p.id===tab.id&&p.url===url+page);},"Laboratório não abriu");
+ }
+ console.log("Chromium conectado: "+page);
  const result=await new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(Error("Bake excedeu limite de 120s")),120000);
   ws.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.id!==1)return;clearTimeout(timer);if(m.error||m.result?.exceptionDetails)reject(Error(JSON.stringify(m.error??m.result.exceptionDetails)));else resolve(m.result.result.value);});
+  ws.addEventListener("close",()=>{clearTimeout(timer);reject(Error("CDP desconectado\n"+stderr));},{once:true});
   ws.send(JSON.stringify({id:1,method:"Runtime.evaluate",params:{expression:masterSmoke?"import("+JSON.stringify(url+"/preview/master-smoke.js")+").then(m=>m.checkMasterLab())":"import("+JSON.stringify(url+"/preview/bake-terrain.js?v=0.8.3")+").then(m=>m.bakeTerrain("+density+"))",awaitPromise:true,returnByValue:true}}));
  });
  if(masterSmoke){const target=resolve(root,"artifacts/lab-master");await mkdir(target,{recursive:true});await writeFile(resolve(target,"venda-inicial.png"),Buffer.from(result.initial,"base64"));await writeFile(resolve(target,"venda-movimento.png"),Buffer.from(result.moved,"base64"));await writeFile(resolve(target,"diagnostico.txt"),result.preparation+"\n"+result.benchmark+"\n");console.log(result.preparation);console.log(result.benchmark);console.log("Smoke 02.2A aprovado");}else{
