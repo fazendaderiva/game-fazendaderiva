@@ -1,0 +1,32 @@
+name: Smoke visual Cena-mestra
+on:
+  pull_request:
+    paths:
+      - 'js/art-pictorial-master.js'
+      - 'js/renderer.js'
+      - 'js/art-pictorial-v4.js'
+      - 'js/graphic-assets.js'
+      - 'preview/lab-visual-01.*'
+      - 'preview/master-smoke.js'
+      - 'assets/concepts/**'
+      - 'assets/tilesets/**'
+      - 'scripts/bake-terrain-raster.mjs'
+      - '.github/workflows/smoke-master.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke-master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/bake-terrain-raster.mjs --master-smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-022a-canvas
+          path: artifacts/lab-master/
+          if-no-files-found: error
