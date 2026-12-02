@@ -11,17 +11,17 @@ import { cameraView, project, motionPosition } from "./camera.js?v=0.8.3";
 import { drawCharacter } from "./sprites.js?v=0.8.3";
 import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.3";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
-export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null,graphicTile=tile}){
-  const T=tile;let raster=rasterProfile(T,graphicTile),cache=createChunkCache(raster.maxChunks);
+export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null,graphicTile=tile,profileChunks=false}){
+  const T=tile;let raster=rasterProfile(T,graphicTile),cache=createChunkCache(raster.maxChunks),chunkTimings=[];
   const screen=canvas.getContext("2d");let ctx=screen,s,dirty=true,mode="follow",view=null,worldWidth,worldHeight,map,overviewBuffer=null;
   const intersects=(b,c,pad=1)=>overlaps({x:b.x-pad,y:b.y-pad,w:(b.w??1)+pad*2,h:(b.h??1)+pad*2},c);
   canvas.width=raster.width;canvas.height=raster.height;
   screen.imageSmoothingEnabled=false;
   function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h);}
   const hash=(x,y,i=0)=>((x*79+y*137+i*43+x*y*13)%97+97)%97;
-  function ground(x,y){
+  function ground(x,y,covered=false){
     const X=x*T,Y=y*T,k=farm.key(x,y),type=farm.world.terrain(s.area,x,y),p=map.kind==="farm"?s.plots[k]:null,has=map.kind==="farm"&&Object.hasOwn(s.plots,k);
-    if(map.layout){const terrain=(a,b)=>farm.world.terrain(s.area,a,b);if(!art?.drawGround?.(ctx,map,terrain,x,y,T))drawTerrainTile(ctx,map,terrain,x,y,T);if(!has)return;}
+    if(map.layout){const terrain=(a,b)=>farm.world.terrain(s.area,a,b);if(!covered&&!art?.drawGround?.(ctx,map,terrain,x,y,T))drawTerrainTile(ctx,map,terrain,x,y,T);if(!has)return;}
     const dry=farm.calendar(s.day).season==="seca";
     const greens=dry?["#b0a363","#b6aa69","#a49a5d","#b2a568"]:["#83a65d","#8bac61","#80a15a","#87a75f"];
     rect(X,Y,T,T,greens[hash(x,y)%4]);
@@ -162,13 +162,17 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     }
   }
   function drawChunk(chunk){
+    const started=profileChunks?performance.now():0;let groundMs=0;
     const buffer=document.createElement("canvas");
     buffer.width=chunk.w*raster.graphicTile;buffer.height=chunk.h*raster.graphicTile;
     ctx=buffer.getContext("2d");ctx.imageSmoothingEnabled=false;if(raster.ratio!==1)ctx.scale(raster.ratio,raster.ratio);ctx.translate(-chunk.x*T,-chunk.y*T);
     if(map.kind==="interior")interior();
     else if(map.kind==="village")village(chunk);
     else{
-      for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(x,y);
+      const groundStarted=profileChunks?performance.now():0;
+      const covered=art?.drawGroundChunk?.(ctx,map,(x,y)=>farm.world.terrain(s.area,x,y),chunk,T);
+      for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)ground(x,y,!!covered?.(x,y));
+      if(profileChunks)groundMs=performance.now()-groundStarted;
       art?.drawBackdrop?.(ctx,map,chunk,T);
       if(map.kind==="farm"||map.layout){
         for(const b of map.buildings??[])if(intersects(b,chunk)){
@@ -186,6 +190,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         }else{rect(p.x*T,p.y*T,T,T,"#caa373");rect(p.x*T+1,p.y*T+3,T-2,17,"#997a49");sign(p.x*T+12,p.y*T+15,{right:"→",left:"←",up:"↑",down:"↓"}[p.face]);}
       }
     }
+    if(profileChunks)chunkTimings.push({key:chunk.key,tiles:chunk.w*chunk.h,totalMs:performance.now()-started,groundMs});
     return buffer;
   }
   function residentLabel(id,p,xPos,yPos,labelOffset,i){
@@ -203,6 +208,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
   function neighborLabel(p){ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,p.x*T+12,p.y*T-5);}
   let lastArea=null,npcFrames={},staticSignature=null;
   function draw(state,motion,now,effect=null){
+    if(profileChunks)chunkTimings=[];
     if(lastArea!==state.area||s!==state){npcFrames={};lastArea=state.area;}
     if(s!==state||s?.area!==state.area||map?.id!==state.area)dirty=true;
     s=state;map=farm.map(s.area);worldWidth=map.width*T;worldHeight=map.height*T;
@@ -326,5 +332,5 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     return pos.walking;
   }
   return {draw,invalidate(){dirty=true;},setGraphicTile(value){const next=rasterProfile(T,value);if(next.graphicTile!==raster.graphicTile){cache.clear();raster=next;cache=createChunkCache(raster.maxChunks);canvas.width=raster.width;canvas.height=raster.height;screen.imageSmoothingEnabled=false;view=null;dirty=true;}},rasterStats(){return {...raster,cacheBytesUpper:cache.stats().size*raster.chunkBytes};},setArt(value){if(art!==value){art=value;dirty=true;}},setMode(value){mode=value;},getMode(){return mode;},
-    anchor(x,y){if(!view)return null;const p=project(view,(x+.5)*T,y*T);return {x:p.x*raster.ratio,y:p.y*raster.ratio};},tileAt(x,y){return map?tileAt(view,x/raster.ratio,y/raster.ratio,T,map.width,map.height):null;},cacheStats:()=>cache.stats()};
+    anchor(x,y){if(!view)return null;const p=project(view,(x+.5)*T,y*T);return {x:p.x*raster.ratio,y:p.y*raster.ratio};},tileAt(x,y){return map?tileAt(view,x/raster.ratio,y/raster.ratio,T,map.width,map.height):null;},chunkTimings:()=>chunkTimings.map(t=>({...t})),cacheStats:()=>cache.stats()};
 }
