@@ -4,7 +4,8 @@ export const graphicAssets=Object.freeze({
  "lopes-solo":Object.freeze({url:new URL("../assets/tilesets/lopes-solo-64.png",import.meta.url).href,width:512,height:192,tilesWide:8,tilesHigh:3,nativeDensity:64}),
  "lopes-pictorico":Object.freeze({url:new URL("../assets/tilesets/lopes-pictorico-lab.webp",import.meta.url).href,width:768,height:512,tilesWide:12,tilesHigh:8,nativeDensity:64}),
  "lopes-materials-v2":Object.freeze({url:new URL("../assets/tilesets/lopes-materials-v2.webp",import.meta.url).href,width:1536,height:512,tilesWide:24,tilesHigh:8,nativeDensity:64}),
- "lopes-objects-v2":Object.freeze({url:new URL("../assets/tilesets/lopes-objects-v2.webp",import.meta.url).href,width:768,height:512,tilesWide:12,tilesHigh:8,nativeDensity:64})
+ "lopes-objects-v2":Object.freeze({url:new URL("../assets/tilesets/lopes-objects-v2.webp",import.meta.url).href,width:768,height:512,tilesWide:12,tilesHigh:8,nativeDensity:64}),
+ "lopes-isolated-v3":Object.freeze({url:new URL("../assets/tilesets/lopes-isolated-v3.webp",import.meta.url).href,width:640,height:512,tilesWide:10,tilesHigh:8,nativeDensity:64})
 });
 export function createAssetManager({catalog=graphicAssets,makeImage=()=>new Image(),makeCanvas=()=>document.createElement("canvas")}={}){
  const pending=new Map(),images=new Map(),variants=new Map();
