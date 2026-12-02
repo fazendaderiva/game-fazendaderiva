@@ -207,15 +207,27 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
   }
   function neighborLabel(p){ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,p.x*T+12,p.y*T-5);}
   let lastArea=null,npcFrames={},staticSignature=null;
-  function draw(state,motion,now,effect=null){
-    if(profileChunks)chunkTimings=[];
+  // Opt-in H: equivalent temporary states reuse static chunks.
+  function syncStatic(state){
     if(lastArea!==state.area||s!==state){npcFrames={};lastArea=state.area;}
-    if(s!==state||s?.area!==state.area||map?.id!==state.area)dirty=true;
+    if((s!==state&&!art?.retainStaticOnStateCopy)||s?.area!==state.area||map?.id!==state.area)dirty=true;
     s=state;map=farm.map(s.area);worldWidth=map.width*T;worldHeight=map.height*T;
     // Apenas mudanças que afetam a arte estática invalidam os chunks.
     const nextSignature=JSON.stringify([s.area,farm.calendar(s.day).season,map.kind==="farm"?s.plots:null,map.kind==="farm"?s.objects:null,map.kind==="farm"?s.animals:null,map.kind==="village"?farm.fairDay(s.day):null,map.kind==="village"?farm.festivalDay(s.day):null,farm.projects?.signature(s,s.area)??[]]);
     if(nextSignature!==staticSignature){dirty=true;staticSignature=nextSignature;}
     if(dirty){cache.clear();overviewBuffer=null;dirty=false;}
+  }
+  function prepareChunks(state,chunks){
+    if(!art?.retainStaticOnStateCopy)throw Error("Preparação explícita indisponível neste estilo");
+    if(profileChunks)chunkTimings=[];
+    syncStatic(state);
+    try{for(const chunk of chunks)cache.get(chunk.key,()=>drawChunk(chunk));}
+    finally{ctx=screen;}
+    return chunkTimings.map(t=>({...t}));
+  }
+  function draw(state,motion,now,effect=null){
+    if(profileChunks)chunkTimings=[];
+    syncStatic(state);
     const pos=motionPosition(s,reducedMotion?null:motion,now);
     view=cameraView({worldWidth,worldHeight,width:LOGICAL_WIDTH,height:LOGICAL_HEIGHT,x:(pos.x+.5)*T,y:(pos.y+.5)*T,mode});
     ctx=screen;ctx.setTransform(raster.ratio,0,0,raster.ratio,0,0);rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,"#263b2e");
@@ -331,6 +343,6 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     if(effect?.type==="travel"&&!reducedMotion){const p=effectProgress(effect,now);if(p<1)rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,`rgba(28,45,34,${1-p})`);}
     return pos.walking;
   }
-  return {draw,invalidate(){dirty=true;},setGraphicTile(value){const next=rasterProfile(T,value);if(next.graphicTile!==raster.graphicTile){cache.clear();raster=next;cache=createChunkCache(raster.maxChunks);canvas.width=raster.width;canvas.height=raster.height;screen.imageSmoothingEnabled=false;view=null;dirty=true;}},rasterStats(){return {...raster,cacheBytesUpper:cache.stats().size*raster.chunkBytes};},setArt(value){if(art!==value){art=value;dirty=true;}},setMode(value){mode=value;},getMode(){return mode;},
+  return {draw,prepareChunks,invalidate(){dirty=true;},setGraphicTile(value){const next=rasterProfile(T,value);if(next.graphicTile!==raster.graphicTile){cache.clear();raster=next;cache=createChunkCache(raster.maxChunks);canvas.width=raster.width;canvas.height=raster.height;screen.imageSmoothingEnabled=false;view=null;dirty=true;}},rasterStats(){return {...raster,cacheBytesUpper:cache.stats().size*raster.chunkBytes};},setArt(value){if(art!==value){art=value;dirty=true;}},setMode(value){mode=value;},getMode(){return mode;},
     anchor(x,y){if(!view)return null;const p=project(view,(x+.5)*T,y*T);return {x:p.x*raster.ratio,y:p.y*raster.ratio};},tileAt(x,y){return map?tileAt(view,x/raster.ratio,y/raster.ratio,T,map.width,map.height):null;},chunkTimings:()=>chunkTimings.map(t=>({...t})),cacheStats:()=>cache.stats()};
 }

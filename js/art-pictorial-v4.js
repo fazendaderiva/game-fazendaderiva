@@ -2,8 +2,8 @@ import {createPictorialArtV3,isolatedLayout,isolatedRegions,treeAnchors} from ".
 import {landscapeMasks,textureBlocks,landscapeDetails,MATERIAL_SAMPLES} from "./landscape-field.js?v=0.8.3";
 const T=24;
 function intersects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
-export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document.createElement("canvas"),prepareMasks=landscapeMasks,paintVerges=null}={}){
- const base=createPictorialArtV3(map,assets,density),materials=assets.variant("lopes-materials-v2",density),objects=assets.variant("lopes-objects-v2",density),atlas=assets.variant("lopes-isolated-v3",density);
+export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document.createElement("canvas"),prepareMasks=landscapeMasks,paintVerges=null,materialId="lopes-materials-v2",paintDetails=true}={}){
+ const base=createPictorialArtV3(map,assets,density),materials=assets.variant(materialId,density),objects=assets.variant("lopes-objects-v2",density),atlas=assets.variant("lopes-isolated-v3",density);
  const store=map.buildings.find(b=>b.id==="store"),entry=map.portals.find(p=>p.destination.area==="store"),trees=isolatedLayout(store);
  const active=(m,tile)=>m.id===map.id&&tile===T;
  let layer=null,mask=null,detailList=null;const shadows=new Map();
@@ -40,12 +40,12 @@ export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document
    ctx.save();ctx.beginPath();ctx.rect(chunk.x*tile,chunk.y*tile,chunk.w*tile,chunk.h*tile);ctx.clip();ctx.imageSmoothingEnabled=true;
    ctx.drawImage(putMask(masks.shade,masks.w,masks.h),chunk.x*tile-halo,chunk.y*tile-halo,chunk.w*tile+2*halo,chunk.h*tile+2*halo);ctx.restore();
    if(!detailList)detailList=landscapeDetails(terrain,store,entry);
-   if(objects)for(const d of detailList)if(intersects({x:d.x-.15,y:d.y-.15,w:d.size+.3,h:d.size+.3},chunk)){
+   if(paintDetails&&objects)for(const d of detailList)if(intersects({x:d.x-.15,y:d.y-.15,w:d.size+.3,h:d.size+.3},chunk)){
     const [a,b,c,e]=d.region,x=d.x*tile,y=d.y*tile,size=d.size*tile;
     contact(ctx,x+size*.5,y+size*.83,size*.33,size*.13,.19);
     ctx.drawImage(objects,a*density,b*density,c*density,e*density,x,y,size,size);
    }
-   paintVerges?.(ctx,masks,chunk,tile);
+   paintVerges?.(ctx,masks,chunk,tile,terrain);
    return masks.covers;
   },
   drawBackdrop(ctx,m,chunk,tile){
