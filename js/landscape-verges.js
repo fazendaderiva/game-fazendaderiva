@@ -73,14 +73,14 @@ export function vergeDetails(raw,terrain,chunk,entry){
   else if(grassType(t)&&g>.95&&n%61===0){result.push({id:n%2?2:4,x,y,size:.28+((n>>>12)%18)/100});}
  }return result;
 }
-export function expandVerge(raw,terrain,chunk,entry){
+export function expandVerge(raw,terrain,chunk,entry,detailRaw=raw){
  const w=chunk.w*MATERIAL_SAMPLES+2,h=chunk.h*MATERIAL_SAMPLES+2;
  if(raw.length!==w*h*3)throw Error("Dimensão de máscara inválida");
  const yard=new Uint8ClampedArray(w*h*4),path=new Uint8ClampedArray(w*h*4),shade=new Uint8ClampedArray(w*h*4);
  for(let i=0,j=0;i<raw.length;i+=3,j+=4){yard[j+3]=raw[i];path[j+3]=raw[i+1];const q=raw[i+2]-128;
   shade[j]=q<0?47:230;shade[j+1]=q<0?52:204;shade[j+2]=q<0?27:135;shade[j+3]=Math.round(Math.abs(q)*255/127);
  }
- return {w,h,yard,path,shade,covers:(x,y)=>supportsLandscape(terrain(x,y)),verges:vergeDetails(raw,terrain,chunk,entry)};
+ return {w,h,yard,path,shade,covers:(x,y)=>supportsLandscape(terrain(x,y)),verges:vergeDetails(detailRaw,terrain,chunk,entry)};
 }
 export function createVergeCache(records,{limit=MASK_CACHE_LIMIT,now=()=>performance.now()}={}){
  if(!Number.isInteger(limit)||limit<1)throw RangeError("Limite inválido");

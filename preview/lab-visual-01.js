@@ -13,30 +13,36 @@ import {createPictorialArtV4} from "../js/art-pictorial-v4.js?v=0.8.3";
 import {createPictorialArtV5} from "../js/art-pictorial-v5.js?v=0.8.3";
 import {createVergeCache} from "../js/landscape-verges.js?v=0.8.3";
 import {bakedLandscape} from "../js/landscape-baked.js?v=0.8.3";
+import {loadBinaryLandscape,createBinaryVergeCache} from "../js/landscape-binary.js?v=0.8.3";
+import {createTerrainRasterStore,createRasterArt,routeChunks,loadOfflineRaster} from "../js/terrain-raster.js?v=0.8.3";
 import {planBenchmarkRoute} from "../js/lab-benchmark-route.js?v=0.8.3";
 import {CHUNK_SIZE} from "../js/chunks.js?v=0.8.3";
 const $=id=>document.getElementById(id),canvas=$("world"),farm=createNeighborsFarm(),map=farm.map("lopes"),art=createVendaArt(map);
 const entry=map.portals.find(p=>p.destination.area==="store"),s=farm.fresh();
 const start={area:"lopes",x:entry.x,y:entry.y+1,face:"up"};
 Object.assign(s,start);s.clock=farm.clockFor(s,600);
-const assets=createAssetManager(),vergeCache=createVergeCache(bakedLandscape);let density=64,loaded=false,groundLoaded=false,pictorialLoaded=false,materialLoaded=false,objectsLoaded=false,isolatedLoaded=false,vergesLoaded=false,loadStatus="Carregando imagens",style="pictorial-v5",bench=null;
+const assets=createAssetManager(),vergeCache=createVergeCache(bakedLandscape),rasters=createTerrainRasterStore();let binaryCache=createBinaryVergeCache(null),binaryLoaded=false,preparing=false,prepToken=0;
+let density=64,loaded=false,groundLoaded=false,pictorialLoaded=false,materialLoaded=false,objectsLoaded=false,isolatedLoaded=false,vergesLoaded=false,loadStatus="Carregando imagens",style="pictorial-g1",bench=null;
 const prefersReducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
 const renderer=createRenderer({canvas,farm,reducedMotion:prefersReducedMotion,art,graphicTile:density,profileChunks:true});
 let dusk=false,route=[],timer=null;
 const within=(x,y)=>x>=art.zone.x&&y>=art.zone.y&&x<art.zone.x+art.zone.w&&y<art.zone.y+art.zone.h;
 const blocked=(x,y)=>!within(x,y)||farm.blocked(s,x,y);
 const mib=n=>(n/1048576).toFixed(2)+" MiB";
-function render(){renderer.draw(s,null,performance.now());const p=renderer.rasterStats(),c=renderer.cacheStats();$("metrics").textContent=p.width+" × "+p.height+" pixels · cache "+c.size+"/"+c.max+" (até "+mib(p.cacheBytesUpper)+" usados; teto "+mib(p.maxChunks*p.chunkBytes)+") · viewport "+mib(p.screenBytes)+" · assets "+mib(assets.stats().decodedBytes)+(style==="pictorial-v5"?" · máscaras "+vergeCache.stats().size+"/"+vergeCache.stats().limit+" ("+mib(vergeCache.stats().bytes)+")":"")+" · "+loadStatus;}
+function render(){renderer.draw(s,null,performance.now());const p=renderer.rasterStats(),c=renderer.cacheStats();$("metrics").textContent=p.width+" × "+p.height+" pixels · cache "+c.size+"/"+c.max+" (até "+mib(p.cacheBytesUpper)+" usados; teto "+mib(p.maxChunks*p.chunkBytes)+") · viewport "+mib(p.screenBytes)+" · assets "+mib(assets.stats().decodedBytes)+(style==="pictorial-v5"?" · máscaras "+vergeCache.stats().size+"/"+vergeCache.stats().limit+" ("+mib(vergeCache.stats().bytes)+")":"")+(isG()?" · máscaras G "+binaryCache.stats().size+"/"+binaryCache.stats().limit+" ("+mib(binaryCache.stats().bytes)+")":"")+(style==="pictorial-g2"?" · solo pronto "+rasters.stats().size+" ("+mib(rasters.stats().bytes)+"), "+rasters.stats().offline+" offline":"")+" · "+loadStatus;}
 function benchmarkButtons(disabled){$("benchmark").disabled=disabled;$("benchmark-walk").disabled=disabled;}
 function stopBenchmark(reason){if(!bench)return;cancelAnimationFrame(bench.raf);bench=null;benchmarkButtons(false);$("benchmark-result").textContent=reason;render();}
-function setStyle(){renderer.setArt(style==="base"?null:style==="pictorial-v5"?createPictorialArtV5(map,assets,density,{cache:vergeCache}):style==="pictorial-v4"?createPictorialArtV4(map,assets,density):style==="pictorial-v3"?createPictorialArtV3(map,assets,density):style==="pictorial-v2"?createPictorialArtV2(map,assets,density):style==="pictorial"?createPictorialArt(map,assets,density):style==="ground"?createGroundArt(map,assets,density):style==="asset"?createAssetVendaArt(map,assets,density):art);render();}
-const loadStart=performance.now();Promise.allSettled([assets.load("venda-lab"),assets.load("lopes-solo"),assets.load("lopes-pictorico"),assets.load("lopes-materials-v2"),assets.load("lopes-objects-v2"),assets.load("lopes-isolated-v3"),assets.load("lopes-verges")]).then(([building,ground,pictorial,materials,objects,isolated,verges])=>{stopBenchmark("Medição cancelada: carregamento concluído.");loaded=building.status==="fulfilled";groundLoaded=ground.status==="fulfilled";pictorialLoaded=pictorial.status==="fulfilled";materialLoaded=materials.status==="fulfilled";objectsLoaded=objects.status==="fulfilled";isolatedLoaded=isolated.status==="fulfilled";vergesLoaded=verges.status==="fulfilled";loadStatus="Bordas: "+(vergesLoaded?"WebP":"fallback")+" · Isolados: "+(isolatedLoaded?"WebP":"fallback")+" · Materiais: "+(materialLoaded?"WebP":"fallback")+" · objetos: "+(objectsLoaded?"WebP":"fallback")+" · arte pictórica: "+(pictorialLoaded?"WebP":"fallback")+" · "+"Venda: "+(loaded?"PNG":"fallback")+" · solo: "+(groundLoaded?"atlas":"fallback")+" · "+(performance.now()-loadStart).toFixed(1)+" ms de carga (inclui rede/decodificação/cache)";setStyle();});
+const isG=()=>style==="pictorial-g1"||style==="pictorial-g2";
+function gArt(){return createPictorialArtV5(map,assets,density,{cache:binaryCache});}
+function setStyle(){renderer.setArt(style==="pictorial-g2"?createRasterArt(gArt(),map,density,rasters):style==="pictorial-g1"?gArt():style==="base"?null:style==="pictorial-v5"?createPictorialArtV5(map,assets,density,{cache:vergeCache}):style==="pictorial-v4"?createPictorialArtV4(map,assets,density):style==="pictorial-v3"?createPictorialArtV3(map,assets,density):style==="pictorial-v2"?createPictorialArtV2(map,assets,density):style==="pictorial"?createPictorialArt(map,assets,density):style==="ground"?createGroundArt(map,assets,density):style==="asset"?createAssetVendaArt(map,assets,density):art);render();}
+const loadStart=performance.now();Promise.allSettled([assets.load("venda-lab"),assets.load("lopes-solo"),assets.load("lopes-pictorico"),assets.load("lopes-materials-v2"),assets.load("lopes-objects-v2"),assets.load("lopes-isolated-v3"),assets.load("lopes-verges"),loadBinaryLandscape()]).then(([building,ground,pictorial,materials,objects,isolated,verges,binary])=>{stopBenchmark("Medição cancelada: carregamento concluído.");loaded=building.status==="fulfilled";groundLoaded=ground.status==="fulfilled";pictorialLoaded=pictorial.status==="fulfilled";materialLoaded=materials.status==="fulfilled";objectsLoaded=objects.status==="fulfilled";isolatedLoaded=isolated.status==="fulfilled";vergesLoaded=verges.status==="fulfilled";binaryLoaded=binary.status==="fulfilled";binaryCache=createBinaryVergeCache(binaryLoaded?binary.value:null);loadStatus="Binário G: "+(binaryLoaded?"carregado (456.300 bytes)":"fallback")+" · Bordas: "+(vergesLoaded?"WebP":"fallback")+" · Isolados: "+(isolatedLoaded?"WebP":"fallback")+" · Materiais: "+(materialLoaded?"WebP":"fallback")+" · objetos: "+(objectsLoaded?"WebP":"fallback")+" · arte pictórica: "+(pictorialLoaded?"WebP":"fallback")+" · "+"Venda: "+(loaded?"PNG":"fallback")+" · solo: "+(groundLoaded?"atlas":"fallback")+" · "+(performance.now()-loadStart).toFixed(1)+" ms de carga (inclui rede/decodificação/cache)";setStyle();});
 function notice(t){$("status").textContent=t;}
 function cancel(){if(timer!==null)clearInterval(timer);timer=null;route=[];}
 function move(face){stopBenchmark("Medição cancelada por movimento.");const d=directions.find(p=>p[0]===face);if(!d)return false;s.face=face;const x=s.x+d[1],y=s.y+d[2];if(blocked(x,y)){render();return false;}if(map.portals.some(p=>!p.actionOnly&&p.x===s.x&&p.y===s.y&&p.face===face)){render();return false;}const ok=farm.move(s,face);render();return ok;}
-function toggleArt(){stopBenchmark("Medição cancelada por mudança de estilo.");const styles=["base","procedural","asset","ground","pictorial","pictorial-v2","pictorial-v3","pictorial-v4","pictorial-v5"];style=styles[(styles.indexOf(style)+1)%styles.length];$("style").value=style;setStyle();}
-$("style").onchange=()=>{stopBenchmark("Medição cancelada por mudança de estilo.");style=$("style").value;setStyle();};
-$("density").onchange=()=>{stopBenchmark("Medição cancelada por mudança de resolução.");density=Number($("density").value);renderer.setGraphicTile(density);setStyle();};
+function cancelPreparation(){if(preparing){prepToken++;preparing=false;$("prepare-raster").disabled=false;benchmarkButtons(false);$("raster-status").textContent="Preparação interrompida.";}}
+function toggleArt(){cancelPreparation();stopBenchmark("Medição cancelada por mudança de estilo.");const styles=["base","procedural","asset","ground","pictorial","pictorial-v2","pictorial-v3","pictorial-v4","pictorial-v5","pictorial-g1","pictorial-g2"];style=styles[(styles.indexOf(style)+1)%styles.length];$("style").value=style;setStyle();}
+$("style").onchange=()=>{cancelPreparation();stopBenchmark("Medição cancelada por mudança de estilo.");style=$("style").value;setStyle();};
+$("density").onchange=()=>{cancelPreparation();rasters.clear();$("raster-status").textContent="Resolução alterada; prepare G2 novamente.";stopBenchmark("Medição cancelada por mudança de resolução.");density=Number($("density").value);renderer.setGraphicTile(density);setStyle();};
 function toggleLight(){stopBenchmark("Medição cancelada por mudança de luz.");dusk=!dusk;s.clock.minute=dusk?1080:600;$("light").textContent=dusk?"Entardecer · 18:00":"Luz do dia · 10:00";$("light").setAttribute("aria-pressed",String(dusk));render();}
 async function fullscreen(){stopBenchmark("Medição cancelada por mudança de tela.");try{if(document.fullscreenElement)await document.exitFullscreen();else await $("lab").requestFullscreen();}catch{notice("Tela cheia indisponível.");}}
 const controls=createControls({move:face=>{cancel();move(face);},act:()=>notice("Prévia visual: interações e comércio desativados."),selectTool:()=>{},locked:()=>document.hidden,onFullscreen:fullscreen,onView:toggleArt,stepMs:130});
@@ -45,10 +51,11 @@ $("reset").onclick=()=>{stopBenchmark("Medição cancelada por reinício.");canc
 canvas.addEventListener("click",e=>{stopBenchmark("Medição cancelada por navegação.");const r=canvas.getBoundingClientRect(),t=renderer.tileAt((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);controls.clear();cancel();if(!t||blocked(t.x,t.y)){notice("Ponto fora da área de teste ou bloqueado.");return;}const path=findPath(s,(x,y)=>x===t.x&&y===t.y,blocked,art.zone.w*art.zone.h);if(!path){notice("Não há percurso livre.");return;}route=path;if(route.length)timer=setInterval(()=>{const next=route.shift();if(!next||!move(next.face)||s.x!==next.x||s.y!==next.y||!route.length)cancel();},130);});
 window.addEventListener("blur",()=>{cancel();stopBenchmark("Medição cancelada: janela sem foco.");});document.addEventListener("visibilitychange",()=>{if(document.hidden){cancel();stopBenchmark("Medição cancelada: aba oculta.");}else render();});
 function fallbackActive(){
- return style==="asset"&&!loaded||style==="ground"&&(!loaded||!groundLoaded)||style==="pictorial"&&!pictorialLoaded||style==="pictorial-v2"&&(!pictorialLoaded||!materialLoaded||!objectsLoaded)||(style==="pictorial-v3"||style==="pictorial-v4"||style==="pictorial-v5")&&(!isolatedLoaded||!pictorialLoaded||!materialLoaded||!objectsLoaded)||style==="pictorial-v5"&&!vergesLoaded;
+ return isG()&&(!binaryLoaded||!vergesLoaded||!isolatedLoaded||!pictorialLoaded||!materialLoaded||!objectsLoaded)||style==="asset"&&!loaded||style==="ground"&&(!loaded||!groundLoaded)||style==="pictorial"&&!pictorialLoaded||style==="pictorial-v2"&&(!pictorialLoaded||!materialLoaded||!objectsLoaded)||(style==="pictorial-v3"||style==="pictorial-v4"||style==="pictorial-v5")&&(!isolatedLoaded||!pictorialLoaded||!materialLoaded||!objectsLoaded)||style==="pictorial-v5"&&!vergesLoaded;
 }
 function startBenchmark(walking){
- if(bench||document.hidden)return;cancel();controls.clear();
+ if(bench||preparing||document.hidden)return;
+ if(style==="pictorial-g2"&&!rasters.stats().size){$("benchmark-result").textContent="Prepare o terreno G2 antes de medir.";return;}cancel();controls.clear();
  const state=structuredClone(s);
  // Both benchmarks use the same start position; no change to the player's state.
  Object.assign(state,start);
@@ -56,9 +63,9 @@ function startBenchmark(walking){
  const walk=walking?planBenchmarkRoute(state,art.zone,(x,y)=>farm.blocked(state,x,y)||isPortal(x,y),findPath):[];
  if(walking&&!walk.length){$("benchmark-result").textContent="Não há percurso livre para medir.";return;}
  benchmarkButtons(true);$("benchmark-result").textContent=walking?"Medindo caminhada de 10 segundos…":"Medindo cena parada de 5 segundos…";
- if(style==="pictorial-v5")vergeCache.clear();const masksBefore=vergeCache.stats();
+ const selectedCache=isG()?binaryCache:vergeCache;if(style==="pictorial-v5"||isG())selectedCache.clear();const masksBefore=selectedCache.stats(),rasterBefore=rasters.stats();
  renderer.invalidate();const t=performance.now();renderer.draw(state,null,t);const cold=performance.now()-t;
- const coldChunks=renderer.chunkTimings(),before=renderer.cacheStats(),masksCold=vergeCache.stats();
+ const coldChunks=renderer.chunkTimings(),before=renderer.cacheStats(),masksCold=selectedCache.stats(),rasterCold=rasters.stats();
  const sample={walking,state,walk,start:null,nextStep:null,durations:[],frameIntervals:[],previousFrame:null,chunkTotal:0,chunkMax:0,raf:null,steps:0,crossings:0,motion:null};bench=sample;
  const chunk=(x,y)=>Math.floor(x/CHUNK_SIZE)+":"+Math.floor(y/CHUNK_SIZE);
  function frame(timestamp){
@@ -81,13 +88,40 @@ function startBenchmark(walking){
    const sum=(a,k)=>a.reduce((n,v)=>n+v[k],0),max=coldChunks.reduce((n,v)=>Math.max(n,v.totalMs),0),ground=sum(coldChunks,"groundMs"),built=sum(coldChunks,"totalMs");
    const slow=sample.frameIntervals.filter(v=>v>25).length;
    $("benchmark-result").textContent+=" · Frio: "+coldChunks.length+" chunks, "+built.toFixed(2)+" ms construção / "+ground.toFixed(2)+" ms solo, maior "+max.toFixed(2)+" ms · durante: "+sample.chunkTotal.toFixed(2)+" ms chunks, maior "+sample.chunkMax.toFixed(2)+" ms · CPU máximo "+sorted.at(-1).toFixed(2)+" ms · intervalos >25 ms: "+slow+". Origem padronizada na venda.";
-   if(style==="pictorial-v5"){const m=vergeCache.stats(),delta=(a,b,k)=>a[k]-b[k];$("benchmark-result").textContent+=" · Máscaras frias: "+delta(masksCold,masksBefore,"baked")+" pré-calculadas, "+delta(masksCold,masksBefore,"computed")+" recalculadas, "+delta(masksCold,masksBefore,"prepareMs").toFixed(2)+" ms leitura/cálculo + "+delta(masksCold,masksBefore,"expandMs").toFixed(2)+" ms expansão/detalhes · durante: "+delta(m,masksCold,"hits")+" hits, "+delta(m,masksCold,"baked")+" pré-calculadas, "+delta(m,masksCold,"computed")+" recalculadas, "+(delta(m,masksCold,"prepareMs")+delta(m,masksCold,"expandMs")).toFixed(2)+" ms preparação · memória de máscaras "+mib(m.bytes)+". Cache decodificado limpo no início.";}
+   if(style==="pictorial-v5"||isG()){const m=selectedCache.stats(),delta=(a,b,k)=>a[k]-b[k];$("benchmark-result").textContent+=" · Máscaras frias: "+delta(masksCold,masksBefore,"baked")+" pré-calculadas, "+delta(masksCold,masksBefore,"computed")+" recalculadas, "+delta(masksCold,masksBefore,"prepareMs").toFixed(2)+" ms leitura/cálculo + "+delta(masksCold,masksBefore,"expandMs").toFixed(2)+" ms expansão/detalhes · durante: "+delta(m,masksCold,"hits")+" hits, "+delta(m,masksCold,"baked")+" pré-calculadas, "+delta(m,masksCold,"computed")+" recalculadas, "+(delta(m,masksCold,"prepareMs")+delta(m,masksCold,"expandMs")).toFixed(2)+" ms preparação · memória de máscaras "+mib(m.bytes)+". Cache decodificado limpo no início.";}
+   if(style==="pictorial-g2"){const r=rasters.stats();$("benchmark-result").textContent+=" · G2 frio: "+(rasterCold.hits-rasterBefore.hits)+" rasters prontos, "+(rasterCold.misses-rasterBefore.misses)+" fallback; durante: "+(r.hits-rasterCold.hits)+" prontos, "+(r.misses-rasterCold.misses)+" fallback. "+r.offline+" arquivos offline no cache; "+mib(r.bytes)+" de superfícies prontas. Preparação anterior ao benchmark: veja relatório G2.";}
    render();return;
   }
   sample.raf=requestAnimationFrame(frame);
  }
  sample.raf=requestAnimationFrame(frame);
 }
+$("prepare-raster").onclick=async()=>{
+ if(preparing||bench)return;
+ if(!materialLoaded||!objectsLoaded||!vergesLoaded||!binaryLoaded){$("raster-status").textContent="Aguarde os assets e o binário G carregarem sem fallback.";return;}
+ if(style!=="pictorial-g2"){style="pictorial-g2";$("style").value=style;setStyle();}
+ cancel();controls.clear();preparing=true;const token=++prepToken,d=density;
+ $("prepare-raster").disabled=true;benchmarkButtons(true);$("raster-status").textContent="Preparando solo G2…";
+ const state=structuredClone(s);Object.assign(state,start);
+ const isPortal=(x,y)=>map.portals.some(p=>!p.actionOnly&&p.x===x&&p.y===y);
+ const walk=planBenchmarkRoute(state,art.zone,(x,y)=>farm.blocked(state,x,y)||isPortal(x,y),findPath);
+ const chunks=routeChunks(map,[state,...walk]),terrain=(x,y)=>farm.world.terrain(map.id,x,y),base=gArt(),t=performance.now();
+ rasters.clear();renderer.invalidate();const temp=createTerrainRasterStore();let manifest=null;
+ try{
+  try{const r=await fetch(new URL("../assets/terrain/baked/manifest-"+d+".json",import.meta.url));if(r.ok)manifest=await r.json();}catch{}
+  for(const c of chunks){
+   if(token!==prepToken)return;
+   // Yield between chunks: preparation is explicit, not hidden in the measured walk.
+   await new Promise(r=>requestAnimationFrame(r));if(token!==prepToken)return;
+   if(!await loadOfflineRaster(manifest,temp,map,terrain,c,d))temp.prepare(base,map,terrain,c,d);
+  }
+  if(token!==prepToken)return;
+  rasters.clear(); // Transfer ownership of prepared surfaces without a second raster allocation.
+  for(const c of chunks){const store=map.buildings.find(b=>b.id==="store"),r=temp.lookup(terrain,c,store,entry,d);if(r)rasters.add(c,r.key,r.image,r.source);}
+  const stats=rasters.stats();$("raster-status").textContent="G2: "+stats.size+"/"+chunks.length+" chunks retidos · "+stats.offline+" offline, "+(stats.size-stats.offline)+" preparados na sessão · "+mib(stats.bytes)+" · "+(performance.now()-t).toFixed(2)+" ms preparação total (inclui espera/rede). "+(stats.size<chunks.length?"Cobertura parcial; haverá fallback.":"Cobertura do percurso planejado.");
+ }catch(e){$("raster-status").textContent="Falha na preparação G2: "+e.message;}
+ finally{if(token===prepToken){preparing=false;$("prepare-raster").disabled=false;benchmarkButtons(false);renderer.invalidate();render();}}
+};
 $("benchmark").onclick=()=>startBenchmark(false);
 $("benchmark-walk").onclick=()=>startBenchmark(true);
 render();
