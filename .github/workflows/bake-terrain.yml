@@ -1,0 +1,30 @@
+name: Bake visual experimental
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'js/landscape-*.js'
+      - 'js/terrain-raster.js'
+      - 'js/art-pictorial-v*.js'
+      - 'assets/terrain/**'
+      - 'assets/tilesets/**'
+      - 'preview/bake-terrain.js'
+      - 'scripts/bake-terrain-raster.mjs'
+      - '.github/workflows/bake-terrain.yml'
+permissions:
+  contents: read
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/bake-terrain-raster.mjs 64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lopes-terrain-baked-64
+          path: assets/terrain/baked/
+          if-no-files-found: error
