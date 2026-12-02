@@ -2,7 +2,7 @@ import {createPictorialArtV3,isolatedLayout,isolatedRegions,treeAnchors} from ".
 import {landscapeMasks,textureBlocks,landscapeDetails,MATERIAL_SAMPLES} from "./landscape-field.js?v=0.8.3";
 const T=24;
 function intersects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
-export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document.createElement("canvas")}={}){
+export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document.createElement("canvas"),prepareMasks=landscapeMasks,paintVerges=null}={}){
  const base=createPictorialArtV3(map,assets,density),materials=assets.variant("lopes-materials-v2",density),objects=assets.variant("lopes-objects-v2",density),atlas=assets.variant("lopes-isolated-v3",density);
  const store=map.buildings.find(b=>b.id==="store"),entry=map.portals.find(p=>p.destination.area==="store"),trees=isolatedLayout(store);
  const active=(m,tile)=>m.id===map.id&&tile===T;
@@ -33,7 +33,7 @@ export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document
  return Object.freeze({...base,
   drawGroundChunk(ctx,m,terrain,chunk,tile){
    if(!active(m,tile)||!materials)return null;
-   const masks=landscapeMasks(terrain,chunk,store,entry);
+   const masks=prepareMasks(terrain,chunk,store,entry);
    blocks(ctx,chunk,0,tile,chunk.x*tile,chunk.y*tile);
    maskedMaterial(ctx,chunk,masks,"yard",2,tile);maskedMaterial(ctx,chunk,masks,"path",1,tile);
    const halo=tile/MATERIAL_SAMPLES;
@@ -45,6 +45,7 @@ export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document
     contact(ctx,x+size*.5,y+size*.83,size*.33,size*.13,.19);
     ctx.drawImage(objects,a*density,b*density,c*density,e*density,x,y,size,size);
    }
+   paintVerges?.(ctx,masks,chunk,tile);
    return masks.covers;
   },
   drawBackdrop(ctx,m,chunk,tile){
