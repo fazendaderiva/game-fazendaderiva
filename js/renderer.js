@@ -1,3 +1,4 @@
+import {paintDepth} from "./render-depth.js?v=0.8.3";
 import {rasterProfile,LOGICAL_WIDTH,LOGICAL_HEIGHT} from "./raster-profile.js?v=0.8.3";
 import { gatePixels } from "./property-map.js?v=0.8.3";
 import { drawTerrainTile } from "./terrain-render.js?v=0.8.3";
@@ -179,6 +180,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
       for(const d of farm.projects?.definitions??[])if(d.area===s.area&&intersects(d.site,chunk)){const x=d.site.x*T,y=d.site.y*T;rect(x+2,y+3,T-4,17,"#70513d");rect(x+4,y+5,T-8,11,"#f1dfb6");sign(x+12,y+13,farm.projects.condition(s,d.area,d.buildingId)==="restored"?"M":"!");}
       if(map.producerId){const market=farm.producers.profiles.find(p=>p.id===map.producerId).market;if(intersects(market,chunk)){const x=market.x*T,y=market.y*T;rect(x+2,y+4,T-4,12,"#76583b");rect(x+3,y+3,T-6,4,"#ddc39a");rect(x+6,y+8,4,4,"#a3b56d");rect(x+13,y+8,4,4,"#c98c57");sign(x+12,y+18,"$");}}
       for(const p of map.portals??[])if((!p.actionOnly||map.layout)&&intersects(p,chunk)){
+        if(art?.drawPortal?.(ctx,map,p,T))continue;
         if(p.gate||p.id==="enter-player-farm"||p.id==="exit-player-farm"){
           for(const r of gatePixels(p.face))rect(p.x*T+r.x*T/24,p.y*T+r.y*T/24,r.w*T/24,r.h*T/24,r.color);
         }else{rect(p.x*T,p.y*T,T,T,"#caa373");rect(p.x*T+1,p.y*T+3,T-2,17,"#997a49");sign(p.x*T+12,p.y*T+15,{right:"→",left:"←",up:"↑",down:"↓"}[p.face]);}
@@ -187,6 +189,10 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     return buffer;
   }
   function residentLabel(id,p,xPos,yPos,labelOffset,i){
+    if(art?.drawResidentLabel){
+      const order=s.friends[id]?farm.orderStatus(s,id):null,hasNotice=!!s.friends[id]&&(s.friends[id].lastTalk!==s.day||order==="accepted"||i?.id===id);
+      if(art.drawResidentLabel(ctx,map,{id,p,x:xPos*T,y:yPos*T,tile:T,offset:labelOffset,interaction:i,hasNotice,order}))return;
+    }
     ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2-labelOffset);
     if(!s.friends[id])return;
     if(s.friends[id].lastTalk===s.day&&farm.orderStatus(s,id)!=="accepted"&&i?.id!==id)return;
@@ -225,7 +231,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
       const buffer=cache.get(chunk.key,()=>drawChunk(chunk));ctx=screen;ctx.drawImage(buffer,chunk.x*T,chunk.y*T,chunk.w*T,chunk.h*T);
     }
     const i=farm.interaction(s),[tx,ty]=farm.target(s);
-    if(tx>=0&&tx<map.width&&ty>=0&&ty<map.height){
+    if(tx>=0&&tx<map.width&&ty>=0&&ty<map.height&&!art?.drawTarget?.(ctx,map,i,tx,ty,T)){
       ctx.strokeStyle=i?"#fff0aa":"#ffffff66";ctx.lineWidth=1/view.scale;ctx.strokeRect(tx*T+1.5,ty*T+1.5,T-3,T-3);
     }
     // Áreas de convivência são marcadores de chão, sem bloqueios ou cache novo.
@@ -254,7 +260,12 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         if(n.kind==="fruit"){rect(x+3,y+8,18,13,"#466d46");rect(x+6,y+5,13,12,"#78a45d");for(const [a,b] of [[8,9],[15,8],[12,15]])rect(x+a,y+b,3,3,"#c18c55");}
       }else{rect(x+8,y+17,8,2,"#9a9d78");}
     }
-    if(!art?.drawActor?.(ctx,map,"player",pos.x*T,pos.y*T,T))drawCharacter(ctx,pos.x*T,pos.y*T,"player",{face:s.face,step:pos.walking?Math.round(Math.sin(now/35)*2):0});
+    const depthEntries=art?.depthObjects&&mode!=="overview"?art.depthObjects(ctx,map,view,T):null;
+    const paintActor=(id,x,y,face,step,legacyY=y)=>{
+      const draw=()=>{if(!art?.drawActor?.(ctx,map,id,x,y,T))drawCharacter(ctx,x,legacyY,id,{face,step});};
+      if(depthEntries)depthEntries.push({id,y:y+T-2,priority:1,draw});else draw();
+    };
+    paintActor("player",pos.x*T,pos.y*T,s.face,pos.walking?Math.round(Math.sin(now/35)*2):0);
     const phase=reducedMotion?0:now/400;
     // Pequenos detalhes ambientais, sem alterar colisões ou estado persistido.
     if(s.area==="village"){
@@ -276,7 +287,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         for(const q of particles(effect,now,T)){ctx.globalAlpha=q.alpha;rect(q.x,q.y,q.size,q.size,q.color);}ctx.globalAlpha=1;
       }
     }
-    const overlayLabels=art?.drawOverlay&&mode!=="overview"?[]:null;
+    const overlayLabels=(art?.drawOverlay||depthEntries)&&mode!=="overview"?[]:null;
     {
       for(const [id,p] of Object.entries(farm.residentPositions(s,s.area))){
         let track=npcFrames[id];if(!track)track=npcFrames[id]={x:p.x,y:p.y,fromX:p.x,fromY:p.y,start:now-300};
@@ -285,7 +296,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         const point=project(view,(xPos+.5)*T,(yPos+.5)*T);
         if(point.x<-32||point.x>LOGICAL_WIDTH+32||point.y<-32||point.y>LOGICAL_HEIGHT+32)continue;
         if(view.scale<.25){rect(xPos*T,yPos*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
-        if(!art?.drawActor?.(ctx,map,id,xPos*T,yPos*T,T))drawCharacter(ctx,xPos*T,yPos*T,id,{face:p.face,step:blend<1?Math.round(Math.sin(now/35)*2):0});
+        paintActor(id,xPos*T,yPos*T,p.face,blend<1?Math.round(Math.sin(now/35)*2):0);
         const labelOffset=art?.actorLabelOffset?.(map,id,xPos*T,yPos*T,T)??0;
         if(overlayLabels)overlayLabels.push({id,p,xPos,yPos,labelOffset});else residentLabel(id,p,xPos,yPos,labelOffset,i);
       }
@@ -295,10 +306,11 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
       if(point.x<-32||point.x>LOGICAL_WIDTH+32||point.y<-32||point.y>LOGICAL_HEIGHT+32)continue;
       if(view.scale<.25){rect(p.x*T,p.y*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
       // Encontro agregado: sem bloqueio dinâmico nem interpolação entre mapas.
-      if(p.x!==s.x||p.y!==s.y)drawCharacter(ctx,p.x*T,p.y*T-(p.visiting?0:5),p.id,{face:"down"});
+      if(p.x!==s.x||p.y!==s.y){if(depthEntries)paintActor(p.id,p.x*T,p.y*T,"down",0,p.y*T-(p.visiting?0:5));else drawCharacter(ctx,p.x*T,p.y*T-(p.visiting?0:5),p.id,{face:"down"});}
       if(overlayLabels)overlayLabels.push({p});else neighborLabel(p);
     }
-    if(overlayLabels){art.drawOverlay(ctx,map,view,T);for(const l of overlayLabels){if(l.id===undefined)neighborLabel(l.p);else residentLabel(l.id,l.p,l.xPos,l.yPos,l.labelOffset,i);}}
+    if(depthEntries)paintDepth(depthEntries);
+    if(overlayLabels){art.drawOverlay?.(ctx,map,view,T);for(const l of overlayLabels){if(l.id===undefined)neighborLabel(l.p);else residentLabel(l.id,l.p,l.xPos,l.yPos,l.labelOffset,i);}}
     ctx.restore();
     const weather=farm.isRoom(s.area)?"sun":farm.weatherFor(s.day);
     if(weather!=="sun"){
