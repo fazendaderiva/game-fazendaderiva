@@ -39,11 +39,9 @@ export function createBinaryVergeCache(bytes,{limit=12,now=()=>performance.now()
   if(cache.has(key)){const v=cache.get(key);cache.delete(key);cache.set(key,v);hits++;prepareMs+=now()-t;return v;}
   let raw=binaryRecord(bytes,chunk,signature,index);
   if(raw)baked++;else{raw=prepareVerge(memo,chunk,store,entry);computed++;}
-  const mid=now(),v=expandVerge(sharpenVerge(raw),memo,chunk,entry);
+  const mid=now(),v=expandVerge(sharpenVerge(raw),memo,chunk,entry,raw);
   // Make existing edge vegetation readable at gameplay scale; no new collision.
   v.verges=v.verges.map(d=>({...d,size:[0,1,3,4,7].includes(d.id)?Math.min(.72,d.size*1.55):d.size}));
-  // Coverage must use the live terrain rather than a stale memo when called.
-  const covers=v.covers;v.covers=(x,y)=>covers(x,y);
   prepareMs+=mid-t;expandMs+=now()-mid;cache.set(key,v);if(cache.size>limit)cache.delete(cache.keys().next().value);return v;
  }
  return {get,clear(){cache.clear();},stats(){return {size:cache.size,limit,hits,baked,computed,prepareMs,expandMs,bytes:[...cache.values()].reduce((n,v)=>n+v.yard.byteLength+v.path.byteLength+v.shade.byteLength,0)};}};

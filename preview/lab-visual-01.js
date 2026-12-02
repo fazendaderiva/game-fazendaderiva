@@ -106,15 +106,14 @@ $("prepare-raster").onclick=async()=>{
  const isPortal=(x,y)=>map.portals.some(p=>!p.actionOnly&&p.x===x&&p.y===y);
  const walk=planBenchmarkRoute(state,art.zone,(x,y)=>farm.blocked(state,x,y)||isPortal(x,y),findPath);
  const chunks=routeChunks(map,[state,...walk]),terrain=(x,y)=>farm.world.terrain(map.id,x,y),base=gArt(),t=performance.now();
- const temp=createTerrainRasterStore();let manifest=null,offlineBytes=0,sessionCount=0,offlineCount=0;
+ rasters.clear();renderer.invalidate();const temp=createTerrainRasterStore();let manifest=null;
  try{
   try{const r=await fetch(new URL("../assets/terrain/baked/manifest-"+d+".json",import.meta.url));if(r.ok)manifest=await r.json();}catch{}
   for(const c of chunks){
    if(token!==prepToken)return;
    // Yield between chunks: preparation is explicit, not hidden in the measured walk.
    await new Promise(r=>requestAnimationFrame(r));if(token!==prepToken)return;
-   if(await loadOfflineRaster(manifest,temp,map,terrain,c,d)){offlineCount++;}
-   else if(temp.prepare(base,map,terrain,c,d))sessionCount++;
+   if(!await loadOfflineRaster(manifest,temp,map,terrain,c,d))temp.prepare(base,map,terrain,c,d);
   }
   if(token!==prepToken)return;
   rasters.clear(); // Transfer ownership of prepared surfaces without a second raster allocation.
