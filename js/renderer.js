@@ -186,6 +186,15 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     }
     return buffer;
   }
+  function residentLabel(id,p,xPos,yPos,labelOffset,i){
+    ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2-labelOffset);
+    if(!s.friends[id])return;
+    if(s.friends[id].lastTalk===s.day&&farm.orderStatus(s,id)!=="accepted"&&i?.id!==id)return;
+    const x=xPos*T+12,y=yPos*T-12-labelOffset;
+    rect(x-7,y-7,14,9,"#fff0d0");rect(x-2,y+2,4,3,"#fff0d0");
+    ctx.fillStyle="#4e573a";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(farm.orderStatus(s,id)==="accepted"?"!":"…",x,y);
+  }
+  function neighborLabel(p){ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,p.x*T+12,p.y*T-5);}
   let lastArea=null,npcFrames={},staticSignature=null;
   function draw(state,motion,now,effect=null){
     if(lastArea!==state.area||s!==state){npcFrames={};lastArea=state.area;}
@@ -267,6 +276,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         for(const q of particles(effect,now,T)){ctx.globalAlpha=q.alpha;rect(q.x,q.y,q.size,q.size,q.color);}ctx.globalAlpha=1;
       }
     }
+    const overlayLabels=art?.drawOverlay&&mode!=="overview"?[]:null;
     {
       for(const [id,p] of Object.entries(farm.residentPositions(s,s.area))){
         let track=npcFrames[id];if(!track)track=npcFrames[id]={x:p.x,y:p.y,fromX:p.x,fromY:p.y,start:now-300};
@@ -277,12 +287,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
         if(view.scale<.25){rect(xPos*T,yPos*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
         if(!art?.drawActor?.(ctx,map,id,xPos*T,yPos*T,T))drawCharacter(ctx,xPos*T,yPos*T,id,{face:p.face,step:blend<1?Math.round(Math.sin(now/35)*2):0});
         const labelOffset=art?.actorLabelOffset?.(map,id,xPos*T,yPos*T,T)??0;
-        ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,xPos*T+12,yPos*T-2-labelOffset);
-        if(!s.friends[id])continue;
-        if(s.friends[id].lastTalk===s.day&&farm.orderStatus(s,id)!=="accepted"&&i?.id!==id)continue;
-        const x=xPos*T+12,y=yPos*T-12-labelOffset;
-        rect(x-7,y-7,14,9,"#fff0d0");rect(x-2,y+2,4,3,"#fff0d0");
-        ctx.fillStyle="#4e573a";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(farm.orderStatus(s,id)==="accepted"?"!":"…",x,y);
+        if(overlayLabels)overlayLabels.push({id,p,xPos,yPos,labelOffset});else residentLabel(id,p,xPos,yPos,labelOffset,i);
       }
     }
     for(const p of farm.neighbors?.positions(s)??[]){
@@ -291,8 +296,9 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
       if(view.scale<.25){rect(p.x*T,p.y*T,Math.max(T,3/view.scale),Math.max(T,3/view.scale),"#e99aa4");continue;}
       // Encontro agregado: sem bloqueio dinâmico nem interpolação entre mapas.
       if(p.x!==s.x||p.y!==s.y)drawCharacter(ctx,p.x*T,p.y*T-(p.visiting?0:5),p.id,{face:"down"});
-      ctx.fillStyle="#29362a";ctx.font="bold 7px monospace";ctx.textAlign="center";ctx.fillText(p.name,p.x*T+12,p.y*T-5);
+      if(overlayLabels)overlayLabels.push({p});else neighborLabel(p);
     }
+    if(overlayLabels){art.drawOverlay(ctx,map,view,T);for(const l of overlayLabels){if(l.id===undefined)neighborLabel(l.p);else residentLabel(l.id,l.p,l.xPos,l.yPos,l.labelOffset,i);}}
     ctx.restore();
     const weather=farm.isRoom(s.area)?"sun":farm.weatherFor(s.day);
     if(weather!=="sun"){
