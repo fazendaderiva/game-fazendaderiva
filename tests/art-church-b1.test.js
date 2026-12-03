@@ -17,7 +17,7 @@ const farm=createNeighborsFarm(),map=farm.map("lopes"),state=farm.fresh();
 Object.assign(state,{area:"lopes",x:40,y:39,face:"up"});
 const terrain=(x,y)=>farm.world.terrain("lopes",x,y),baseBlocked=(x,y)=>farm.blocked(state,x,y),domain=createChurchDomain(map,terrain,baseBlocked);
 const church=map.buildings.find(b=>b.id==="church");
-const ctx=(log=[])=>new Proxy({drawImage(...a){log.push(a);},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};}},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+const ctx=(log=[])=>new Proxy({drawImage(...a){log.push(a);},ellipse(...a){assert.ok(a.length>=7,"Canvas ellipse exige sete argumentos");assert.ok(a.slice(0,7).every(Number.isFinite));assert.ok(a[2]>=0&&a[3]>=0);},createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};}},{get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
 test("B.1 preserva as âncoras e separa os três registros de pintura, sem sobreposição",()=>{
  const plan=communityArtPlan(map,lopesPoints,{church:true}),index=createPictorialRegionIndex(B1_REGIONS);
  assert.equal(plan.length,6);assert.equal(plan.filter(p=>p.assetId).length,3);
@@ -68,6 +68,7 @@ test("renderer desenha torre por extensão visual, escada no chão, e mantém qu
   assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[3]===8*density&&a[4]===9*density));
   art.drawBackdrop(c,map,{x:48,y:16,w:16,h:16},24);
   assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[2]===9*density));
+  assert.equal(art.drawActor(c,map,"player",57*24,32*24,24),true);
   const chunk={x:48,y:16,w:16,h:16};assert.equal(typeof art.drawGroundChunk(c,map,terrain,chunk,24),"function");
   assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_REGION.id)));assert.ok(log.some(a=>a[0]===imgs.get(CROSS_REGION.id)));
  }

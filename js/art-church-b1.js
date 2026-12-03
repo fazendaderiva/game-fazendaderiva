@@ -40,7 +40,7 @@ export function createChurchArt(map,assets,density,options){
  const active=m=>m.id===map.id&&!!atlas&&!!church;
  const shade=options.shadowStrength??1.1;
  function sprite(ctx,id,x,y,w,h){const r=CHURCH_SPRITES[id],scale=density/64;ctx.drawImage(atlas,...r.map(v=>v*scale),x,y,w,h);}
- function shadow(ctx,x,y,w,h,opacity){ctx.save();ctx.fillStyle="rgba(58,45,31,"+opacity*shade+")";ctx.beginPath();ctx.ellipse(x,y,w,h,0,Math.PI*2);ctx.fill();ctx.restore();}
+ function shadow(ctx,x,y,w,h,opacity){ctx.save();ctx.fillStyle="rgba(58,45,31,"+opacity*shade+")";ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  const base=createLandscapeArt(map,assets,density,{...options,sharedGround:true,paintUnderlay(ctx,m,chunk,tile){
   if(!active(m))return;
   // Opaque texture on authored paving cells while the regional source is absent.
