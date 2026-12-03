@@ -47,8 +47,8 @@ export function landscapePlants(terrain,fences,refined=false){
   return !fences.blocked(Math.floor(x),Math.floor(y))&&canPlaceRural(asset,p,{terrain})?[Object.freeze(p)]:[];
  });
 }
-export function createLandscapeArt(map,assets,density,{cache,terrain,fences,shadowStrength=1.10,refined=false,regions=createPictorialRegionIndex(),makeCanvas=()=>document.createElement("canvas")}={}){
- const regionPainter=createRegionPainter(regions,assets,density),fence=assets.variant(FENCE_MODULE.atlas,density);
+export function createLandscapeArt(map,assets,density,{cache,terrain,fences,shadowStrength=1.10,refined=false,streaming=false,regions=createPictorialRegionIndex(),makeCanvas=()=>document.createElement("canvas")}={}){
+ const regionPainter=createRegionPainter(regions,assets,density,{live:streaming}),fence=assets.variant(FENCE_MODULE.atlas,density);
  const painter=createRuralPainter(assets,density,{atlasIds:["lopes-verges","lopes-verges-h"]});
  const plants=landscapePlants(terrain,fences,refined).map(p=>({...p,asset:ruralAsset(p.assetId)})),ground=plants.filter(p=>p.asset.layer==="ground"),depth=plants.filter(p=>p.asset.layer==="depth");
  let maskChunk=null,maskPlates=[];const skipMaskSample=refined?(chunk,x,y)=>{if(chunk!==maskChunk){maskChunk=chunk;maskPlates=regionPainter.active(map.id,chunk);}return hiddenMaskSample(maskPlates,x,y);}:null;
@@ -59,6 +59,9 @@ export function createLandscapeArt(map,assets,density,{cache,terrain,fences,shad
  return Object.freeze({...base,landscapePlate:LANDSCAPE_PLATE,fencePlacements:validated,
   drawGroundChunk(ctx,m,t,chunk,tile){
    const plates=tile===24?regionPainter.active(m.id,chunk):[];
+   if(streaming){maskChunk=null;maskPlates=[];}
+   // Avoid expensive sale-specific masks far outside the registered painting.
+   if(streaming&&!regions.query(m.id,chunk).length)return null;
    // Opaque interiors may bypass the old composition; feathered edges use it as fallback.
    const cover=plates.some(p=>plateOpaque(chunk,p))?(x,y)=>supportsLandscape(t(x,y)):base.drawGroundChunk(ctx,m,t,chunk,tile);
    if(!plates.length||!cover)return cover;
