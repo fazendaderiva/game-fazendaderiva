@@ -26,12 +26,13 @@ export function masterClearing(x,y,store,entry,p,yard){
  nextYard=clamp(nextYard,0,rest);
  return {path:street,yard:nextYard};
 }
-export function masterMasks(source,chunk,store,entry){
+export function masterMasks(source,chunk,store,entry,skipSample=null){
  // Share untouched arrays away from the scene. Do not mutate the G mask cache.
  if(chunk.x>store.x+store.w+5||chunk.x+chunk.w<store.x-5||chunk.y>store.y+store.h+5||chunk.y+chunk.h<store.y-5)return source;
  const path=source.path.slice(),yard=source.yard.slice(),s=MATERIAL_SAMPLES;
  for(let j=0;j<source.h;j++)for(let i=0;i<source.w;i++){
   const x=chunk.x+(i-.5)/s,y=chunk.y+(j-.5)/s,k=(j*source.w+i)*4+3;
+  if(skipSample?.(chunk,x,y))continue;
   const p=source.path[k]/255,a=source.yard[k]/255*(1-p),m=masterClearing(x,y,store,entry,p,a);
   path[k]=Math.round(m.path*255);yard[k]=Math.round(clamp(m.yard/Math.max(.000001,1-m.path))*255);
  }
@@ -66,13 +67,13 @@ export function masterDetails(masks,terrain,chunk,store,entry){
  }
  return result;
 }
-export function createMasterArt(map,assets,density,{cache,calibration=null,decorateGround=null,makeCanvas=()=>document.createElement("canvas")}={}){
+export function createMasterArt(map,assets,density,{cache,calibration=null,decorateGround=null,skipMaskSample=null,makeCanvas=()=>document.createElement("canvas")}={}){
  const store=map.buildings.find(b=>b.id==="store"),entry=map.portals.find(p=>p.destination.area==="store");
  const small=assets.variant("lopes-verges",density),large=assets.variant("lopes-verges-h",density);
  const material=assets.variant("lopes-materials-master",density);
  const base=createPictorialArtV4(map,assets,density,{
   makeCanvas,shadowStrength:calibration?.shadowStrength??1,materialId:material?"lopes-materials-master":"lopes-materials-v2",paintDetails:!small,
-  prepareMasks(terrain,chunk,b,e){const masks=masterMasks(cache.get(terrain,chunk,b,e),chunk,b,e);return calibration?calibrateMasks(masks,chunk,b,e,calibration):masks;},
+  prepareMasks(terrain,chunk,b,e){const masks=masterMasks(cache.get(terrain,chunk,b,e),chunk,b,e,skipMaskSample);return calibration?calibrateMasks(masks,chunk,b,e,calibration,skipMaskSample):masks;},
   paintVerges(ctx,masks,chunk,tile,terrain){
    if(decorateGround){decorateGround(ctx,masks,chunk,tile,terrain);return;}
    for(const d of masterDetails(masks,terrain,chunk,store,entry)){
