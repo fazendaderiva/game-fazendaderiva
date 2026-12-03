@@ -14,7 +14,8 @@ import {createPictorialArtV5} from "../js/art-pictorial-v5.js?v=0.8.3";
 import {createPictorialArtH} from "../js/art-pictorial-h.js?v=0.8.3";
 import {createMasterArt} from "../js/art-pictorial-master.js?v=0.8.3";
 import {createRuralArt} from "../js/art-pictorial-rural.js?v=0.8.3";
-import {PICTORIAL_REGIONS,createPictorialRegionIndex} from "../js/pictorial-regions.js?v=0.8.3";
+import {createChurchArt,createChurchDomain,CHURCH_ATLAS} from "../js/art-church-b1.js?v=0.8.3";
+import {PICTORIAL_REGIONS,B1_REGIONS,createPictorialRegionIndex} from "../js/pictorial-regions.js?v=0.8.3";
 import {COMMUNITY_ZONE,communityArtPlan} from "../js/community-art-plan.js?v=0.8.3";
 import {createRegionStream,regionWindow,affectedChunks,nextPrefetchChunk} from "../js/regional-art-stream.js?v=0.8.3";
 import {lopesPoints} from "../js/lopes-content.js?v=0.8.3";
@@ -35,29 +36,32 @@ const entry=map.portals.find(p=>p.destination.area==="store"),s=farm.fresh();
 const start={area:"lopes",x:entry.x,y:entry.y+1,face:"up"};
 Object.assign(s,start);s.clock=farm.clockFor(s,600);
 const assets=createAssetManager(),vergeCache=createVergeCache(bakedLandscape),rasters=createTerrainRasterStore();let binaryCache=createBinaryVergeCache(null),binaryLoaded=false,preparing=false,prepToken=0;
-let density=64,loaded=false,groundLoaded=false,pictorialLoaded=false,materialLoaded=false,objectsLoaded=false,isolatedLoaded=false,vergesLoaded=false,loadStatus="Carregando imagens",style="pictorial-community",bench=null,hLoaded=false,hPrepared=false,masterLoaded=false;
+let density=64,loaded=false,groundLoaded=false,pictorialLoaded=false,materialLoaded=false,objectsLoaded=false,isolatedLoaded=false,vergesLoaded=false,loadStatus="Carregando imagens",style="pictorial-church",bench=null,hLoaded=false,hPrepared=false,masterLoaded=false;
 const prefersReducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
 const renderer=createRenderer({canvas,farm,reducedMotion:prefersReducedMotion,art,graphicTile:density,profileChunks:true});
 let lightIndex=1,route=[],timer=null,loadingStyle=false,loadToken=0,binaryPromise=null;
 const ready=new Set();let regionalFrame=null,prefetchFrame=null,prefetched=0,prefetchMs=0;
-const regionIndex=createPictorialRegionIndex(),communityPlan=communityArtPlan(map,lopesPoints);
-const stream=createRegionStream({index:regionIndex,assets,onChange(p,kind){if(kind==="loaded"||kind==="evicted"){renderer.invalidateChunks(affectedChunks(p,map));hPrepared=false;}
- if(isRegional()&&!loadingStyle&&!bench&&!preparing&&regionalFrame===null)regionalFrame=requestAnimationFrame(()=>{regionalFrame=null;if(isRegional()&&!loadingStyle&&!bench&&!preparing)render();});}});let calibration=calibrationOptions(ART_CONTRACT.roadWidth,1.10);
+let regionIndex=createPictorialRegionIndex(B1_REGIONS),communityPlan=communityArtPlan(map,lopesPoints,{church:true});
+const newStream=()=>createRegionStream({index:regionIndex,assets,onChange(p,kind){if(kind==="loaded"||kind==="evicted"){renderer.invalidateChunks(affectedChunks(p,map));hPrepared=false;}
+ if(isRegional()&&!loadingStyle&&!bench&&!preparing&&regionalFrame===null)regionalFrame=requestAnimationFrame(()=>{regionalFrame=null;if(isRegional()&&!loadingStyle&&!bench&&!preparing)render();});}});let stream=newStream(),regionalProbe=null;let calibration=calibrationOptions(ART_CONTRACT.roadWidth,1.10);
 const store=map.buildings.find(b=>b.id==="store");
 const terrainAt=(x,y)=>farm.world.terrain(map.id,x,y);
 const fenceDomain=createLandscapeFenceDomain(map,terrainAt,(x,y)=>farm.blocked(s,x,y));
+const churchDomain=createChurchDomain(map,terrainAt,(x,y)=>farm.blocked(s,x,y));
+const churchActive=()=>isChurch()&&assets.has(CHURCH_ATLAS);
 const fencesActive=()=>isLandscape()&&ready.has("venda-fence-d");
-const labBlocked=(state,x,y)=>farm.blocked(state,x,y)||(fencesActive()&&fenceDomain.blocked(x,y));
+const labBlocked=(state,x,y)=>farm.blocked(state,x,y)||(fencesActive()&&fenceDomain.blocked(x,y))||(churchActive()&&churchDomain.blocked(x,y));
 const diagnosticFarm={blocked:labBlocked};
-const styleLabel=()=>isRegional()?"02.3A":isRefined()?"02.2E":isLandscape()?"02.2D":isRural()?"02.2C":isCalibrated()?"02.2B":isMaster()?"02.2A":"H";
+const styleLabel=()=>isChurch()?"02.3B.1":isRegional()?"02.3A":isRefined()?"02.2E":isLandscape()?"02.2D":isRural()?"02.2C":isCalibrated()?"02.2B":isMaster()?"02.2A":"H";
 const activeZone=()=>isRegional()?COMMUNITY_ZONE:art.zone;
 const within=(x,y)=>{const z=activeZone();return x>=z.x&&y>=z.y&&x<z.x+z.w&&y<z.y+z.h;};
 const blocked=(x,y)=>!within(x,y)||labBlocked(s,x,y);
 const mib=n=>(n/1048576).toFixed(2)+" MiB";
-function render(){if(isRegional()&&!loadingStyle&&!bench&&!preparing){const frame=$("fixed-frame").checked?calibrationFrame(store):null;stream.update(map.id,regionWindow(map,s,frame).rect,density);}renderer.draw(s,null,performance.now());drawCalibrationOverlay(canvas,renderer,diagnosticFarm,s,map,activeZone(),{grid:$("show-grid").checked,blocked:$("show-blocked").checked,anchors:$("show-anchors").checked,regions:$("show-regions").checked&&isLandscape()?PICTORIAL_REGIONS:[]});const p=renderer.rasterStats(),c=renderer.cacheStats();$("metrics").textContent=p.width+" × "+p.height+" pixels · cache "+c.size+"/"+c.max+" (até "+mib(p.cacheBytesUpper)+" usados; teto "+mib(p.maxChunks*p.chunkBytes)+") · viewport "+mib(p.screenBytes)+" · assets "+mib(assets.stats().decodedBytes)+(style==="pictorial-v5"?" · máscaras "+vergeCache.stats().size+"/"+vergeCache.stats().limit+" ("+mib(vergeCache.stats().bytes)+")":"")+(isG()?" · máscaras G "+binaryCache.stats().size+"/"+binaryCache.stats().limit+" ("+mib(binaryCache.stats().bytes)+")":"")+(style==="pictorial-g2"?" · solo pronto "+rasters.stats().size+" ("+mib(rasters.stats().bytes)+"), "+rasters.stats().offline+" offline":"")+(isH()?" · "+styleLabel()+": cache único de chunks; sem segunda superfície retida":"")+(isLandscape()?" · pintura 18×16 tiles; "+(fencesActive()?fenceDomain.placements.length:0)+" cercas experimentais; sem SVG no cenário":"")+" · "+(isRegional()?loadStatus.replace(/\d+ imagens carregadas na sessão/,assets.stats().loaded+" imagens carregadas na sessão"):loadStatus);updateCommunityPanel();}
+function render(){const probeStart=regionalProbe?performance.now():0;if(isRegional()&&!loadingStyle&&!bench&&!preparing){const frame=$("fixed-frame").checked?calibrationFrame(store):null;stream.update(map.id,regionWindow(map,s,frame).rect,density);}renderer.draw(s,null,performance.now());drawCalibrationOverlay(canvas,renderer,diagnosticFarm,s,map,activeZone(),{grid:$("show-grid").checked,blocked:$("show-blocked").checked,anchors:$("show-anchors").checked,regions:$("show-regions").checked&&isLandscape()?(isRegional()?regionIndex.regions:PICTORIAL_REGIONS):[]});const p=renderer.rasterStats(),c=renderer.cacheStats();$("metrics").textContent=p.width+" × "+p.height+" pixels · cache "+c.size+"/"+c.max+" (até "+mib(p.cacheBytesUpper)+" usados; teto "+mib(p.maxChunks*p.chunkBytes)+") · viewport "+mib(p.screenBytes)+" · assets "+mib(assets.stats().decodedBytes)+(style==="pictorial-v5"?" · máscaras "+vergeCache.stats().size+"/"+vergeCache.stats().limit+" ("+mib(vergeCache.stats().bytes)+")":"")+(isG()?" · máscaras G "+binaryCache.stats().size+"/"+binaryCache.stats().limit+" ("+mib(binaryCache.stats().bytes)+")":"")+(style==="pictorial-g2"?" · solo pronto "+rasters.stats().size+" ("+mib(rasters.stats().bytes)+"), "+rasters.stats().offline+" offline":"")+(isH()?" · "+styleLabel()+": cache único de chunks; sem segunda superfície retida":"")+(isLandscape()?" · pintura 18×16 tiles; "+(fencesActive()?fenceDomain.placements.length:0)+" cercas experimentais; sem SVG no cenário":"")+(isChurch()?" · igreja "+(churchActive()?"pictórica":"fallback")+"; recinto "+(churchActive()&&churchDomain.enabled?"acessível":"não instalado"):"")+" · "+(isRegional()?loadStatus.replace(/\d+ imagens carregadas na sessão/,assets.stats().loaded+" imagens carregadas na sessão"):loadStatus);updateCommunityPanel();if(regionalProbe&&isChurch()&&!bench&&!preparing){regionalProbe.samples.push(performance.now()-probeStart);}}
 function benchmarkButtons(disabled){$("benchmark").disabled=disabled;$("benchmark-walk").disabled=disabled;}
 function stopBenchmark(reason){if(!bench)return;cancelAnimationFrame(bench.raf);bench=null;benchmarkButtons(false);$("benchmark-result").textContent=reason;render();}
-const isRegional=()=>style==="pictorial-community";
+const isChurch=()=>style==="pictorial-church";
+const isRegional=()=>style==="pictorial-community"||isChurch();
 const isRefined=()=>style==="pictorial-landscape-e"||isRegional();
 const isLandscape=()=>style==="pictorial-landscape"||isRefined();
 const isRural=()=>style==="pictorial-rural";
@@ -66,10 +70,14 @@ const isMaster=()=>style==="pictorial-master"||isCalibrated()||isLandscape();
 const isH=()=>style==="pictorial-h"||isMaster();
 const isG=()=>style==="pictorial-g1"||style==="pictorial-g2"||isH();
 function gArt(){return createPictorialArtV5(map,assets,density,{cache:binaryCache});}
-function applyStyle(){hPrepared=false;if(isH())rasters.clear();renderer.setArt(isLandscape()?createLandscapeArt(map,assets,density,{cache:binaryCache,terrain:terrainAt,fences:fenceDomain,refined:isRefined(),streaming:isRegional(),regions:regionIndex,shadowStrength:calibration.shadowStrength}):isRural()?createRuralArt(map,assets,density,{cache:binaryCache,calibration,terrain:(x,y)=>farm.world.terrain(map.id,x,y)}):isMaster()?createMasterArt(map,assets,density,{cache:binaryCache,calibration:isCalibrated()?calibration:null}):isH()?createPictorialArtH(map,assets,density,{cache:binaryCache}):style==="pictorial-g2"?createRasterArt(gArt(),map,density,rasters):style==="pictorial-g1"?gArt():style==="base"?null:style==="pictorial-v5"?createPictorialArtV5(map,assets,density,{cache:vergeCache}):style==="pictorial-v4"?createPictorialArtV4(map,assets,density):style==="pictorial-v3"?createPictorialArtV3(map,assets,density):style==="pictorial-v2"?createPictorialArtV2(map,assets,density):style==="pictorial"?createPictorialArt(map,assets,density):style==="ground"?createGroundArt(map,assets,density):style==="asset"?createAssetVendaArt(map,assets,density):art);render();}
+function applyStyle(){hPrepared=false;if(isH())rasters.clear();renderer.setArt(isChurch()?createChurchArt(map,assets,density,{cache:binaryCache,terrain:terrainAt,fences:fenceDomain,churchDomain,refined:true,streaming:true,regions:regionIndex,shadowStrength:calibration.shadowStrength}):isLandscape()?createLandscapeArt(map,assets,density,{cache:binaryCache,terrain:terrainAt,fences:fenceDomain,refined:isRefined(),streaming:isRegional(),regions:regionIndex,shadowStrength:calibration.shadowStrength}):isRural()?createRuralArt(map,assets,density,{cache:binaryCache,calibration,terrain:(x,y)=>farm.world.terrain(map.id,x,y)}):isMaster()?createMasterArt(map,assets,density,{cache:binaryCache,calibration:isCalibrated()?calibration:null}):isH()?createPictorialArtH(map,assets,density,{cache:binaryCache}):style==="pictorial-g2"?createRasterArt(gArt(),map,density,rasters):style==="pictorial-g1"?gArt():style==="base"?null:style==="pictorial-v5"?createPictorialArtV5(map,assets,density,{cache:vergeCache}):style==="pictorial-v4"?createPictorialArtV4(map,assets,density):style==="pictorial-v3"?createPictorialArtV3(map,assets,density):style==="pictorial-v2"?createPictorialArtV2(map,assets,density):style==="pictorial"?createPictorialArt(map,assets,density):style==="ground"?createGroundArt(map,assets,density):style==="asset"?createAssetVendaArt(map,assets,density):art);render();}
 async function setStyle(){
  const token=++loadToken,selected=style,t=performance.now();loadingStyle=true;hPrepared=false;cancel();controls.clear();
- stream.stop({retain:styleAssets(selected).includes("venda-ground-d")});
+ finishRegionalProbe("Medição encerrada por troca de estilo/resolução.");
+ stream.stop();renderer.setArt(art);
+ if(selected!=="pictorial-church"){assets.release(CHURCH_ATLAS);ready.delete(CHURCH_ATLAS);}
+ regionIndex=createPictorialRegionIndex(selected==="pictorial-church"?B1_REGIONS:PICTORIAL_REGIONS);
+ communityPlan=communityArtPlan(map,lopesPoints,{church:selected==="pictorial-church"});stream=newStream();
  if(!within(s.x,s.y))Object.assign(s,start);
  $("road-width").disabled=isLandscape();$("grass-tone").disabled=isLandscape();
  $("prepare-raster").disabled=true;benchmarkButtons(true);
@@ -83,7 +91,7 @@ async function setStyle(){
  await Promise.allSettled(jobs);
  if(token!==loadToken)return false;
  loaded=ready.has("venda-lab");groundLoaded=ready.has("lopes-solo");pictorialLoaded=ready.has("lopes-pictorico");materialLoaded=ready.has("lopes-materials-v2");objectsLoaded=ready.has("lopes-objects-v2");isolatedLoaded=ready.has("lopes-isolated-v3");vergesLoaded=ready.has("lopes-verges");hLoaded=ready.has("lopes-materials-h")&&ready.has("lopes-verges-h");masterLoaded=ready.has("lopes-materials-master");
- loadingStyle=false;if(fencesActive()&&fenceDomain.blocked(s.x,s.y))Object.assign(s,start);$("prepare-raster").disabled=false;benchmarkButtons(false);
+ loadingStyle=false;if(labBlocked(s,s.x,s.y))Object.assign(s,start);$("prepare-raster").disabled=false;benchmarkButtons(false);
  loadStatus="Arte "+(isMaster()?styleLabel():selected)+": "+(fallbackActive()?"fallback":isRural()?"WebP + SVG":isMaster()||style.startsWith("pictorial")?"WebP":ids.length?"PNG":"sem imagens")+" · "+assets.stats().loaded+" imagens carregadas na sessão · "+(needsBinary(selected)?(binaryLoaded?"binário G carregado":"binário fallback")+" · ":"")+(performance.now()-t).toFixed(1)+" ms de carga do estilo (inclui rede/decodificação/cache)";
  applyStyle();return !fallbackActive();
 }
@@ -91,7 +99,7 @@ function notice(t){$("status").textContent=t;}
 function cancel(){if(timer!==null)clearInterval(timer);timer=null;route=[];if(prefetchFrame!==null)cancelAnimationFrame(prefetchFrame);prefetchFrame=null;}
 function move(face){if(preparing||loadingStyle)return false;stopBenchmark("Medição cancelada por movimento.");const d=directions.find(p=>p[0]===face);if(!d)return false;s.face=face;const x=s.x+d[1],y=s.y+d[2];if(blocked(x,y)){render();return false;}if(map.portals.some(p=>!p.actionOnly&&p.x===s.x&&p.y===s.y&&p.face===face)){render();return false;}const ok=farm.move(s,face);render();if(ok&&isRegional())schedulePrefetch(face);return ok;}
 function cancelPreparation(){if(preparing){prepToken++;preparing=false;$("prepare-raster").disabled=false;benchmarkButtons(false);$("raster-status").textContent="Preparação interrompida.";}}
-function toggleArt(){cancelPreparation();stopBenchmark("Medição cancelada por mudança de estilo.");const styles=["base","procedural","asset","ground","pictorial","pictorial-v2","pictorial-v3","pictorial-v4","pictorial-v5","pictorial-g1","pictorial-g2","pictorial-h","pictorial-master","pictorial-calibrated","pictorial-rural","pictorial-landscape","pictorial-landscape-e","pictorial-community"];style=styles[(styles.indexOf(style)+1)%styles.length];$("style").value=style;setStyle();}
+function toggleArt(){cancelPreparation();stopBenchmark("Medição cancelada por mudança de estilo.");const styles=["base","procedural","asset","ground","pictorial","pictorial-v2","pictorial-v3","pictorial-v4","pictorial-v5","pictorial-g1","pictorial-g2","pictorial-h","pictorial-master","pictorial-calibrated","pictorial-rural","pictorial-landscape","pictorial-landscape-e","pictorial-community","pictorial-church"];style=styles[(styles.indexOf(style)+1)%styles.length];$("style").value=style;setStyle();}
 $("style").onchange=()=>{cancelPreparation();stopBenchmark("Medição cancelada por mudança de estilo.");style=$("style").value;setStyle();};
 $("density").onchange=()=>{cancelPreparation();rasters.clear();$("raster-status").textContent="Resolução alterada; prepare G2 novamente.";stopBenchmark("Medição cancelada por mudança de resolução.");density=Number($("density").value);renderer.setGraphicTile(density);setStyle();};
 const lightPresets=Object.freeze([[360,"Amanhecer · 06:00"],[600,"Luz do dia · 10:00"],[1080,"Entardecer · 18:00"],[1260,"Noite · 21:00"]]);
@@ -140,6 +148,7 @@ function regionalBenchmarkReady(){if(!isRegional())return true;const r=stream.st
 function startBenchmark(walking){
  if(bench||preparing||loadingStyle||document.hidden)return;
  if(prefetchFrame!==null){cancelAnimationFrame(prefetchFrame);prefetchFrame=null;}
+ finishRegionalProbe("Medição regional encerrada antes do benchmark local.");
  if(!regionalBenchmarkReady()){$("benchmark-result").textContent="Volte à venda e aguarde a pintura regional antes de medir o percurso local.";return;}
  if($("fixed-frame").checked){$("benchmark-result").textContent="Desative a câmera fixa para medir o percurso padrão.";return;}
  if(fallbackActive()){$("benchmark-result").textContent="Recursos do estilo indisponíveis; medição cancelada.";return;}
@@ -242,7 +251,9 @@ $("benchmark").onclick=()=>startBenchmark(false);
 $("benchmark-walk").onclick=()=>startBenchmark(true);
 const communityMap=installCommunityMap({canvas:$("community-map"),map,terrain:terrainAt,plan:communityPlan,zone:COMMUNITY_ZONE,onTarget:walkTo});
 function updateCommunityPanel(){const panel=$("community-panel");panel.hidden=!isRegional();if(!isRegional())return;
- const r=stream.stats(),a=assets.stats();communityMap.draw(s,r);$("regional-status").textContent="Posição "+s.x+","+s.y+" · fontes regionais "+r.resident.length+"/"+regionIndex.regions.length+" · "+mib(r.bytes)+" / "+mib(r.budget)+" · pico reservado "+mib(r.peak)+" · carga "+r.loads+" · descartes "+r.evictions+" · falhas "+r.errors+" · fila "+(r.pending??"vazia")+" · prefetch chunks "+prefetched+" ("+prefetchMs.toFixed(1)+" ms CPU) · assets gerenciados "+mib(a.decodedBytes)+(r.failed.length?" · fallback: "+r.failed.join(","):"");}
+ const r=stream.stats(),a=assets.stats();communityMap.draw(s,r,communityPlan);$("church-controls").hidden=!isChurch();$("regional-status").textContent="Posição "+s.x+","+s.y+" · fontes regionais "+r.resident.length+"/"+regionIndex.regions.length+" · "+mib(r.bytes)+" / "+mib(r.budget)+" · residentes: "+(r.resident.join(", ")||"nenhuma")+" · pico reservado "+mib(r.peak)+" · carga "+r.loads+" · descartes "+r.evictions+" · falhas "+r.errors+" · fila "+(r.pending??"vazia")+" · prefetch chunks "+prefetched+" ("+prefetchMs.toFixed(1)+" ms CPU) · assets gerenciados "+mib(a.decodedBytes)+(r.failed.length?" · fallback: "+r.failed.join(","):"");}
+function finishRegionalProbe(reason="Percurso concluído."){if(!regionalProbe)return;const p=regionalProbe;regionalProbe=null;const values=p.samples.sort((a,b)=>a-b),r=stream.stats(),pct=q=>values.length?values[Math.min(values.length-1,Math.ceil(values.length*q)-1)].toFixed(2):"—";$("regional-probe").textContent=reason+" · "+values.length+" chamadas de render/stream/diagnóstico · p50 "+pct(.5)+" ms · p95 "+pct(.95)+" ms · máximo "+pct(1)+" ms · chamadas >25 ms "+values.filter(v=>v>25).length+" · cargas "+(r.loads-p.loads)+" · descartes "+(r.evictions-p.evictions)+" · falhas "+(r.errors-p.errors)+" · prefetch "+(prefetched-p.prefetched)+" ("+(prefetchMs-p.prefetchMs).toFixed(1)+" ms CPU) · pico reservado da sessão "+mib(r.peak)+". Não é medição contínua de FPS."; $("regional-measure").textContent="Iniciar medição regional";}
+$("regional-measure").onclick=()=>{if(!isChurch()||loadingStyle||bench||preparing)return;if(regionalProbe){finishRegionalProbe();return;}const r=stream.stats();regionalProbe={samples:[],loads:r.loads,evictions:r.evictions,errors:r.errors,prefetched,prefetchMs};$("regional-measure").textContent="Encerrar medição regional";$("regional-probe").textContent="Medindo navegação e mudanças de residência; percorra o núcleo."};
 for(const b of document.querySelectorAll("[data-community-target]"))b.onclick=()=>{if(!isRegional())return;stopBenchmark("Medição cancelada por percurso regional.");const [x,y]=b.dataset.communityTarget.split(",").map(Number);walkTo({x,y});};
 installRuralCatalog({assets,onLoaded:id=>{ready.add(id);if(!bench&&!preparing&&!loadingStyle){const marker=/\d+ imagens carregadas na sessão/;loadStatus=loadStatus.replace(marker,assets.stats().loaded+" imagens carregadas na sessão");render();}}});
 setStyle();
