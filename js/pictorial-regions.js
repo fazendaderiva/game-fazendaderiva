@@ -2,6 +2,10 @@
 import {CHUNK_SIZE} from "./chunks.js?v=0.8.3";
 export const VENDA_REGION=Object.freeze({id:"venda-ground-d",area:"lopes",x:32,y:31,w:18,h:16,feather:1.5,native:64,crossX:46.5,crossY:40.5});
 export const PICTORIAL_REGIONS=Object.freeze([VENDA_REGION]);
+// Concrete plates intentionally contain transparent pixels outside the plaza.
+export const CHURCH_REGION=Object.freeze({id:"igreja-ground-b1",area:"lopes",x:50,y:23,w:14,h:11,feather:0,native:64,opaque:false});
+export const CROSS_REGION=Object.freeze({id:"cruzeiro-ground-b1",area:"lopes",x:44,y:23,w:6,h:8,feather:0,native:64,opaque:false});
+export const B1_REGIONS=Object.freeze([...PICTORIAL_REGIONS,CHURCH_REGION,CROSS_REGION]);
 export function intersection(a,b){
  const x=Math.max(a.x,b.x),y=Math.max(a.y,b.y),r=Math.min(a.x+a.w,b.x+b.w),bottom=Math.min(a.y+a.h,b.y+b.h);
  return r>x&&bottom>y?{x,y,w:r-x,h:bottom-y}:null;
@@ -12,7 +16,7 @@ export function plateSlice(chunk,density,tile,plate=VENDA_REGION){
 }
 export function plateOpaque(chunk,plate=VENDA_REGION){
  const f=plate.feather;
- return chunk.x>=plate.x+f&&chunk.y>=plate.y+f&&chunk.x+chunk.w<=plate.x+plate.w-f&&chunk.y+chunk.h<=plate.y+plate.h-f;
+ return plate.opaque!==false&&chunk.x>=plate.x+f&&chunk.y>=plate.y+f&&chunk.x+chunk.w<=plate.x+plate.w-f&&chunk.y+chunk.h<=plate.y+plate.h-f;
 }
 export function createPictorialRegionIndex(regions=PICTORIAL_REGIONS,{chunkSize=CHUNK_SIZE}={}){
  if(!Number.isInteger(chunkSize)||chunkSize<1)throw Error("Chunk inválido");
@@ -37,7 +41,7 @@ export function createPictorialRegionIndex(regions=PICTORIAL_REGIONS,{chunkSize=
 // Mask samples within opaque artwork are invisible, except near the feather.
 // Leave a conservative half-tile guard around the fully opaque interior.
 export function hiddenMaskSample(regions,x,y){
- return regions.some(p=>{const f=p.feather+.5;return x>=p.x+f&&y>=p.y+f&&x<=p.x+p.w-f&&y<=p.y+p.h-f;});
+ return regions.some(p=>{const f=p.feather+.5;return p.opaque!==false&&x>=p.x+f&&y>=p.y+f&&x<=p.x+p.w-f&&y<=p.y+p.h-f;});
 }
 export function createRegionPainter(index,assets,density,{live=false}={}){
  const images=live?null:new Map(index.regions.map(p=>[p.id,assets.variant(p.id,density)]));

@@ -5,6 +5,9 @@ on:
       - 'js/art-pictorial-master.js'
       - 'js/art-pictorial-rural.js'
       - 'js/art-pictorial-landscape.js'
+      - 'js/art-church-b1.js'
+      - 'assets/terrain/igreja-ground-b1.webp'
+      - 'assets/terrain/cruzeiro-ground-b1.webp'
       - 'js/pictorial-regions.js'
       - 'js/community-art-plan.js'
       - 'js/regional-art-stream.js'
@@ -42,6 +45,6 @@ jobs:
       - run: node scripts/bake-terrain-raster.mjs --master-smoke
       - uses: actions/upload-artifact@v4
         with:
-          name: lab-023a-canvas
+          name: lab-023b1-canvas
           path: artifacts/lab-master/
           if-no-files-found: error

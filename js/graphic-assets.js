@@ -13,6 +13,9 @@ export const graphicAssets=Object.freeze({
  "lopes-rural-ground":Object.freeze({url:new URL("../assets/tilesets/lopes-rural-ground.svg",import.meta.url).href,width:320,height:320,tilesWide:5,tilesHigh:5,nativeDensity:64}),
  "lopes-rural-objects":Object.freeze({url:new URL("../assets/tilesets/lopes-rural-objects.svg",import.meta.url).href,width:768,height:384,tilesWide:12,tilesHigh:6,nativeDensity:64}),
  "venda-ground-d":Object.freeze({url:new URL("../assets/terrain/venda-ground-d.webp",import.meta.url).href,width:1152,height:1024,tilesWide:18,tilesHigh:16,nativeDensity:64}),
+ "igreja-ground-b1":Object.freeze({url:new URL("../assets/terrain/igreja-ground-b1.webp",import.meta.url).href,width:896,height:704,tilesWide:14,tilesHigh:11,nativeDensity:64}),
+ "cruzeiro-ground-b1":Object.freeze({url:new URL("../assets/terrain/cruzeiro-ground-b1.webp",import.meta.url).href,width:384,height:512,tilesWide:6,tilesHigh:8,nativeDensity:64}),
+ "igreja-b1-objects":Object.freeze({url:new URL("../assets/tilesets/igreja-b1-objects.webp",import.meta.url).href,width:768,height:704,tilesWide:12,tilesHigh:11,nativeDensity:64}),
  "venda-fence-d":Object.freeze({url:new URL("../assets/terrain/venda-fence-d.webp",import.meta.url).href,width:128,height:64,tilesWide:2,tilesHigh:1,nativeDensity:64})
 });
 export function createAssetManager({catalog=graphicAssets,makeImage=()=>new Image(),makeCanvas=()=>document.createElement("canvas")}={}){

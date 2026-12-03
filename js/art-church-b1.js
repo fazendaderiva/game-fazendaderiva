@@ -1,0 +1,87 @@
+// 02.3B.1 — orthogonal, independent sprites extracted from the approved v2 illustration.
+// All footprints are experimental lab-only; church footprint remains the production building.
+import {createLandscapeArt} from "./art-pictorial-landscape.js?v=0.8.3";
+import {CHURCH_REGION,CROSS_REGION,intersection} from "./pictorial-regions.js?v=0.8.3";
+import {pictorialRegions} from "./art-pictorial.js?v=0.8.3";
+export const CHURCH_ATLAS="igreja-b1-objects";
+export const CHURCH_SPRITES=Object.freeze(Object.fromEntries(Object.entries({
+ church:[0,0,512,576],stairs:[0,576,512,128],cross:[512,0,128,192],pedestal:[512,192,64,64],
+ wall:[512,256,128,48],side:[512,320,18,64],paving:[512,384,64,64],palm:[640,0,128,256]
+}).map(([k,v])=>[k,Object.freeze(v)])));
+const rect=(x,y,w=1,h=1)=>({x,y,w,h});
+const within=(p,x,y)=>x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h;
+export function churchPaving(x,y){
+ return x>=48&&x<64&&y>=24&&y<34&&(within(CHURCH_REGION,x,y)||within(CROSS_REGION,x,y));
+}
+export const CHURCH_ROUTE=Object.freeze([[57,32],[53,27],[53,24],[58,24],[62,24],[62,27],[62,32],[57,32]].map(([x,y])=>Object.freeze({x,y})));
+export const CROSS_ENTRY=Object.freeze({x:51,y:28});
+export const CROSS_VISIT=Object.freeze({x:50,y:28});
+// Atomic enclosure: if any required cell is already occupied, don't build a broken wall.
+export function createChurchDomain(map,terrain,blocked=()=>false){
+ const cells=new Set(),objects=[];
+ const permitted=p=>p.x>=0&&p.y>=0&&p.x<map.width&&p.y<map.height&&churchPaving(p.x,p.y)&&["plaza","path"].includes(terrain(p.x,p.y))&&!blocked(p.x,p.y)&&!(map.portals??[]).some(q=>q.x===p.x&&q.y===p.y);
+ const walls=[
+  {id:"cruz-norte-1",x:48,y:25,w:2,h:1,sprite:"wall"},{id:"cruz-norte-2",x:50,y:25,w:2,h:1,sprite:"wall"},
+  {id:"cruz-sul-1",x:48,y:29,w:2,h:1,sprite:"wall"},{id:"cruz-sul-2",x:50,y:29,w:2,h:1,sprite:"wall"},
+  ...[26,27,28].map(y=>({id:"cruz-oeste-"+y,x:48,y,w:1,h:1,sprite:"side"})),
+  {id:"cruz-leste-26",x:51,y:26,w:1,h:1,sprite:"side"},
+  {id:"cruzeiro",x:49,y:27,w:1,h:1,sprite:"cross"}
+ ];
+ const footprint=o=>Array.from({length:o.w*o.h},(_,i)=>({x:o.x+i%o.w,y:o.y+Math.floor(i/o.w)}));
+ const add=o=>{const f=footprint(o);for(const p of f)cells.add(p.x+","+p.y);objects.push(Object.freeze({...o,footprint:Object.freeze(f.map(Object.freeze))}));};
+ const enabled=map.id==="lopes"&&walls.every(o=>footprint(o).every(permitted))&&[CROSS_ENTRY,CROSS_VISIT].every(permitted);
+ if(enabled)walls.forEach(add);
+ if(map.id==="lopes")for(const p of [{id:"palmeira-oeste",x:52,y:26,w:1,h:1,sprite:"palm"},{id:"palmeira-leste",x:63,y:26,w:1,h:1,sprite:"palm"}])if(permitted(p))add(p);
+ return Object.freeze({enabled,objects:Object.freeze(objects),blocked:(x,y)=>cells.has(x+","+y)});
+}
+export function churchVisualBounds(b){return rect(b.x,b.y+b.h-9,b.w,9);}
+export function createChurchArt(map,assets,density,options){
+ const atlas=assets.variant(CHURCH_ATLAS,density),actors=assets.variant("lopes-pictorico",density),church=map.buildings.find(b=>b.id==="church"),domain=options.churchDomain;
+ const active=m=>m.id===map.id&&!!atlas&&!!church;
+ const shade=options.shadowStrength??1.1;
+ function sprite(ctx,id,x,y,w,h){const r=CHURCH_SPRITES[id],scale=density/64;ctx.drawImage(atlas,...r.map(v=>v*scale),x,y,w,h);}
+ function shadow(ctx,x,y,w,h,opacity){ctx.save();ctx.fillStyle="rgba(58,45,31,"+opacity*shade+")";ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+ const base=createLandscapeArt(map,assets,density,{...options,sharedGround:true,paintUnderlay(ctx,m,chunk,tile){
+  if(!active(m))return;
+  // Opaque texture on authored paving cells while the regional source is absent.
+  for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)if(churchPaving(x,y))sprite(ctx,"paving",x*tile,y*tile,tile,tile);
+ }});
+ function objectBox(p){
+  if(p.sprite==="cross")return rect(p.x-.5,p.y+1-3.6,2,3.6);
+  if(p.sprite==="palm")return rect(p.x-.5,p.y+1-4,2,4);
+  if(p.sprite==="wall")return rect(p.x,p.y+.18,p.w,.75);
+  return rect(p.x+.36,p.y,.28,1);
+ }
+ return Object.freeze({...base,
+  drawBuilding(ctx,m,b,tile){if(active(m)&&b.id==="church")return true;return base.drawBuilding(ctx,m,b,tile);},
+  drawBackdrop(ctx,m,chunk,tile){
+   base.drawBackdrop(ctx,m,chunk,tile);if(!active(m))return;
+   const b=church;
+   if(intersection(rect(b.x-1,b.y+b.h-1,b.w+2,3),chunk)){
+    shadow(ctx,(b.x+b.w*.5)*tile,(b.y+b.h+.9)*tile,b.w*.48*tile,.32*tile,.22);
+    // Walkable stairs, baked in ground pass. The building remains a separate depth item.
+    sprite(ctx,"stairs",b.x*tile,(b.y+b.h-.08)*tile,b.w*tile,1.5*tile);
+   }
+   for(const p of domain.objects)if(intersection(rect(p.x-1,p.y,p.w+2,2),chunk))shadow(ctx,(p.x+p.w/2)*tile,(p.y+.88)*tile,p.w*.45*tile,.14*tile,.17);
+  },
+  depthObjects(ctx,m,view,tile){
+   const out=base.depthObjects(ctx,m,view,tile);if(!active(m))return out;
+   const visible=rect(-view.offsetX/view.scale/tile,-view.offsetY/view.scale/tile,view.width/view.scale/tile,view.height/view.scale/tile);
+   const b=churchVisualBounds(church);
+   if(intersection(b,visible))out.push({id:"church",y:(church.y+church.h)*tile,priority:0,draw:()=>sprite(ctx,"church",b.x*tile,b.y*tile,b.w*tile,b.h*tile)});
+   for(const p of domain.objects){
+    const q=objectBox(p);if(!intersection(q,visible))continue;
+    out.push({id:p.id,y:(p.y+.92)*tile,priority:0,draw:()=>{
+     if(p.sprite==="cross"){sprite(ctx,"pedestal",p.x*tile,(p.y+.08)*tile,tile,.92*tile);sprite(ctx,"cross",q.x*tile,q.y*tile,2*tile,3.05*tile);}
+     else sprite(ctx,p.sprite,q.x*tile,q.y*tile,q.w*tile,q.h*tile);
+    }});
+   }return out;
+  },
+  drawActor(ctx,m,id,x,y,tile){
+   if(base.drawActor(ctx,m,id,x,y,tile))return true;
+   if(!active(m)||!actors||id!=="player")return false;
+   shadow(ctx,x+tile*.5,y+tile-2,tile*.27,tile*.11,.27);
+   ctx.drawImage(actors,...pictorialRegions.player.map(v=>v*density),x+5,y-6,14,tile+6);return true;
+  }
+ });
+}

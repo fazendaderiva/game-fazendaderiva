@@ -47,7 +47,7 @@ export function landscapePlants(terrain,fences,refined=false){
   return !fences.blocked(Math.floor(x),Math.floor(y))&&canPlaceRural(asset,p,{terrain})?[Object.freeze(p)]:[];
  });
 }
-export function createLandscapeArt(map,assets,density,{cache,terrain,fences,shadowStrength=1.10,refined=false,streaming=false,regions=createPictorialRegionIndex(),makeCanvas=()=>document.createElement("canvas")}={}){
+export function createLandscapeArt(map,assets,density,{cache,terrain,fences,shadowStrength=1.10,refined=false,streaming=false,sharedGround=false,paintUnderlay=null,regions=createPictorialRegionIndex(),makeCanvas=()=>document.createElement("canvas")}={}){
  const regionPainter=createRegionPainter(regions,assets,density,{live:streaming}),fence=assets.variant(FENCE_MODULE.atlas,density);
  const painter=createRuralPainter(assets,density,{atlasIds:["lopes-verges","lopes-verges-h"]});
  const plants=landscapePlants(terrain,fences,refined).map(p=>({...p,asset:ruralAsset(p.assetId)})),ground=plants.filter(p=>p.asset.layer==="ground"),depth=plants.filter(p=>p.asset.layer==="depth");
@@ -61,10 +61,12 @@ export function createLandscapeArt(map,assets,density,{cache,terrain,fences,shad
    const plates=tile===24?regionPainter.active(m.id,chunk):[];
    if(streaming){maskChunk=null;maskPlates=[];}
    // Avoid expensive sale-specific masks far outside the registered painting.
-   if(streaming&&!regions.query(m.id,chunk).length)return null;
+   if(streaming&&!sharedGround&&!regions.query(m.id,chunk).length)return null;
    // Opaque interiors may bypass the old composition; feathered edges use it as fallback.
    const cover=plates.some(p=>plateOpaque(chunk,p))?(x,y)=>supportsLandscape(t(x,y)):base.drawGroundChunk(ctx,m,t,chunk,tile);
-   if(!plates.length||!cover)return cover;
+   if(!cover)return cover;
+   paintUnderlay?.(ctx,m,chunk,tile,t);
+   if(!plates.length)return cover;
    ctx.save();ctx.imageSmoothingEnabled=false;regionPainter.draw(ctx,chunk,tile,plates);ctx.restore();
    const box=rect(chunk.x*tile,chunk.y*tile,chunk.w*tile,chunk.h*tile);
    for(const p of ground)if(intersection(painter.bounds(p.asset,p.x,p.y,tile),box)&&cover(Math.floor(p.x),Math.floor(p.y)))painter.draw(ctx,p.asset,p.x,p.y,tile);

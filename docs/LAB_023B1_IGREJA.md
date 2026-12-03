@@ -1,7 +1,7 @@
 # Lab Visual 02.3B.1 — Igreja Nossa Senhora da Guia, adro e cruzeiro
 
-**Estado:** cena-mestra pictórica v2 ortogonal produzida; avaliação artística pendente. Integração navegável ainda não iniciada.  
-**Base:** main `2befbca`, merge #51; v0.8.3, save v13.  
+**Estado:** cena-mestra v2 aprovada pelo autor; primeira integração navegável B.1 em revisão técnica e visual.  
+**Base:** main `d371448`, merge #52; v0.8.3, save v13.  
 **Princípio:** fidelidade territorial, liberdade lúdica. Referência artística: Venda do Seu Zé, Lab 02.2D/E.
 
 ## 1. Escopo e referências
@@ -107,3 +107,39 @@ O autor aprovou a qualidade pictórica da v1, mas rejeitou a implantação diago
 A cena mostra fachada frontal horizontal, telhado recuando ao norte, concreto envolvendo a implantação, cruzeiro com abertura à direita e vegetação majoritariamente periférica. A largura do caminho posterior e a escala relativa da torre ainda precisam ser verificadas no Canvas; a torre sobrepõe parte do piso posterior por projeção. O traçado ilustrado das estradas, proporções da praça e dimensões dos canteiros não são um registro métrico e não autorizam mudanças do mapa. A cena não inclui a quadra nem atores de escala.
 
 A página de referência passa a exibir v2 por padrão e oferece a v1 como comparação recolhível. Não se registram fontes pictóricas, sprites ou colisores nesta entrega. Próximo gate: aceite visual v2 e produção dos recursos independentes com a mesma projeção, registro do piso, rota de contorno da igreja, profundidade e entrada do cruzeiro. Sem alteração do renderer, gameplay, saves, resolução padrão ou cartografia.
+
+## 9. Primeira integração navegável B.1
+
+Autor aprovou a v2 e autorizou avanço direto. Modo `pictorial-church` (02.3B.1) padrão do laboratório, preservando A e os modos anteriores. A cena-mestra continua referência separada, sem ser desenhada no Canvas. Não modifica mapa, domínio, saves ou jogo normal.
+
+### Recursos gráficos reais
+
+Recortes derivados exclusivamente da cena-mestra v2 aprovada, geração a9a421c7-9c59-49da-bd17-f5d0fefffc7c. Nenhuma fotografia de terceiros usada como textura. Fonte de trabalho reamostrada para 1488×1024 para recorte manual; máscara poligonal para igreja, escada e pedestal; seleção de cor dentro de máscaras para cruz/escada e folhas da palmeira; muretas recortadas de seções livres da composição. Ajuste de proporção para autoria em tiles; não é reprodução métrica. A torre foi comprimida verticalmente para uma extensão visual de 9 tiles, corpo alinhado ao footprint de 8×5; escada separada e caminhável. O atlas usa WebP lossless; placas usam WebP qualidade 88 e alfa. Licença geral permanece pendente.
+
+| Arquivo | Dimensões | Bytes | SHA-256 |
+|---|---:|---:|---|
+| assets/tilesets/igreja-b1-objects.webp | 768×704 | 486044 | 104fb07db5ac3bc1d4ed2eda6a0b571c2459807f6cdb65bff59ade7c43b9442a |
+| assets/terrain/igreja-ground-b1.webp | 896×704 | 136290 | 69edf629370136023cc617414c355b041c12b64aba2debd0a7bd8020c8d5835f |
+| assets/terrain/cruzeiro-ground-b1.webp | 384×512 | 12206 | 3c28a375c9d99c1bc8f82eabd3c6f0b93a24af11004523f98677a3618b650bbe |
+
+O atlas contém oito regiões: igreja 512×576, escada 512×128, cruz 128×192, pedestal 64×64, mureta horizontal 128×48, lateral 18×64, concreto de fallback 64×64 e palmeira 128×256. Renderização nativa e variantes 24/48/64, com o mesmo gerenciador. Atores usam os sprites existentes, inclusive o jogador fora da região da venda no modo B.1; sem novas animações. Recortes e junções das muretas ainda precisam de aceite visual.
+
+As duas placas de concreto são compostas a partir de sete pequenas amostras do piso desocupado da v2, variação tonal determinística e juntas discretas. Alfa zero fora da praça; não possuem construções, atores ou sombras adicionadas. Placas registradas como não totalmente opacas, portanto não se aplica o descarte de amostras de máscara da venda às novas fontes. Recorte alinhado nas coordenadas do mundo; contiguidade em x50, sem sobreposição com venda. O trecho x48–49/y31–33 continua pertencendo à pintura já aprovada da venda: a praça da igreja é contínua ao redor da edificação, mas o acesso oeste inferior ainda precisa de composição de transição. Fallback de concreto no mesmo conjunto de células mesmo sem fonte residente. Base pictórica master compartilhada em todos os chunks do modo B.1, inclusive fora das pinturas; evita mudança abrupta de atlas observada na A, mas pode exigir máscaras calculadas a frio fora da área pré-calculada. Continuidade e custo real ainda dependem do playtest.
+
+### Navegação e profundidade
+
+`js/art-church-b1.js`: igreja existente (54,25,8,5) desenhada uma vez no passe de profundidade, base y30, extensão visual x54/y21/8×9; culling pela extensão visual, não pelo sólido. Escadaria em camada de chão y29,92–31,42, sem colisor novo. Passe ao redor da edificação com waypoints (57,32), (53,27), (53,24), (58,24), (62,24), (62,27), (62,32), retorno à frente. O enquadramento técnico opcional da igreja não substitui a câmera normal que acompanha o personagem.
+
+Recinto experimental do cruzeiro: x48–51/y25–29; muretas norte/sul, oeste e segmento leste, abertura pelo leste nas células (51,27–28), interior visitável (50,28); pedestal/cruz na célula (49,27). Geometria em tile inteiro para bloqueios, desenho fino para mureta. Validação atômica do recinto contra terreno, obstáculos e portais; se não for válido não se desenha um recinto incompleto. Palmeiras candidatas em (52,26) e (63,26) com canteiros sólidos, sujeitas à mesma validação, mantendo x53 e x62 livres. Mesmas células consultadas pela caminhada, A*, overlay e benchmark do laboratório. Não integra obstáculos experimentais às rotinas do jogo normal. A entrada leste é adaptação proposta, não confirmação geográfica. Quadra permanece blockout.
+
+### Memória e diagnóstico
+
+Três fontes do chão (venda, igreja, cruzeiro) totalizam 7,65625 MiB RGBA em 64 px e 11,962890625 MiB nativo+48 px, dentro do teto experimental de 12 MiB. Atlas arquitetônico residente durante B.1: 2,0625 MiB em 64 px, contabilizado separadamente nos assets gerenciados; variantes e recursos compartilhados adicionais. Cache final preservado em 32 MiB, sem duplicação de rasters. O fluxo anterior da A permanece com somente a fonte da venda; ao trocar modo/resolução, reinicia a residência. Não é medição do heap/GPU do processo. O atlas de arquitetura ainda não é descarregado por proximidade.
+
+Mapa e atalhos caminháveis para frente, oeste, fundo, leste, entrada e interior do cruzeiro; enquadramento técnico ortogonal; diagnóstico inclui IDs de fontes residentes. Monitor regional manual registra até 4096 chamadas reais de renderização/stream/diagnóstico, p50/p95/máximo, chamadas acima de 25 ms, variação de cargas/descartes/falhas e prefetch. Não é rAF contínuo nem medição de FPS; custo de prefetch informado separadamente. Benchmark padrão local continua separado. Smoke Chromium percorre os pontos, valida fontes e alfa das placas, registra captura da igreja/cruzeiro e diagnóstico regional. Cinco novos testes Node. Nenhuma alegação de FPS validado por este commit. Próximo gate: aceite do cenário navegável, revisar escala, recortes, passagem, contraste do piso e picos durante exploração; depois B.2 Quadra.
+
+### CI inicial da PR #53
+
+248 testes Node e exportador G2 aprovados; smoke Chromium falhou por timeout na chegada a (57,32). A causa específica não aparece no log inicial. A revisão executa primeiro a rota B.1 a partir de reset explícito, mantendo todos os percursos e checks históricos, registra exceções e posição/diagnóstico no erro, e acrescenta teste de navegação real às 10h com cercas, portais e farm.move. A caminhada não consome o próximo passo antes de confirmar a movimentação e passa a informar falhas de percurso. Não amplia o timeout do percurso nem altera as colisões. Validação pendente da nova execução.
+
+O segundo smoke identificou a causa: `CanvasRenderingContext2D.ellipse` recebia seis argumentos em `art-church-b1.js`, faltando o ângulo inicial. Corrigido para sete argumentos (rotação 0, início 0, fim 2π); a sombra é acionada também pelo ator fora da área da venda. O mock de Canvas passa a validar aridade, valores finitos e raios não negativos, e o teste exerce o ator na praça. O percurso real às 10h passou nos testes Node; a falha era gráfica, não de colisão. Nenhum teste de navegador removido. Nova execução necessária para confirmar o conjunto.
