@@ -11,6 +11,7 @@ import {graphicAssets} from "../js/graphic-assets.js";
 import {REGION_BUDGET,regionBytes,chooseRegions,regionWindow} from "../js/regional-art-stream.js";
 import {createBinaryVergeCache} from "../js/landscape-binary.js";
 import {findPath} from "../js/navigation.js";
+import {createLandscapeFenceDomain} from "../js/art-pictorial-landscape.js";
 import {styleAssets,needsBinary} from "../preview/lab-asset-plan.js";
 const farm=createNeighborsFarm(),map=farm.map("lopes"),state=farm.fresh();
 Object.assign(state,{area:"lopes",x:40,y:39,face:"up"});
@@ -69,5 +70,16 @@ test("renderer desenha torre por extensão visual, escada no chão, e mantém qu
   assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[2]===9*density));
   const chunk={x:48,y:16,w:16,h:16};assert.equal(typeof art.drawGroundChunk(c,map,terrain,chunk,24),"function");
   assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_REGION.id)));assert.ok(log.some(a=>a[0]===imgs.get(CROSS_REGION.id)));
+ }
+});
+
+test("percurso B.1 reproduz a sessão real às 10h, cercas e portais, executando farm.move passo a passo",()=>{
+ const s=farm.fresh();Object.assign(s,{area:"lopes",x:40,y:39,face:"up"});s.clock=farm.clockFor(s,600);
+ const d=createChurchDomain(map,terrain,(x,y)=>farm.blocked(s,x,y)),f=createLandscapeFenceDomain(map,terrain,(x,y)=>farm.blocked(s,x,y));
+ const z=COMMUNITY_ZONE,blocked=(x,y)=>x<z.x||y<z.y||x>=z.x+z.w||y>=z.y+z.h||farm.blocked(s,x,y)||d.blocked(x,y)||f.blocked(x,y)||map.portals.some(p=>!p.actionOnly&&p.x===x&&p.y===y);
+ assert.ok(d.enabled);
+ for(const t of [{x:57,y:32},{x:53,y:27},{x:58,y:24},{x:62,y:27},CROSS_ENTRY,CROSS_VISIT,{x:40,y:39}]){
+  const p=findPath(s,(x,y)=>x===t.x&&y===t.y,blocked,z.w*z.h);assert.ok(p,"Sem rota real de "+s.x+","+s.y+" até "+JSON.stringify(t));
+  for(const n of p){assert.ok(!blocked(n.x,n.y));assert.ok(!map.portals.some(q=>!q.actionOnly&&q.x===s.x&&q.y===s.y&&q.face===n.face));assert.equal(farm.move(s,n.face),true);assert.deepEqual([s.area,s.x,s.y],["lopes",n.x,n.y]);}
  }
 });

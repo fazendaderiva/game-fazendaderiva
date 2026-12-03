@@ -1,8 +1,24 @@
 // Executed only by the Chromium smoke runner; opens the real lab page.
 export async function checkMasterLab(){
- const $=id=>document.getElementById(id),wait=async(fn,label)=>{for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,100));}throw Error("Timeout: "+label);};
+ const $=id=>document.getElementById(id),errors=[];
+ window.addEventListener("error",e=>errors.push(e.message));window.addEventListener("unhandledrejection",e=>errors.push(String(e.reason)));
+ const diagnostics=()=>JSON.stringify({status:$("status")?.textContent,regional:$("regional-status")?.textContent,metrics:$("metrics")?.textContent,probe:$("regional-probe")?.textContent,errors});
+ const wait=async(fn,label)=>{for(let i=0;i<200;i++){if(errors.length)throw Error("Erro do navegador: "+label+" · "+diagnostics());if(fn())return;await new Promise(r=>setTimeout(r,100));}throw Error("Timeout: "+label+" · "+diagnostics());};
  await wait(()=>$("metrics")?.textContent.includes("Arte 02.3B.1: WebP")&&$("regional-status").textContent.includes("fila vazia"),"B.1 inicial");
  if($("style").value!=="pictorial-church")throw Error("B.1 não é padrão");
+ $("reset").click();
+ await wait(()=>$("regional-status").textContent.includes("Posição 40,39 ·")&&$("regional-status").textContent.includes("fila vazia"),"origem B.1");
+ if(!$("metrics").textContent.includes("recinto acessível"))throw Error("Recinto não instalado: "+$("metrics").textContent);
+ $("regional-measure").click();
+ const walk=async(target)=>{const button=document.querySelector(`[data-community-target="${target}"]`);if(!button||button.disabled)throw Error("Atalho indisponível "+target);button.click();await wait(()=>{const status=$("status").textContent;if(/^(Não há percurso|Ponto fora|Percurso interrompido|Falha durante percurso)/.test(status))throw Error("Navegação: "+diagnostics());return $("regional-status").textContent.includes("Posição "+target+" ·")&&status==="Destino alcançado: "+target+".";},"percurso "+target);};
+ await walk("57,32");await wait(()=>$("regional-status").textContent.includes("igreja-ground-b1")&&$("regional-status").textContent.includes("cruzeiro-ground-b1")&&$("regional-status").textContent.includes("fila vazia"),"duas placas B.1");
+ $("church-frame").click();const churchCapture=$("world").toDataURL("image/png");$("church-frame").click();
+ await walk("53,27");await walk("58,24");await walk("62,27");await walk("51,28");await walk("50,28");const crossCapture=$("world").toDataURL("image/png");
+ await walk("40,39");$("regional-measure").click();const regionalChurch=$("regional-probe").textContent;
+ if(!regionalChurch.includes("p95")||!regionalChurch.includes("falhas 0"))throw Error(regionalChurch);
+ const checkPlate=async(name,w,h,insideX,insideY)=>{const i=new Image();i.src="../assets/terrain/"+name+".webp";await i.decode();if(i.naturalWidth!==w||i.naturalHeight!==h)throw Error("Dimensão placa B.1");const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(i,0,0);if(g.getImageData(0,0,1,1).data[3]!==0||g.getImageData(insideX,insideY,1,1).data[3]!==255)throw Error("Alfa placa B.1");};
+ await checkPlate("igreja-ground-b1",896,704,256,128);await checkPlate("cruzeiro-ground-b1",384,512,300,128);
+
  $("style").value="pictorial-community";$("style").dispatchEvent(new Event("change"));
  await wait(()=>$("metrics")?.textContent.includes("Arte 02.3A: WebP")&&$("regional-status").textContent.includes("fontes regionais 1/1"),"região inicial");
  if($("style").value!=="pictorial-community")throw Error("Modo regional não é padrão");
@@ -55,17 +71,5 @@ export async function checkMasterLab(){
  if(!benchmark.includes("pictorial-landscape-e")||benchmark.includes("(fallback")||!benchmark.includes("draw inicial preparado")||!benchmark.includes("Superfícies G2 retidas: 0.00 MiB"))throw Error("Benchmark incorreto: "+benchmark);
  $("cold-h").checked=true;$("benchmark-walk").click();await wait(()=>$("benchmark-result").textContent.includes("Caminhada automática:")&&$("benchmark-result").textContent.includes("reconstrução fria incluída"),"caminhada fria");
  const cold=$("benchmark-result").textContent;
- $("style").value="pictorial-church";$("style").dispatchEvent(new Event("change"));
- await wait(()=>$("metrics").textContent.includes("Arte 02.3B.1: WebP")&&$("regional-status").textContent.includes("fila vazia"),"B.1 retorno");
- if(!$("metrics").textContent.includes("recinto acessível"))throw Error("Recinto não instalado: "+$("metrics").textContent);
- $("regional-measure").click();
- const walk=async(target)=>{document.querySelector(`[data-community-target="${target}"]`).click();await wait(()=>$("regional-status").textContent.includes("Posição "+target+" ·"),"percurso "+target);};
- await walk("57,32");await wait(()=>$("regional-status").textContent.includes("igreja-ground-b1")&&$("regional-status").textContent.includes("cruzeiro-ground-b1")&&$("regional-status").textContent.includes("fila vazia"),"duas placas B.1");
- $("church-frame").click();const churchCapture=canvas.toDataURL("image/png");$("church-frame").click();
- await walk("53,27");await walk("58,24");await walk("62,27");await walk("51,28");await walk("50,28");const crossCapture=canvas.toDataURL("image/png");
- await walk("40,39");$("regional-measure").click();const regionalChurch=$("regional-probe").textContent;
- if(!regionalChurch.includes("p95")||!regionalChurch.includes("falhas 0"))throw Error(regionalChurch);
- const checkPlate=async(name,w,h,insideX,insideY)=>{const i=new Image();i.src="../assets/terrain/"+name+".webp";await i.decode();if(i.naturalWidth!==w||i.naturalHeight!==h)throw Error("Dimensão placa B.1");const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.drawImage(i,0,0);if(g.getImageData(0,0,1,1).data[3]!==0||g.getImageData(insideX,insideY,1,1).data[3]!==255)throw Error("Alfa placa B.1");};
- await checkPlate("igreja-ground-b1",896,704,256,128);await checkPlate("cruzeiro-ground-b1",384,512,300,128);
  return {regionalChurch,churchCapture:churchCapture.split(",")[1],crossCapture:crossCapture.split(",")[1],regionalInitial,regionalAway,regionalReturn,communityAway:communityAway.split(",")[1],communityMap:communityMap.split(",")[1],preparation,benchmark,cold,initial:initial.split(",")[1],moved:moved.split(",")[1],dusk:dusk.split(",")[1],night:night.split(",")[1],dawn:dawn.split(",")[1]};
 }

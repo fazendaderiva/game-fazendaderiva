@@ -131,8 +131,16 @@ function walkTo(t){
  if(preparing||loadingStyle||bench)return;controls.clear();cancel();
  if(!t||blocked(t.x,t.y)||map.portals.some(p=>!p.actionOnly&&p.x===t.x&&p.y===t.y)){notice("Ponto fora da área de teste ou bloqueado.");return;}
  const path=findPath(s,(x,y)=>x===t.x&&y===t.y,(x,y)=>blocked(x,y)||map.portals.some(p=>!p.actionOnly&&p.x===x&&p.y===y),activeZone().w*activeZone().h);
- if(!path){notice("Não há percurso livre.");return;}route=path;
- if(route.length)timer=setInterval(()=>{const next=route.shift();if(!next||!move(next.face)||s.x!==next.x||s.y!==next.y||!route.length)cancel();},130);
+ if(!path){notice("Não há percurso livre até "+t.x+","+t.y+".");return;}route=path;
+ notice("Percurso até "+t.x+","+t.y+" · "+route.length+" passos.");
+ if(route.length)timer=setInterval(()=>{
+  const next=route[0];if(!next){cancel();return;}
+  try{
+   if(!move(next.face)||s.x!==next.x||s.y!==next.y){cancel();notice("Percurso interrompido em "+s.x+","+s.y+"; próximo tile "+next.x+","+next.y+".");return;}
+   route.shift();
+   if(!route.length){cancel();notice("Destino alcançado: "+s.x+","+s.y+".");}
+  }catch(error){cancel();notice("Falha durante percurso em "+s.x+","+s.y+": "+error.message);console.error(error);}
+ },130);else notice("Destino alcançado: "+s.x+","+s.y+".");
 }
 canvas.addEventListener("click",e=>{if(preparing||loadingStyle)return;stopBenchmark("Medição cancelada por navegação.");const r=canvas.getBoundingClientRect();walkTo(renderer.tileAt((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height));});
 function schedulePrefetch(face){
