@@ -25,6 +25,7 @@ export function affectedChunks(p,map){
 }
 // One in-flight source, latest window wins. Budget accounts for native + requested variant.
 export function createRegionStream({index,assets,budget=REGION_BUDGET,onChange=()=>{}}){
+ if(!Number.isFinite(budget)||budget<=0)throw RangeError("Orçamento regional inválido");
  let enabled=false,retainStopped=false,desired=[],visible=[],denied=[],density=64,area=null,pending=null,loads=0,evictions=0,errors=0,peak=0;
  const resident=new Map(),failed=new Set();
  function notify(p,kind){onChange(p,kind);}
@@ -32,6 +33,8 @@ export function createRegionStream({index,assets,budget=REGION_BUDGET,onChange=(
  function bytes(){return [...resident.values()].reduce((n,p)=>n+regionBytes(p,density),0);}
  function pump(){
   if(!enabled||pending)return;
+  for(const r of desired)if(!resident.has(r.id)&&assets.has(r.id)){assets.variant(r.id,density);resident.set(r.id,r);notify(r,"loaded");}
+  peak=Math.max(peak,bytes());
   const next=desired.find(p=>!resident.has(p.id)&&!failed.has(p.id));if(!next)return;
   pending=next;peak=Math.max(peak,bytes()+regionBytes(next,density));
   Promise.resolve().then(()=>assets.load(next.id)).then(()=>{
@@ -49,7 +52,7 @@ export function createRegionStream({index,assets,budget=REGION_BUDGET,onChange=(
   for(const id of [...failed])if(!ids.has(id))failed.delete(id);
   for(const r of [...resident.values()])if(!ids.has(r.id))release(r);
   // Adopt a source loaded in a historical style; do not double-decode.
-  for(const r of desired)if(!resident.has(r.id)&&assets.has(r.id)&&pending?.id!==r.id){assets.variant(r.id,density);resident.set(r.id,r);}
+  // Adoption is deferred to pump while a previous request is still in flight.
   // Remove historical region sources outside this window.
   for(const r of index.regions)if(!ids.has(r.id)&&assets.has(r.id)&&pending?.id!==r.id)release(r);
   peak=Math.max(peak,bytes());pump();return stats();

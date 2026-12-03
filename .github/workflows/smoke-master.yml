@@ -6,6 +6,10 @@ on:
       - 'js/art-pictorial-rural.js'
       - 'js/art-pictorial-landscape.js'
       - 'js/pictorial-regions.js'
+      - 'js/community-art-plan.js'
+      - 'js/regional-art-stream.js'
+      - 'js/chunks.js'
+      - 'preview/lab-community-map.js'
       - 'assets/terrain/venda-*.webp'
       - 'js/rural-art-library.js'
       - 'preview/lab-rural-catalog.js'
@@ -38,6 +42,6 @@ jobs:
       - run: node scripts/bake-terrain-raster.mjs --master-smoke
       - uses: actions/upload-artifact@v4
         with:
-          name: lab-022e-canvas
+          name: lab-023a-canvas
           path: artifacts/lab-master/
           if-no-files-found: error

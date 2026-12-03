@@ -1,6 +1,18 @@
 // Executed only by the Chromium smoke runner; opens the real lab page.
 export async function checkMasterLab(){
  const $=id=>document.getElementById(id),wait=async(fn,label)=>{for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,100));}throw Error("Timeout: "+label);};
+ await wait(()=>$("metrics")?.textContent.includes("Arte 02.3A: WebP")&&$("regional-status").textContent.includes("fontes regionais 1/1"),"região inicial");
+ if($("style").value!=="pictorial-community")throw Error("Modo regional não é padrão");
+ const regionalInitial=$("regional-status").textContent;
+ document.querySelector('[data-community-target="70,40"]').click();
+ await wait(()=>$("regional-status").textContent.includes("Posição 70,40")&&$("regional-status").textContent.includes("fontes regionais 0/1"),"ida ao Centro Social e descarte");
+ const regionalAway=$("regional-status").textContent,communityAway=$("world").toDataURL("image/png");
+ document.querySelector('[data-community-target="40,39"]').click();
+ await wait(()=>$("regional-status").textContent.includes("Posição 40,39")&&$("regional-status").textContent.includes("fontes regionais 1/1"),"retorno e recarga");
+ const regionalReturn=$("regional-status").textContent;
+ if(!regionalReturn.includes("carga 2")||!regionalReturn.includes("descartes 1"))throw Error("Residência regional: "+regionalReturn);
+ const communityMap=$("community-map").toDataURL("image/png");
+ $("style").value="pictorial-landscape-e";$("style").dispatchEvent(new Event("change"));
  await wait(()=>$("metrics")?.textContent.includes("Arte 02.2E: WebP"),"assets");
  if($("style").value!=="pictorial-landscape-e"||$("density").value!=="64")throw Error("Estilo inicial incorreto");
  const canvas=$("world"),initial=canvas.toDataURL("image/png");
@@ -40,5 +52,5 @@ export async function checkMasterLab(){
  if(!benchmark.includes("pictorial-landscape-e")||benchmark.includes("(fallback")||!benchmark.includes("draw inicial preparado")||!benchmark.includes("Superfícies G2 retidas: 0.00 MiB"))throw Error("Benchmark incorreto: "+benchmark);
  $("cold-h").checked=true;$("benchmark-walk").click();await wait(()=>$("benchmark-result").textContent.includes("Caminhada automática:")&&$("benchmark-result").textContent.includes("reconstrução fria incluída"),"caminhada fria");
  const cold=$("benchmark-result").textContent;
- return {preparation,benchmark,cold,initial:initial.split(",")[1],moved:moved.split(",")[1],dusk:dusk.split(",")[1],night:night.split(",")[1],dawn:dawn.split(",")[1]};
+ return {regionalInitial,regionalAway,regionalReturn,communityAway:communityAway.split(",")[1],communityMap:communityMap.split(",")[1],preparation,benchmark,cold,initial:initial.split(",")[1],moved:moved.split(",")[1],dusk:dusk.split(",")[1],night:night.split(",")[1],dawn:dawn.split(",")[1]};
 }

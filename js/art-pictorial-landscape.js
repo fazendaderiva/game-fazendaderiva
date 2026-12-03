@@ -59,6 +59,7 @@ export function createLandscapeArt(map,assets,density,{cache,terrain,fences,shad
  return Object.freeze({...base,landscapePlate:LANDSCAPE_PLATE,fencePlacements:validated,
   drawGroundChunk(ctx,m,t,chunk,tile){
    const plates=tile===24?regionPainter.active(m.id,chunk):[];
+   if(streaming){maskChunk=null;maskPlates=[];}
    // Avoid expensive sale-specific masks far outside the registered painting.
    if(streaming&&!regions.query(m.id,chunk).length)return null;
    // Opaque interiors may bypass the old composition; feathered edges use it as fallback.
