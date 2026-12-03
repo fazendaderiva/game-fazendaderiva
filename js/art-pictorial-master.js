@@ -66,7 +66,7 @@ export function masterDetails(masks,terrain,chunk,store,entry){
  }
  return result;
 }
-export function createMasterArt(map,assets,density,{cache,calibration=null,makeCanvas=()=>document.createElement("canvas")}={}){
+export function createMasterArt(map,assets,density,{cache,calibration=null,decorateGround=null,makeCanvas=()=>document.createElement("canvas")}={}){
  const store=map.buildings.find(b=>b.id==="store"),entry=map.portals.find(p=>p.destination.area==="store");
  const small=assets.variant("lopes-verges",density),large=assets.variant("lopes-verges-h",density);
  const material=assets.variant("lopes-materials-master",density);
@@ -74,6 +74,7 @@ export function createMasterArt(map,assets,density,{cache,calibration=null,makeC
   makeCanvas,shadowStrength:calibration?.shadowStrength??1,materialId:material?"lopes-materials-master":"lopes-materials-v2",paintDetails:!small,
   prepareMasks(terrain,chunk,b,e){const masks=masterMasks(cache.get(terrain,chunk,b,e),chunk,b,e);return calibration?calibrateMasks(masks,chunk,b,e,calibration):masks;},
   paintVerges(ctx,masks,chunk,tile,terrain){
+   if(decorateGround){decorateGround(ctx,masks,chunk,tile,terrain);return;}
    for(const d of masterDetails(masks,terrain,chunk,store,entry)){
     const img=d.atlas==="large"?large:small;if(!img)continue;
     const z=d.size*tile,tx=Math.floor(d.x)*tile,ty=Math.floor(d.y)*tile;
