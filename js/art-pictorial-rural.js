@@ -34,7 +34,7 @@ export function ruralPlacements(map,terrain){
 }
 function intersects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
 export function createRuralArt(map,assets,density,{cache,calibration,terrain,makeCanvas=()=>document.createElement("canvas")}={}){
- const painter=createRuralPainter(assets,density),placements=ruralPlacements(map,terrain);
+ const painter=createRuralPainter(assets,density,{atlasIds:["lopes-verges","lopes-verges-h","lopes-rural-ground"]}),placements=ruralPlacements(map,terrain);
  const items=placements.map(p=>({...p,asset:ruralAsset(p.assetId)})),ground=items.filter(p=>p.asset.layer==="ground"),depth=items.filter(p=>p.asset.layer==="depth");
  // Index once by chunk-independent bounds; only a small curated scene is iterated per frame.
  const base=createMasterArt(map,assets,density,{cache,calibration,makeCanvas,decorateGround(ctx,masks,chunk,tile){

@@ -32,8 +32,8 @@ export function canPlaceRural(asset,placement,{terrain,solidAt=()=>false}){
  if(asset.family==="vegetation")return t==="grass"||t==="pasture";
  return ["grass","pasture","path","plaza"].includes(t);
 }
-export function createRuralPainter(assets,density){
- const atlases=new Map([...new Set(rows.map(a=>a.atlas))].map(id=>[id,assets.variant(id,density)]));
+export function createRuralPainter(assets,density,{atlasIds=[...new Set(rows.map(a=>a.atlas))]}={}){
+ const atlases=new Map(atlasIds.map(id=>[id,assets.variant(id,density)]));
  function bounds(a,x,y,tile){const w=a.size[0]*tile/64,h=a.size[1]*tile/64;return {x:x*tile-w*a.anchor[0],y:y*tile-h*a.anchor[1],w,h};}
  function draw(ctx,a,x,y,tile,{shadow=false}={}){
   const image=atlases.get(a.atlas);if(!image)return false;
