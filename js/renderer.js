@@ -255,7 +255,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     // Áreas de convivência são marcadores de chão, sem bloqueios ou cache novo.
     if(map.npcSchedules){
       for(const [r,label,active,color] of [[map.fair,"FEIRA",farm.fairDay(s.day),"#bb7853"],[map.festival,"SÃO JOÃO",farm.festivalDay(s.day),"#b88753"]]){
-        if(!r)continue;
+        if(!r||art?.hideCommunityMarker?.(map,label,active))continue;
         if(view.scale<.25){rect(r.x*T,r.y*T,r.w*T,r.h*T,active?color:"#c8b58c");continue;}
         const p=project(view,r.x*T,r.y*T);
         if(p.x>LOGICAL_WIDTH||p.y>LOGICAL_HEIGHT||p.x+r.w*T*view.scale<0||p.y+r.h*T*view.scale<0)continue;
