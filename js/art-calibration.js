@@ -18,10 +18,11 @@ export function calibratedWeights(x,y,store,entry,path,yard,options){
  const p=path*(1-apply*(1-narrow));
  return {path:p,yard:clamp(yard,0,1-p)};
 }
-export function calibrateMasks(source,chunk,store,entry,options){
+export function calibrateMasks(source,chunk,store,entry,options,skipSample=null){
  const path=source.path.slice(),yard=source.yard.slice(),shade=source.shade.slice(),s=MATERIAL_SAMPLES;
  for(let j=0;j<source.h;j++)for(let i=0;i<source.w;i++){
   const x=chunk.x+(i-.5)/s,y=chunk.y+(j-.5)/s,k=(j*source.w+i)*4;
+  if(skipSample?.(chunk,x,y))continue;
   const p=source.path[k+3]/255,a=source.yard[k+3]/255*(1-p),v=calibratedWeights(x,y,store,entry,p,a,options);
   path[k+3]=Math.round(v.path*255);yard[k+3]=Math.round(clamp(v.yard/Math.max(.000001,1-v.path))*255);
   if(options.tone){

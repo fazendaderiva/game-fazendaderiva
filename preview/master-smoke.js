@@ -1,8 +1,8 @@
 // Executed only by the Chromium smoke runner; opens the real lab page.
 export async function checkMasterLab(){
  const $=id=>document.getElementById(id),wait=async(fn,label)=>{for(let i=0;i<200;i++){if(fn())return;await new Promise(r=>setTimeout(r,100));}throw Error("Timeout: "+label);};
- await wait(()=>$("metrics")?.textContent.includes("Arte 02.2D: WebP"),"assets");
- if($("style").value!=="pictorial-landscape"||$("density").value!=="64")throw Error("Estilo inicial incorreto");
+ await wait(()=>$("metrics")?.textContent.includes("Arte 02.2E: WebP"),"assets");
+ if($("style").value!=="pictorial-landscape-e"||$("density").value!=="64")throw Error("Estilo inicial incorreto");
  const canvas=$("world"),initial=canvas.toDataURL("image/png");
  if(canvas.width!==1024||canvas.height!==704)throw Error("Canvas inválido");
  if(! $("metrics").textContent.includes("11 imagens carregadas"))throw Error("Carregamento inicial não seletivo: "+$("metrics").textContent);
@@ -10,6 +10,10 @@ export async function checkMasterLab(){
  if(!/pintura 18×16 tiles; [1-3] cercas experimentais/.test($("metrics").textContent))throw Error("Cercas ou pintura ausentes: "+$("metrics").textContent);
  $("shadow-strength").value="1.5";$("shadow-strength").dispatchEvent(new Event("change"));if(canvas.toDataURL("image/png")===initial)throw Error("Sombras não alteraram o Canvas");
  $("reset-calibration").click();
+ $("show-regions").checked=true;$("show-regions").dispatchEvent(new Event("change"));if(canvas.toDataURL("image/png")===initial)throw Error("Limites não desenhados");
+ $("show-regions").checked=false;$("show-regions").dispatchEvent(new Event("change"));
+ $("light").click();const dusk=canvas.toDataURL("image/png");$("light").click();const night=canvas.toDataURL("image/png");if(dusk===initial||night===dusk)throw Error("Iluminação não mudou");$("light").click();const dawn=canvas.toDataURL("image/png");$("light").click();
+ const plate=new Image();plate.src="../assets/terrain/venda-ground-d.webp";await plate.decode();const pc=document.createElement("canvas");pc.width=plate.naturalWidth;pc.height=plate.naturalHeight;const px=pc.getContext("2d");px.drawImage(plate,0,0);const data=px.getImageData(128,128,pc.width-256,pc.height-256).data;for(let i=3;i<data.length;i+=4)if(data[i]!==255)throw Error("Interior da pintura não é opaco");pc.width=0;pc.height=0;
  $("rural-catalog").open=true;await wait(()=>$("rural-items").children.length===54&&$("rural-status").textContent.includes("imagens carregadas"),"catálogo");
  $("rural-family").value="fence";$("rural-family").dispatchEvent(new Event("change"));await wait(()=>$("rural-items").children.length===8,"cercas");
  $("rural-catalog").open=false;await wait(()=>$("rural-items").children.length===0,"liberação de previews");
@@ -24,13 +28,17 @@ export async function checkMasterLab(){
  if(canvas.toDataURL("image/png")===initial)throw Error("Biblioteca não alterou o cenário");
  $("style").value="pictorial-rural";$("style").dispatchEvent(new Event("change"));await wait(()=>$("metrics").textContent.includes("Arte 02.2C: WebP + SVG"),"comparação C");
  if($("road-width").disabled)throw Error("Calibração C indisponível");
- $("style").value="pictorial-landscape";$("style").dispatchEvent(new Event("change"));await wait(()=>$("metrics").textContent.includes("Arte 02.2D: WebP"),"retorno D");
+ $("style").value="pictorial-landscape";$("style").dispatchEvent(new Event("change"));await wait(()=>$("metrics").textContent.includes("Arte 02.2D: WebP"),"comparação D");
+ if(canvas.toDataURL("image/png")===initial)throw Error("Refinamento E sem diferença visual");
+ $("style").value="pictorial-landscape-e";$("style").dispatchEvent(new Event("change"));await wait(()=>$("metrics").textContent.includes("Arte 02.2E: WebP"),"retorno E");
  document.querySelector('[data-move="down"]').click();const moved=canvas.toDataURL("image/png");if(moved===initial)throw Error("Movimento não alterou cena");
  $("reset").click();$("prepare-raster").click();
- await wait(()=>$("raster-status").textContent.startsWith("02.2D:")&&!$("prepare-raster").disabled,"preparação");
+ await wait(()=>$("raster-status").textContent.startsWith("02.2E:")&&!$("prepare-raster").disabled,"preparação");
  const preparation=$("raster-status").textContent;
  $("benchmark-walk").click();await wait(()=>$("benchmark-result").textContent.includes("Caminhada automática:"),"caminhada");
  const benchmark=$("benchmark-result").textContent;
- if(!benchmark.includes("pictorial-landscape")||benchmark.includes("(fallback")||!benchmark.includes("draw inicial preparado")||!benchmark.includes("Superfícies G2 retidas: 0.00 MiB"))throw Error("Benchmark incorreto: "+benchmark);
- return {preparation,benchmark,initial:initial.split(",")[1],moved:moved.split(",")[1]};
+ if(!benchmark.includes("pictorial-landscape-e")||benchmark.includes("(fallback")||!benchmark.includes("draw inicial preparado")||!benchmark.includes("Superfícies G2 retidas: 0.00 MiB"))throw Error("Benchmark incorreto: "+benchmark);
+ $("cold-h").checked=true;$("benchmark-walk").click();await wait(()=>$("benchmark-result").textContent.includes("Caminhada automática:")&&$("benchmark-result").textContent.includes("reconstrução fria incluída"),"caminhada fria");
+ const cold=$("benchmark-result").textContent;
+ return {preparation,benchmark,cold,initial:initial.split(",")[1],moved:moved.split(",")[1],dusk:dusk.split(",")[1],night:night.split(",")[1],dawn:dawn.split(",")[1]};
 }

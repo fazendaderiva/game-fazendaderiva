@@ -9,7 +9,7 @@ export function isolatedLayout(store){
  return trees.map(t=>({...t,x:t.footX-treeAnchors[t.id][0]*t.size,y:t.footY-treeAnchors[t.id][1]*t.size,w:t.size,h:t.size}));
 }
 function intersects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
-export function createPictorialArtV3(map,assets,density){
+export function createPictorialArtV3(map,assets,density,{actorShadow=1}={}){
  const base=createPictorialArtV2(map,assets,density),atlas=assets.variant("lopes-isolated-v3",density),materials=assets.variant("lopes-materials-v2",density),actors=assets.variant("lopes-pictorico",density),objects=assets.variant("lopes-objects-v2",density);
  const store=map.buildings.find(b=>b.id==="store"),trees=isolatedLayout(store),zone=base.zone;
  const active=(m,tile)=>m.id===map.id&&tile===T;
@@ -67,7 +67,7 @@ export function createPictorialArtV3(map,assets,density){
   drawOverlay:atlas?undefined:base.drawOverlay,
   drawActor(ctx,m,id,x,y,tile){
    if(!active(m,tile)||!actors||!inside(x/tile,y/tile)||!["ze","player"].includes(id))return base.drawActor(ctx,m,id,x,y,tile);
-   shadow(ctx,x+tile*.5,y+tile-2,tile*.27,tile*.11,.27);
+   shadow(ctx,x+tile*.5,y+tile-2,tile*.27,tile*.11,.27*actorShadow);
    sprite(ctx,actors,pictorialRegions[id],x+5,y-6,14,tile+6);return true;
   },
   actorLabelOffset(m,id,x,y,tile){return active(m,tile)&&actors&&inside(x/tile,y/tile)&&["ze","player"].includes(id)?6:base.actorLabelOffset(m,id,x,y,tile);},
