@@ -1,7 +1,7 @@
 # Lab Visual 02.3B.1 — Igreja Nossa Senhora da Guia, adro e cruzeiro
 
-**Estado:** cena-mestra pictórica v1 produzida e disponível para avaliação; integração navegável ainda não iniciada.  
-**Base:** main `8e76eb6`, merge #50; v0.8.3, save v13.  
+**Estado:** cena-mestra pictórica v2 ortogonal produzida; avaliação artística pendente. Integração navegável ainda não iniciada.  
+**Base:** main `2befbca`, merge #51; v0.8.3, save v13.  
 **Princípio:** fidelidade territorial, liberdade lúdica. Referência artística: Venda do Seu Zé, Lab 02.2D/E.
 
 ## 1. Escopo e referências
@@ -11,7 +11,7 @@ O autor solicitou separar igreja e quadra e forneceu seis imagens (quatro da igr
 | Referência | Preservar na arte |
 |---|---|
 | Igreja | Torre central alta e estreita, corpo principal de duas águas, coroamento pontudo facetado com cruz, aberturas altas em arco na torre, abertura escura cruciforme na fachada, pequenos pináculos, reboco claro e molduras ocre, entrada em arco recuada, escadaria larga, nave alongada e janelas laterais em arco, telhas cerâmicas envelhecidas |
-| Adro | Patamar e degraus de acesso, pavimentação clara próxima à igreja, integração com praça e terra, palmeiras e vegetação periférica, espaços de circulação e reunião |
+| Adro | Patamar e degraus de acesso, praça de concreto contínua em todos os quatro lados da igreja, palmeiras e vegetação restritas a canteiros e bordas, espaços livres de circulação e reunião |
 | Cruzeiro | Cruz de madeira azul, base branca, recinto de alvenaria branca com mureta e entrada. Pequena escada e demais símbolos da cruz podem ser simplificados, sem perder sua leitura |
 
 Fotografia festiva: fitas amarelas, rosas e azuis sobre o espaço lateral. Reservar pontos de fixação e área de circulação para variantes futuras; não pintar as fitas permanentemente no estado cotidiano. Não incluir fios, placas de interfaces, veículos ou pessoas das fotos.
@@ -24,7 +24,7 @@ Fonte: `js/lopes-content.js`, `js/community-art-plan.js`, `js/pictorial-regions.
 |---|---|---|
 | Igreja | building church, (54,25,8,5); POI (57,30) | preservar footprint e acesso ao sul; torre é extensão visual, não obstáculo adicional |
 | Cruzeiro | POI cross (49,27) | preservar posição; recinto experimental ao redor, entrada orientada à praça (leste como hipótese, validar) |
-| Praça comunitária | (48,24,16,15) | manter circulação e ligação com quadra |
+| Praça comunitária | (48,24,16,15) | representar concreto contínuo, incluindo passagem posterior e lateral da igreja; manter circulação e ligação com quadra |
 | Acesso comunitário | eixo (46,31)–(51,31) | preservar ligação com estrada norte–sul |
 | Quadra | building court (52,34,10,4); POI (56,38) | manter blockout até 02.3B.2 |
 | Venda | pintura (32,31,18,16) | preservar sem sobreposição |
@@ -45,9 +45,9 @@ A pintura do cruzeiro e a da igreja podem derivar de uma mesma composição art�
 
 ## 3. Contrato de produção artística
 
-- Cena-mestra única de igreja + praça + cruzeiro em vista superior inclinada de três quartos, com fachada voltada ao sul no jogo. Deve ser reconhecível pela silhueta e não parecer uma capela colonial genérica. Composição sem horizonte, céu ou perspectiva fotográfica; luz superior esquerda, paleta terrosa e vegetação coerentes com a venda.
+- Cena-mestra única de igreja + praça + cruzeiro em projeção ortográfica elevada, sem rotação no plano horizontal: norte para cima, sul para baixo, fachada voltada ao sul e horizontal na tela, nave recuando verticalmente para o norte. Proibida a implantação diagonal/isométrica em losango. O volume frontal continua visível, como na venda; não se trata de uma planta zenital pura. Deve ser reconhecível pela silhueta e não parecer uma capela colonial genérica. Composição sem horizonte, céu ou perspectiva fotográfica; luz superior esquerda, paleta terrosa e vegetação coerentes com a venda.
 - Igreja independente: sprite transparente, largura de referência do footprint 512 px (8×64), profundidade lógica 320 px (5×64). Altura visual da torre poderá exceder a caixa lógica, sem comprimir a nave ou ampliar os sólidos. Âncora no chão, alinhada ao acesso; dimensão final e extensão visual a validar com a cena-mestra. Escadas em camada navegável, sem pintar degraus inacessíveis fora do sólido.
-- Chão regional contínuo: praça/adro, terra, gramado e caminhos, sem igreja, cruz, mureta, palmeiras, NPCs ou sombras fixas desses objetos. Recortes no mesmo sistema de coordenadas, transições graduais e material base comum.
+- Chão regional contínuo: concreto claro predominante, cobrindo frente, laterais e fundo da igreja; terra e gramado somente fora da praça, com acessos contínuos. Sem ilha de terreiro, mato espontâneo na praça, igreja, cruz, mureta, palmeiras, NPCs ou sombras fixas desses objetos. Recortes no mesmo sistema de coordenadas, transições graduais e material base comum.
 - Cruzeiro: cruz e pedestal independentes; mureta segmentada com abertura, módulos/cantos e âncoras de profundidade. Degraus, se usados, devem ser compatíveis com a circulação.
 - Palmeiras, árvores, banco e detalhes: peças independentes, reutilizar atlas pictóricos aprovados quando adequado. Sem voltar à linguagem vetorial da C. Evitar repetir flores em todo o solo.
 - Usar WebP com alfa onde necessário, metadados de dimensão/âncora/footprint e origem. Preservar 64 px/tile como referência de autoria e compatibilidade 24/48/64. PNG apenas se necessário ao trabalho de edição; não incorporar fotos de terceiros.
@@ -73,17 +73,37 @@ Riscos: torre cortada pela câmera ou descarte indevido por footprint; escadas e
 
 | Gate | Critério |
 |---|---|
-| Arte | igreja reconhecível nas fotos e coerente com a venda; cruz azul e mureta branca com entrada; sem montagem fotográfica |
+| Arte | igreja reconhecível nas fotos e coerente com a venda; fachada horizontal, nave alinhada norte–sul; cruz azul e mureta branca com entrada; sem montagem fotográfica |
 | Território | igreja ao norte da quadra; cruz a oeste; âncoras, caminhos e portais existentes preservados |
-| Navegação | entrada da mureta acessível, paredes bloqueantes; circulação exterior livre; inspeção de oclusão de torre e cruz |
+| Navegação | entrada da mureta acessível, paredes bloqueantes; percurso contínuo ao redor dos quatro lados da igreja, inclusive atrás da nave; inspeção de oclusão de torre e cruz |
 | Continuidade | sem degrau cromático evidente entre pintura e base; sem sobreposição de fontes nem alteração dos pixels da pintura aprovada |
 | Técnica | CI, testes de registro/colisão/recortes e smoke em Chromium; alvo local 60 FPS e p95 até 2 ms como referência, não garantia; medir rota regional real separada |
 | Escopo | jogo normal, save v13, versão 0.8.3 e domínio preservados; quadra permanece blockout |
 
 02.3B.2: quadra coberta, relação com o adro, acessos e espaço de convivência/festas; aguardar referências arquitetônicas específicas do autor. Centro Social, campo e integração geral seguem as etapas C/D/E. A cena-mestra não implementa nem certifica os recursos navegáveis descritos acima.
 
-## 7. Entrega da cena-mestra v1
+## 7. Histórico — cena-mestra v1 (superada como referência de implantação)
 
 Arquivo: [igreja-scene-master.webp](../assets/concepts/igreja-scene-master.webp). Prévia de autoria: [igreja-scene-master.html](../preview/igreja-scene-master.html), acessível a partir do Lab 02.3A. Ilustração original gerada com assistência de IA a partir das seis referências fornecidas pelo autor e do estilo aprovado da venda; geração 1273e7ac-d5f9-4d4c-ae42-72157e067ab2. Fonte PNG 1512×1040, convertida para WebP qualidade 88, sem redimensionamento, 635276 bytes. SHA-256: ec501d474430dcc4dd6206517784ce6b11e9bfe725f94a96e55dc02d5034aca0. Licença geral do projeto permanece pendente. Nenhum pixel das fotos de referência foi reutilizado como textura.
 
 A ilustração é um estudo de composição, não projeção métrica do mundo: a proporção e o ângulo da nave, as posições das árvores, os degraus e o recinto do cruzeiro exigem ajuste de registro e recortes próprios antes da integração. A entrada aparece no canto sudeste do recinto; a orientação da abertura continua hipótese de adaptação, não fato geográfico confirmado. Palmeiras parcialmente sobrepostas à igreja precisarão ser separadas em sprites próprios. Não contém atores de escala; a proporção dos sprites será validada com o ator de 80 px. Mantém a quadra fora do recorte. A página de referência não usa Canvas, módulos de gameplay nem gerenciador de assets. O laboratório existente recebe somente um link, portanto não carrega a cena-mestra por sua rotina de execução. Nenhuma fonte regional, bloqueio ou porta nova foi registrada. Próximo gate: aceite da identidade arquitetônica e composição, seguido de produção de recursos independentes e integração navegável B.1.
+
+## 8. Revisão v2 — projeção ortogonal e praça concretada
+
+O autor aprovou a qualidade pictórica da v1, mas rejeitou a implantação diagonal para a câmera aérea fixa que acompanha o personagem e o aspecto de terreiro/vegetação espontânea. A v2 passa a ser a referência prioritária, ainda sujeita a aceite. A v1 permanece somente para comparação histórica.
+
+### Contrato corrigido
+
+- Projeção ortográfica elevada sem rotação do mapa: construções e muretas alinhadas aos eixos X/Y; linhas horizontais da fachada paralelas às da venda. Sem losangos isométricos, convergência de perspectiva ou câmera oblíqua lateral. A altura aparente da torre é volumetria, não alteração do footprint.
+- Praça de concreto em tom claro, com juntas discretas e sinais suaves de uso, sem aparência de abandono. A superfície deve contornar integralmente a igreja, não apenas o adro frontal. Palmeiras e canteiros organizados sem bloquear a passagem.
+- Cruzeiro a oeste, recinto branco com entrada para a praça, cruz azul independente. A abertura a leste é uma proposta lúdica, não orientação geográfica confirmada.
+- Preservar footprint (54,25,8,5), POI de acesso (57,30), cruzeiro (49,27), quadra (52,34,10,4) e caminhos originais. No plano lógico da praça existente, a faixa y24 fica ao norte da igreja, x48–53 a oeste e x62–63 a leste; reservar pelo menos uma faixa caminhável de tile inteiro ao redor do sólido. A faixa frontal y30–33 conecta o adro ao conjunto comunitário, descontados os bloqueios efetivos. Estas são propostas de teste de percurso, não garantia de navegação implementada.
+- Não confundir os limites da pintura com a borda da praça. Juntas e transições de alfa não devem introduzir uma faixa de terra ou gramado atrás da nave. Prever continuidade com a quadra em B.2, sem pintá-la nesta etapa.
+
+### Arte produzida
+
+[igreja-scene-master-v2.webp](../assets/concepts/igreja-scene-master-v2.webp): cena-mestra gerada com assistência de IA a partir das referências arquitetônicas e da correção do autor; geração `a9a421c7-9c59-49da-bd17-f5d0fefffc7c`. PNG 1512×1040 convertido para WebP qualidade 86, sem redimensionamento; 585360 bytes. SHA-256 `8b1c0e517cc29ac7b67997567cfb1d246fe1b5a9159c34ba226e2e0ae42916b1`. Nenhuma foto original incorporada ao repositório. Licença geral das artes ainda pendente.
+
+A cena mostra fachada frontal horizontal, telhado recuando ao norte, concreto envolvendo a implantação, cruzeiro com abertura à direita e vegetação majoritariamente periférica. A largura do caminho posterior e a escala relativa da torre ainda precisam ser verificadas no Canvas; a torre sobrepõe parte do piso posterior por projeção. O traçado ilustrado das estradas, proporções da praça e dimensões dos canteiros não são um registro métrico e não autorizam mudanças do mapa. A cena não inclui a quadra nem atores de escala.
+
+A página de referência passa a exibir v2 por padrão e oferece a v1 como comparação recolhível. Não se registram fontes pictóricas, sprites ou colisores nesta entrega. Próximo gate: aceite visual v2 e produção dos recursos independentes com a mesma projeção, registro do piso, rota de contorno da igreja, profundidade e entrada do cruzeiro. Sem alteração do renderer, gameplay, saves, resolução padrão ou cartografia.
