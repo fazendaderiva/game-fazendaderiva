@@ -2,8 +2,8 @@ import {createPictorialArtV3,isolatedLayout,isolatedRegions,treeAnchors} from ".
 import {landscapeMasks,textureBlocks,landscapeDetails,MATERIAL_SAMPLES} from "./landscape-field.js?v=0.8.3";
 const T=24;
 function intersects(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
-export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document.createElement("canvas"),prepareMasks=landscapeMasks,paintVerges=null,materialId="lopes-materials-v2",paintDetails=true,shadowStrength=1}={}){
- const base=createPictorialArtV3(map,assets,density),materials=assets.variant(materialId,density),objects=assets.variant("lopes-objects-v2",density),atlas=assets.variant("lopes-isolated-v3",density);
+export function createPictorialArtV4(map,assets,density,{makeCanvas=()=>document.createElement("canvas"),prepareMasks=landscapeMasks,paintVerges=null,materialId="lopes-materials-v2",paintDetails=true,shadowStrength=1,actorShadow=1}={}){
+ const base=createPictorialArtV3(map,assets,density,{actorShadow}),materials=assets.variant(materialId,density),objects=assets.variant("lopes-objects-v2",density),atlas=assets.variant("lopes-isolated-v3",density);
  const store=map.buildings.find(b=>b.id==="store"),entry=map.portals.find(p=>p.destination.area==="store"),trees=isolatedLayout(store);
  const active=(m,tile)=>m.id===map.id&&tile===T;
  let layer=null,mask=null,detailList=null;const shadows=new Map();

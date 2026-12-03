@@ -52,7 +52,7 @@ export function createLandscapeArt(map,assets,density,{cache,terrain,fences,shad
  const painter=createRuralPainter(assets,density,{atlasIds:["lopes-verges","lopes-verges-h"]});
  const plants=landscapePlants(terrain,fences,refined).map(p=>({...p,asset:ruralAsset(p.assetId)})),ground=plants.filter(p=>p.asset.layer==="ground"),depth=plants.filter(p=>p.asset.layer==="depth");
  let maskChunk=null,maskPlates=[];const skipMaskSample=refined?(chunk,x,y)=>{if(chunk!==maskChunk){maskChunk=chunk;maskPlates=regionPainter.active(map.id,chunk);}return hiddenMaskSample(maskPlates,x,y);}:null;
- const base=createMasterArt(map,assets,density,{cache,makeCanvas,calibration:calibrationOptions(2.15,shadowStrength,true),decorateGround(){},skipMaskSample});
+ const base=createMasterArt(map,assets,density,{cache,makeCanvas,calibration:calibrationOptions(2.15,shadowStrength,true),decorateGround(){},skipMaskSample,actorShadow:refined?shadowStrength:1});
  const validated=fences.placements.filter(p=>canPlaceRural(ruralAsset(p.assetId),{...p,x:p.x+.5,y:p.y+.5},{terrain,solidAt:fences.solidAt}));
  const segments=refined?fenceSegments(validated):validated.map(p=>({...p,sourceX:0,sourceW:128,drawX:p.x,drawW:2}));
  function shadow(ctx,x,y,w,h,a){ctx.save();ctx.fillStyle="rgba(49,40,24,"+a+")";ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();ctx.restore();}
