@@ -6,7 +6,7 @@ import {createNeighborsFarm} from "../js/neighbors-world.js?v=0.8.3";
 import {lopesPoints} from "../js/lopes-content.js";
 import {communityArtPlan,COMMUNITY_ZONE} from "../js/community-art-plan.js";
 import {B1_REGIONS,CHURCH_REGION,CROSS_REGION,VENDA_REGION,createPictorialRegionIndex,plateOpaque,hiddenMaskSample,intersection} from "../js/pictorial-regions.js";
-import {CHURCH_ATLAS,CHURCH_SPRITES,createChurchDomain,churchPaving,churchVisualBounds,createChurchArt,CHURCH_ROUTE,CROSS_ENTRY,CROSS_VISIT} from "../js/art-church-b1.js";
+import {CHURCH_ATLAS,CHURCH_SPRITES,createChurchDomain,churchPaving,churchPlatePaving,churchVisualTerrain,churchObjectBounds,churchVisualBounds,createChurchArt,CHURCH_ROUTE,CROSS_ENTRY,CROSS_VISIT} from "../js/art-church-b1.js";
 import {graphicAssets} from "../js/graphic-assets.js";
 import {REGION_BUDGET,regionBytes,chooseRegions,regionWindow} from "../js/regional-art-stream.js";
 import {createBinaryVergeCache} from "../js/landscape-binary.js";
@@ -30,11 +30,13 @@ test("B.1 preserva as âncoras e separa os três registros de pintura, sem sobre
  assert.equal(plateOpaque({x:52,y:25,w:2,h:2},CHURCH_REGION),false);
  assert.equal(hiddenMaskSample([CHURCH_REGION],56,27),false);
 });
-test("piso contorna igreja e não invade a pintura da venda ou quadra",()=>{
+test("piso segue a praça lógica; somente seis células de transição sobre a borda da venda, sem invadir a quadra",()=>{
  for(const p of CHURCH_ROUTE)assert.ok(churchPaving(p.x,p.y),JSON.stringify(p));
  for(let x=54;x<62;x++){assert.ok(churchPaving(x,24));assert.ok(churchPaving(x,30));}
  for(let y=25;y<30;y++){assert.ok(churchPaving(53,y));assert.ok(churchPaving(62,y));}
- for(let y=31;y<34;y++)for(let x=48;x<50;x++)assert.equal(churchPaving(x,y),false);
+ for(let y=31;y<34;y++)for(let x=48;x<50;x++){assert.equal(churchPaving(x,y),true);assert.equal(churchPlatePaving(x,y),false);}
+ let transitions=0;for(let y=0;y<map.height;y++)for(let x=0;x<map.width;x++)if(churchPaving(x,y)&&!churchPlatePaving(x,y))transitions++;
+ assert.equal(transitions,6);
  assert.equal(churchPaving(57,34),false);
 });
 test("recinto com abertura, pedestal e muretas compartilha colisão, sem bloquear a volta da igreja",()=>{
@@ -69,6 +71,15 @@ test("renderer desenha torre por extensão visual, escada no chão, e mantém qu
   art.drawBackdrop(c,map,{x:48,y:16,w:16,h:16},24);
   assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[2]===9*density));
   assert.equal(art.drawActor(c,map,"player",57*24,32*24,24),true);
+  assert.equal(art.drawPortal(c,map,{destination:{area:"chapel"}},24),true);
+  assert.equal(art.hideCommunityMarker(map,"SÃO JOÃO",false),true);
+  assert.equal(art.hideCommunityMarker(map,"SÃO JOÃO",true),false);
+  assert.equal(art.hideCommunityMarker(map,"FEIRA",false),false);
+  const transition={x:48,y:31,w:2,h:3};const start=log.length;
+  assert.ok(art.drawGroundChunk(c,map,terrain,transition,24)(48,32));
+  assert.equal(log.slice(start).filter(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[1]===8*density&&a[2]===6*density).length,6);
+  const sport={x:50,y:44,w:2,h:2};assert.equal(terrain(50,44),"sport");
+  assert.equal(art.drawGroundChunk(c,map,terrain,sport,24)(50,44),true);
   const chunk={x:48,y:16,w:16,h:16};assert.equal(typeof art.drawGroundChunk(c,map,terrain,chunk,24),"function");
   assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_REGION.id)));assert.ok(log.some(a=>a[0]===imgs.get(CROSS_REGION.id)));
  }
@@ -83,4 +94,19 @@ test("percurso B.1 reproduz a sessão real às 10h, cercas e portais, executando
   const p=findPath(s,(x,y)=>x===t.x&&y===t.y,blocked,z.w*z.h);assert.ok(p,"Sem rota real de "+s.x+","+s.y+" até "+JSON.stringify(t));
   for(const n of p){assert.ok(!blocked(n.x,n.y));assert.ok(!map.portals.some(q=>!q.actionOnly&&q.x===s.x&&q.y===s.y&&q.face===n.face));assert.equal(farm.move(s,n.face),true);assert.deepEqual([s.area,s.x,s.y],["lopes",n.x,n.y]);}
  }
+});
+
+test("B.1: juntas do recinto se encontram sem fechar a entrada",()=>{
+ const get=id=>churchObjectBounds(domain.objects.find(p=>p.id===id));
+ for(const row of ["norte","sul"]){
+  const a=get("cruz-"+row+"-1"),b=get("cruz-"+row+"-2");
+  assert.ok(Math.abs(a.x+a.w-b.x)<1e-8);assert.equal(a.x,48.36);assert.ok(Math.abs(b.x+b.w-51.64)<1e-8);
+ }
+ assert.ok(intersection(get("cruz-norte-1"),get("cruz-oeste-26")));
+ assert.ok(intersection(get("cruz-norte-2"),get("cruz-leste-26")));
+ assert.ok(intersection(get("cruz-sul-1"),get("cruz-oeste-28")));
+ assert.ok(get("cruz-leste-26").y+get("cruz-leste-26").h<=27);
+ assert.equal(domain.blocked(CROSS_ENTRY.x,CROSS_ENTRY.y),false);
+ assert.equal(churchVisualTerrain(terrain,50,44),"grass");
+ assert.equal(terrain(50,44),"sport");
 });

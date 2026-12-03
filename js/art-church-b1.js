@@ -3,6 +3,7 @@
 import {createLandscapeArt} from "./art-pictorial-landscape.js?v=0.8.3";
 import {CHURCH_REGION,CROSS_REGION,intersection} from "./pictorial-regions.js?v=0.8.3";
 import {pictorialRegions} from "./art-pictorial.js?v=0.8.3";
+import {communityGround} from "./lopes-content.js?v=0.8.3";
 export const CHURCH_ATLAS="igreja-b1-objects";
 export const CHURCH_SPRITES=Object.freeze(Object.fromEntries(Object.entries({
  church:[0,0,512,576],stairs:[0,576,512,128],cross:[512,0,128,192],pedestal:[512,192,64,64],
@@ -11,7 +12,25 @@ export const CHURCH_SPRITES=Object.freeze(Object.fromEntries(Object.entries({
 const rect=(x,y,w=1,h=1)=>({x,y,w,h});
 const within=(p,x,y)=>x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h;
 export function churchPaving(x,y){
- return x>=48&&x<64&&y>=24&&y<34&&(within(CHURCH_REGION,x,y)||within(CROSS_REGION,x,y));
+ // B.1 covers the northern part of the logical plaza; the court is still B.2.
+ return within(communityGround,x,y)&&y<34;
+}
+export function churchPlatePaving(x,y){
+ return churchPaving(x,y)&&(within(CHURCH_REGION,x,y)||within(CROSS_REGION,x,y));
+}
+// The sports field remains logically sport; this is only its temporary grass material.
+export const churchVisualTerrain=(terrain,x,y)=>terrain(x,y)==="sport"?"grass":terrain(x,y);
+export function churchObjectBounds(p){
+ if(p.sprite==="cross")return rect(p.x-.5,p.y+1-3.6,2,3.6);
+ if(p.sprite==="palm")return rect(p.x-.5,p.y+1-4,2,4);
+ // Align the horizontal caps with the centreline of the side walls.
+ if(p.sprite==="wall"){
+  const left=p.x===48?.36:0,right=p.x+p.w===52?.36:0;
+  return rect(p.x+left,p.y+.18,p.w-left-right,.75);
+ }
+ // Extend only the north/south joints, not the free entrance ends.
+ const top=p.y===26?.20:0,bottom=p.x===48&&p.y===28?.22:0;
+ return rect(p.x+.36,p.y-top,.28,1+top+bottom);
 }
 export const CHURCH_ROUTE=Object.freeze([[57,32],[53,27],[53,24],[58,24],[62,24],[62,27],[62,32],[57,32]].map(([x,y])=>Object.freeze({x,y})));
 export const CROSS_ENTRY=Object.freeze({x:51,y:28});
@@ -44,15 +63,31 @@ export function createChurchArt(map,assets,density,options){
  const base=createLandscapeArt(map,assets,density,{...options,sharedGround:true,paintUnderlay(ctx,m,chunk,tile){
   if(!active(m))return;
   // Opaque texture on authored paving cells while the regional source is absent.
-  for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)if(churchPaving(x,y))sprite(ctx,"paving",x*tile,y*tile,tile,tile);
+  for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++)if(churchPlatePaving(x,y))sprite(ctx,"paving",x*tile,y*tile,tile,tile);
  }});
- function objectBox(p){
-  if(p.sprite==="cross")return rect(p.x-.5,p.y+1-3.6,2,3.6);
-  if(p.sprite==="palm")return rect(p.x-.5,p.y+1-4,2,4);
-  if(p.sprite==="wall")return rect(p.x,p.y+.18,p.w,.75);
-  return rect(p.x+.36,p.y,.28,1);
- }
  return Object.freeze({...base,
+  drawGroundChunk(ctx,m,t,chunk,tile){
+   if(!active(m))return base.drawGroundChunk(ctx,m,t,chunk,tile);
+   const visual=(x,y)=>churchVisualTerrain(t,x,y);
+   const cover=base.drawGroundChunk(ctx,m,visual,chunk,tile);
+   if(!cover)return cover;
+   // Six plaza cells overlap the edge of the venda plate. Paint only this
+   // lab presentation layer after the plate; never edit its approved asset.
+   for(let y=chunk.y;y<chunk.y+chunk.h;y++)for(let x=chunk.x;x<chunk.x+chunk.w;x++){
+    if(!churchPaving(x,y))continue;
+    if(!churchPlatePaving(x,y))sprite(ctx,"paving",x*tile,y*tile,tile,tile);
+    // A restrained concrete edge, in world coordinates, not a chunk border.
+    ctx.fillStyle="rgba(95,72,48,.23)";
+    const edge=tile/32;
+    if(!churchPaving(x-1,y))ctx.fillRect(x*tile,y*tile,edge,tile);
+    if(!churchPaving(x+1,y))ctx.fillRect((x+1)*tile-edge,y*tile,edge,tile);
+    if(!churchPaving(x,y-1))ctx.fillRect(x*tile,y*tile,tile,edge);
+   }
+   return (x,y)=>churchPaving(x,y)||cover(x,y);
+  },
+  drawPortal(ctx,m,p,tile){return active(m)&&p.destination?.area==="chapel"?true:base.drawPortal(ctx,m,p,tile);},
+  // Inactive festival markings are a blockout aid, not part of the daily plaza.
+  hideCommunityMarker(m,label,eventActive){return active(m)&&label==="SÃO JOÃO"&&!eventActive;},
   drawBuilding(ctx,m,b,tile){if(active(m)&&b.id==="church")return true;return base.drawBuilding(ctx,m,b,tile);},
   drawBackdrop(ctx,m,chunk,tile){
    base.drawBackdrop(ctx,m,chunk,tile);if(!active(m))return;
@@ -70,7 +105,7 @@ export function createChurchArt(map,assets,density,options){
    const b=churchVisualBounds(church);
    if(intersection(b,visible))out.push({id:"church",y:(church.y+church.h)*tile,priority:0,draw:()=>sprite(ctx,"church",b.x*tile,b.y*tile,b.w*tile,b.h*tile)});
    for(const p of domain.objects){
-    const q=objectBox(p);if(!intersection(q,visible))continue;
+    const q=churchObjectBounds(p);if(!intersection(q,visible))continue;
     out.push({id:p.id,y:(p.y+.92)*tile,priority:0,draw:()=>{
      if(p.sprite==="cross"){sprite(ctx,"pedestal",p.x*tile,(p.y+.08)*tile,tile,.92*tile);sprite(ctx,"cross",q.x*tile,q.y*tile,2*tile,3.05*tile);}
      else sprite(ctx,p.sprite,q.x*tile,q.y*tile,q.w*tile,q.h*tile);
