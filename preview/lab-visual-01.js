@@ -60,7 +60,7 @@ async function setStyle(){
  if(token!==loadToken)return false;
  loaded=ready.has("venda-lab");groundLoaded=ready.has("lopes-solo");pictorialLoaded=ready.has("lopes-pictorico");materialLoaded=ready.has("lopes-materials-v2");objectsLoaded=ready.has("lopes-objects-v2");isolatedLoaded=ready.has("lopes-isolated-v3");vergesLoaded=ready.has("lopes-verges");hLoaded=ready.has("lopes-materials-h")&&ready.has("lopes-verges-h");masterLoaded=ready.has("lopes-materials-master");
  loadingStyle=false;$("prepare-raster").disabled=false;benchmarkButtons(false);
- loadStatus="Arte "+(isCalibrated()?"02.2B":isMaster()?"02.2A":selected)+": "+(fallbackActive()?"fallback":"WebP")+" · "+ready.size+" imagens carregadas na sessão · "+(needsBinary(selected)?(binaryLoaded?"binário G carregado":"binário fallback")+" · ":"")+(performance.now()-t).toFixed(1)+" ms de carga do estilo (inclui rede/decodificação/cache)";
+ loadStatus="Arte "+(isCalibrated()?"02.2B":isMaster()?"02.2A":selected)+": "+(fallbackActive()?"fallback":isMaster()||style.startsWith("pictorial")?"WebP":ids.length?"PNG":"sem imagens")+" · "+ready.size+" imagens carregadas na sessão · "+(needsBinary(selected)?(binaryLoaded?"binário G carregado":"binário fallback")+" · ":"")+(performance.now()-t).toFixed(1)+" ms de carga do estilo (inclui rede/decodificação/cache)";
  applyStyle();return !fallbackActive();
 }
 function notice(t){$("status").textContent=t;}
@@ -78,7 +78,7 @@ function frameChanged(){
  renderer.setCameraFrame($("fixed-frame").checked?calibrationFrame(store):null);render();
 }
 $("fixed-frame").onchange=frameChanged;
-for(const id of ["show-grid","show-blocked","show-anchors"])$(id).onchange=()=>{stopBenchmark("Medição cancelada por mudança de diagnóstico.");render();};
+for(const id of ["show-grid","show-blocked","show-anchors"])$(id).onchange=()=>{cancelPreparation();stopBenchmark("Medição cancelada por mudança de diagnóstico.");render();};
 function calibrationChanged(){
  cancelPreparation();stopBenchmark("Medição cancelada por calibração.");
  calibration=calibrationOptions(Number($("road-width").value),Number($("shadow-strength").value),$("grass-tone").checked);

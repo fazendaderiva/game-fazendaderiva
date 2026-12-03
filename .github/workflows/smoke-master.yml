@@ -3,6 +3,11 @@ on:
   pull_request:
     paths:
       - 'js/art-pictorial-master.js'
+      - 'js/art-contract.js'
+      - 'js/art-calibration.js'
+      - 'js/camera.js'
+      - 'preview/lab-asset-plan.js'
+      - 'preview/lab-calibration-overlay.js'
       - 'js/renderer.js'
       - 'js/art-pictorial-v4.js'
       - 'js/graphic-assets.js'
@@ -27,6 +32,6 @@ jobs:
       - run: node scripts/bake-terrain-raster.mjs --master-smoke
       - uses: actions/upload-artifact@v4
         with:
-          name: lab-022a-canvas
+          name: lab-022b-canvas
           path: artifacts/lab-master/
           if-no-files-found: error
