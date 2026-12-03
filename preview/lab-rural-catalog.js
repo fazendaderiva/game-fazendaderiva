@@ -4,7 +4,7 @@ export function installRuralCatalog({assets,onLoaded=()=>{},document:doc=documen
  for(const [id,label] of Object.entries(RURAL_FAMILIES)){const o=doc.createElement("option");o.value=id;o.textContent=label;filter.append(o);}
  let token=0;
  async function render(){
-  const current=++token;if(!panel.open)return;
+  const current=++token;if(!panel.open){container.replaceChildren();return;}
   const family=filter.value,items=RURAL_ASSETS.filter(a=>family==="all"||a.family===family),ids=[...new Set(items.map(a=>a.atlas))];
   status.textContent="Carregando "+items.length+" recursos…";
   const settled=await Promise.allSettled(ids.map(id=>assets.load(id).then(()=>onLoaded(id))));

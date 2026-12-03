@@ -12,7 +12,7 @@ if(![24,48,64].includes(density))throw Error("Densidade inválida");
 const chrome=process.env.CHROME_BIN??["/usr/bin/google-chrome","/usr/bin/chromium","/usr/bin/chromium-browser"].find(existsSync);
 if(!chrome)throw Error("Defina CHROME_BIN com o executável Chromium/Chrome");
 const profile=await mkdtemp(resolve(tmpdir(),"deriva-bake-"));
-const mime={".js":"text/javascript",".webp":"image/webp",".png":"image/png",".bin":"application/octet-stream",".html":"text/html; charset=utf-8",".css":"text/css"};
+const mime={".js":"text/javascript",".webp":"image/webp",".png":"image/png",".bin":"application/octet-stream",".html":"text/html; charset=utf-8",".css":"text/css",".svg":"image/svg+xml"};
 const server=createServer(async(req,res)=>{
  try{
   const path=new URL(req.url,"http://localhost").pathname;
@@ -72,7 +72,7 @@ try{
   ws.addEventListener("close",()=>{clearTimeout(timer);reject(Error("CDP desconectado\n"+stderr));},{once:true});
   ws.send(JSON.stringify({id:1,method:"Runtime.evaluate",params:{expression:masterSmoke?"import("+JSON.stringify(url+"/preview/master-smoke.js")+").then(m=>m.checkMasterLab())":"import("+JSON.stringify(url+"/preview/bake-terrain.js?v=0.8.3")+").then(m=>m.bakeTerrain("+density+"))",awaitPromise:true,returnByValue:true}}));
  });
- if(masterSmoke){const target=resolve(root,"artifacts/lab-master");await mkdir(target,{recursive:true});await writeFile(resolve(target,"venda-inicial.png"),Buffer.from(result.initial,"base64"));await writeFile(resolve(target,"venda-movimento.png"),Buffer.from(result.moved,"base64"));await writeFile(resolve(target,"diagnostico.txt"),result.preparation+"\n"+result.benchmark+"\n");console.log(result.preparation);console.log(result.benchmark);console.log("Smoke 02.2B aprovado");}else{
+ if(masterSmoke){const target=resolve(root,"artifacts/lab-master");await mkdir(target,{recursive:true});await writeFile(resolve(target,"venda-inicial.png"),Buffer.from(result.initial,"base64"));await writeFile(resolve(target,"venda-movimento.png"),Buffer.from(result.moved,"base64"));await writeFile(resolve(target,"diagnostico.txt"),result.preparation+"\n"+result.benchmark+"\n");console.log(result.preparation);console.log(result.benchmark);console.log("Smoke 02.2C aprovado");}else{
  const target=resolve(root,"assets/terrain/baked");await mkdir(target,{recursive:true});
  let bytes=0;for(const f of result.files){if(!/^\d+-\d+-\d+\.webp$/.test(f.file))throw Error("Arquivo inválido");const data=Buffer.from(f.data,"base64");bytes+=data.length;await writeFile(resolve(target,f.file),data);}
  await writeFile(resolve(target,"manifest-"+density+".json"),JSON.stringify(result.manifest,null,2)+"\n");
