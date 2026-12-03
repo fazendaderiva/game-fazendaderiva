@@ -39,8 +39,9 @@ export function createPictorialRegionIndex(regions=PICTORIAL_REGIONS,{chunkSize=
 export function hiddenMaskSample(regions,x,y){
  return regions.some(p=>{const f=p.feather+.5;return x>=p.x+f&&y>=p.y+f&&x<=p.x+p.w-f&&y<=p.y+p.h-f;});
 }
-export function createRegionPainter(index,assets,density){
- const images=new Map(index.regions.map(p=>[p.id,assets.variant(p.id,density)]));
- function active(area,chunk){return index.query(area,chunk).filter(p=>images.get(p.id));}
- return Object.freeze({active,draw(ctx,chunk,tile,plates){for(const p of plates){const slice=plateSlice(chunk,density,tile,p);if(slice)ctx.drawImage(images.get(p.id),...slice);}}});
+export function createRegionPainter(index,assets,density,{live=false}={}){
+ const images=live?null:new Map(index.regions.map(p=>[p.id,assets.variant(p.id,density)]));
+ const image=id=>live?assets.variant(id,density):images.get(id);
+ function active(area,chunk){return index.query(area,chunk).filter(p=>image(p.id));}
+ return Object.freeze({active,draw(ctx,chunk,tile,plates){for(const p of plates){const slice=plateSlice(chunk,density,tile,p);const img=image(p.id);if(slice&&img)ctx.drawImage(img,...slice);}}});
 }

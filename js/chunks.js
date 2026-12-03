@@ -19,6 +19,7 @@ export function createChunkCache(max=48){
     get(key,build){if(entries.has(key)){const value=entries.get(key);entries.delete(key);entries.set(key,value);hits++;return value;}
       misses++;const value=build();entries.set(key,value);if(entries.size>max)entries.delete(entries.keys().next().value);return value;},
     clear(){entries.clear();},
+    has:key=>entries.has(key),delete:key=>entries.delete(key),
     stats:()=>({size:entries.size,max,hits,misses})
   };
 }

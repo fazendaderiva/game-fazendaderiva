@@ -38,5 +38,6 @@ export function createAssetManager({catalog=graphicAssets,makeImage=()=>new Imag
   const ctx=c.getContext("2d");ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0,c.width,c.height);
   variants.set(key,c);return c;
  }
- return {load,variant,stats(){return {loaded:images.size,variants:variants.size,decodedBytes:[...images.values()].reduce((n,i)=>n+i.naturalWidth*i.naturalHeight*4,0)+[...variants.values()].reduce((n,c)=>n+c.width*c.height*4,0)};}};
+ function release(id){const removed=images.delete(id);for(const key of [...variants.keys()])if(key.startsWith(id+":")){variants.delete(key);}return removed;}
+ return {load,variant,release,has:id=>images.has(id),stats(){return {loaded:images.size,variants:variants.size,decodedBytes:[...images.values()].reduce((n,i)=>n+i.naturalWidth*i.naturalHeight*4,0)+[...variants.values()].reduce((n,c)=>n+c.width*c.height*4,0)};}};
 }
