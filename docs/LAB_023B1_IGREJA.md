@@ -1,6 +1,6 @@
 # Lab Visual 02.3B.1 — Igreja Nossa Senhora da Guia, adro e cruzeiro
 
-**Estado:** especificação técnica e artística, produção ainda não iniciada.  
+**Estado:** cena-mestra pictórica v1 produzida e disponível para avaliação; integração navegável ainda não iniciada.  
 **Base:** main `8e76eb6`, merge #50; v0.8.3, save v13.  
 **Princípio:** fidelidade territorial, liberdade lúdica. Referência artística: Venda do Seu Zé, Lab 02.2D/E.
 
@@ -80,4 +80,10 @@ Riscos: torre cortada pela câmera ou descarte indevido por footprint; escadas e
 | Técnica | CI, testes de registro/colisão/recortes e smoke em Chromium; alvo local 60 FPS e p95 até 2 ms como referência, não garantia; medir rota regional real separada |
 | Escopo | jogo normal, save v13, versão 0.8.3 e domínio preservados; quadra permanece blockout |
 
-02.3B.2: quadra coberta, relação com o adro, acessos e espaço de convivência/festas; aguardar referências arquitetônicas específicas do autor. Centro Social, campo e integração geral seguem as etapas C/D/E. O presente documento não implementa nem certifica qualquer desses recursos.
+02.3B.2: quadra coberta, relação com o adro, acessos e espaço de convivência/festas; aguardar referências arquitetônicas específicas do autor. Centro Social, campo e integração geral seguem as etapas C/D/E. A cena-mestra não implementa nem certifica os recursos navegáveis descritos acima.
+
+## 7. Entrega da cena-mestra v1
+
+Arquivo: [igreja-scene-master.webp](../assets/concepts/igreja-scene-master.webp). Prévia de autoria: [igreja-scene-master.html](../preview/igreja-scene-master.html), acessível a partir do Lab 02.3A. Ilustração original gerada com assistência de IA a partir das seis referências fornecidas pelo autor e do estilo aprovado da venda; geração 1273e7ac-d5f9-4d4c-ae42-72157e067ab2. Fonte PNG 1512×1040, convertida para WebP qualidade 88, sem redimensionamento, 635276 bytes. SHA-256: ec501d474430dcc4dd6206517784ce6b11e9bfe725f94a96e55dc02d5034aca0. Licença geral do projeto permanece pendente. Nenhum pixel das fotos de referência foi reutilizado como textura.
+
+A ilustração é um estudo de composição, não projeção métrica do mundo: a proporção e o ângulo da nave, as posições das árvores, os degraus e o recinto do cruzeiro exigem ajuste de registro e recortes próprios antes da integração. A entrada aparece no canto sudeste do recinto; a orientação da abertura continua hipótese de adaptação, não fato geográfico confirmado. Palmeiras parcialmente sobrepostas à igreja precisarão ser separadas em sprites próprios. Não contém atores de escala; a proporção dos sprites será validada com o ator de 80 px. Mantém a quadra fora do recorte. A página de referência não usa Canvas, módulos de gameplay nem gerenciador de assets. O laboratório existente recebe somente um link, portanto não carrega a cena-mestra por sua rotina de execução. Nenhuma fonte regional, bloqueio ou porta nova foi registrada. Próximo gate: aceite da identidade arquitetônica e composição, seguido de produção de recursos independentes e integração navegável B.1.
