@@ -54,7 +54,17 @@ test("gerenciador libera fonte e variantes, pintor vivo não mantém referência
 test("invalidação afeta apenas chunks da pintura e prefetch evita o conjunto visível",()=>{
  const keys=affectedChunks(VENDA_REGION,map);assert.deepEqual(keys,["2,1","3,1","2,2","3,2"]);
  const cache=createChunkCache(8);for(const key of [...keys,"4,2"])cache.get(key,()=>({key}));for(const k of keys)cache.delete(k);assert.ok(cache.has("4,2"));assert.equal(cache.stats().size,1);
- const view=regionWindow(map,start).view,visible=new Set(visibleChunks(map,view,24).map(c=>c.key)),next=nextPrefetchChunk(map,start,{x:52,y:40},k=>visible.has(k),8);
- assert.ok(next&&!visible.has(next.key));assert.equal(nextPrefetchChunk(map,start,{x:52,y:40},()=>false,visible.size),null);
+ const view=regionWindow(map,start).view,visible=new Set(visibleChunks(map,view,24).map(c=>c.key)),next=nextPrefetchChunk(map,start,{x:60,y:40},k=>visible.has(k),8);
+ assert.ok(next&&!visible.has(next.key));assert.equal(nextPrefetchChunk(map,start,{x:60,y:40},()=>false,visible.size),null);
  assert.ok(needsBinary("pictorial-community"));assert.ok(!styleAssets("pictorial-community").includes(VENDA_REGION.id));
+});
+
+test("duas fontes disputando o orçamento não são mantidas simultaneamente; janela mais recente vence",async()=>{
+ const first=VENDA_REGION,second={...first,id:"church-synthetic",x:50},idx=createPictorialRegionIndex([first,second]),a=fakeAssets(),budget=regionBytes(first,64);
+ const s=createRegionStream({index:idx,assets:a,budget}),near={x:35,y:33,w:5,h:5},away={x:60,y:33,w:5,h:5};
+ s.update("lopes",near);await tick();assert.deepEqual(a.requests,[first.id]);
+ s.update("lopes",away);await tick();assert.equal(a.requests.length,1);
+ a.pending.get(first.id).resolve();await tick();assert.equal(a.has(first.id),false);assert.deepEqual(a.requests,[first.id,second.id]);
+ a.pending.get(second.id).resolve();await tick();assert.deepEqual(s.stats().resident,[second.id]);assert.equal(s.stats().bytes,budget);assert.ok(s.stats().peak<=budget);
+ s.update("lopes",near);assert.equal(a.has(second.id),false);await tick();a.pending.get(first.id).resolve();await tick();assert.deepEqual(s.stats().resident,[first.id]);assert.ok(s.stats().peak<=budget);
 });
