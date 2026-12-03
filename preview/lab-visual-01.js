@@ -19,47 +19,85 @@ import {loadBinaryLandscape,createBinaryVergeCache} from "../js/landscape-binary
 import {createTerrainRasterStore,createRasterArt,routeChunks,loadOfflineRaster} from "../js/terrain-raster.js?v=0.8.3";
 import {planBenchmarkRoute} from "../js/lab-benchmark-route.js?v=0.8.3";
 import {CHUNK_SIZE} from "../js/chunks.js?v=0.8.3";
+import {ART_CONTRACT,calibrationOptions,calibrationFrame} from "../js/art-contract.js?v=0.8.3";
+import {styleAssets,needsBinary} from "./lab-asset-plan.js?v=0.8.3";
+import {drawCalibrationOverlay} from "./lab-calibration-overlay.js?v=0.8.3";
 const $=id=>document.getElementById(id),canvas=$("world"),farm=createNeighborsFarm(),map=farm.map("lopes"),art=createVendaArt(map);
 const entry=map.portals.find(p=>p.destination.area==="store"),s=farm.fresh();
 const start={area:"lopes",x:entry.x,y:entry.y+1,face:"up"};
 Object.assign(s,start);s.clock=farm.clockFor(s,600);
 const assets=createAssetManager(),vergeCache=createVergeCache(bakedLandscape),rasters=createTerrainRasterStore();let binaryCache=createBinaryVergeCache(null),binaryLoaded=false,preparing=false,prepToken=0;
-let density=64,loaded=false,groundLoaded=false,pictorialLoaded=false,materialLoaded=false,objectsLoaded=false,isolatedLoaded=false,vergesLoaded=false,loadStatus="Carregando imagens",style="pictorial-master",bench=null,hLoaded=false,hPrepared=false,masterLoaded=false;
+let density=64,loaded=false,groundLoaded=false,pictorialLoaded=false,materialLoaded=false,objectsLoaded=false,isolatedLoaded=false,vergesLoaded=false,loadStatus="Carregando imagens",style="pictorial-calibrated",bench=null,hLoaded=false,hPrepared=false,masterLoaded=false;
 const prefersReducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches??false;
 const renderer=createRenderer({canvas,farm,reducedMotion:prefersReducedMotion,art,graphicTile:density,profileChunks:true});
-let dusk=false,route=[],timer=null;
+let dusk=false,route=[],timer=null,loadingStyle=false,loadToken=0,binaryPromise=null;
+const ready=new Set();let calibration=calibrationOptions();
+const store=map.buildings.find(b=>b.id==="store");
+const styleLabel=()=>isCalibrated()?"02.2B":isMaster()?"02.2A":"H";
 const within=(x,y)=>x>=art.zone.x&&y>=art.zone.y&&x<art.zone.x+art.zone.w&&y<art.zone.y+art.zone.h;
 const blocked=(x,y)=>!within(x,y)||farm.blocked(s,x,y);
 const mib=n=>(n/1048576).toFixed(2)+" MiB";
-function render(){renderer.draw(s,null,performance.now());const p=renderer.rasterStats(),c=renderer.cacheStats();$("metrics").textContent=p.width+" × "+p.height+" pixels · cache "+c.size+"/"+c.max+" (até "+mib(p.cacheBytesUpper)+" usados; teto "+mib(p.maxChunks*p.chunkBytes)+") · viewport "+mib(p.screenBytes)+" · assets "+mib(assets.stats().decodedBytes)+(style==="pictorial-v5"?" · máscaras "+vergeCache.stats().size+"/"+vergeCache.stats().limit+" ("+mib(vergeCache.stats().bytes)+")":"")+(isG()?" · máscaras G "+binaryCache.stats().size+"/"+binaryCache.stats().limit+" ("+mib(binaryCache.stats().bytes)+")":"")+(style==="pictorial-g2"?" · solo pronto "+rasters.stats().size+" ("+mib(rasters.stats().bytes)+"), "+rasters.stats().offline+" offline":"")+(isH()?" · "+(isMaster()?"02.2A":"H")+": cache único de chunks; sem segunda superfície retida":"")+" · "+loadStatus;}
+function render(){renderer.draw(s,null,performance.now());drawCalibrationOverlay(canvas,renderer,farm,s,map,art.zone,{grid:$("show-grid").checked,blocked:$("show-blocked").checked,anchors:$("show-anchors").checked});const p=renderer.rasterStats(),c=renderer.cacheStats();$("metrics").textContent=p.width+" × "+p.height+" pixels · cache "+c.size+"/"+c.max+" (até "+mib(p.cacheBytesUpper)+" usados; teto "+mib(p.maxChunks*p.chunkBytes)+") · viewport "+mib(p.screenBytes)+" · assets "+mib(assets.stats().decodedBytes)+(style==="pictorial-v5"?" · máscaras "+vergeCache.stats().size+"/"+vergeCache.stats().limit+" ("+mib(vergeCache.stats().bytes)+")":"")+(isG()?" · máscaras G "+binaryCache.stats().size+"/"+binaryCache.stats().limit+" ("+mib(binaryCache.stats().bytes)+")":"")+(style==="pictorial-g2"?" · solo pronto "+rasters.stats().size+" ("+mib(rasters.stats().bytes)+"), "+rasters.stats().offline+" offline":"")+(isH()?" · "+styleLabel()+": cache único de chunks; sem segunda superfície retida":"")+" · "+loadStatus;}
 function benchmarkButtons(disabled){$("benchmark").disabled=disabled;$("benchmark-walk").disabled=disabled;}
 function stopBenchmark(reason){if(!bench)return;cancelAnimationFrame(bench.raf);bench=null;benchmarkButtons(false);$("benchmark-result").textContent=reason;render();}
-const isMaster=()=>style==="pictorial-master";
+const isCalibrated=()=>style==="pictorial-calibrated";
+const isMaster=()=>style==="pictorial-master"||isCalibrated();
 const isH=()=>style==="pictorial-h"||isMaster();
 const isG=()=>style==="pictorial-g1"||style==="pictorial-g2"||isH();
 function gArt(){return createPictorialArtV5(map,assets,density,{cache:binaryCache});}
-function setStyle(){hPrepared=false;if(isH())rasters.clear();renderer.setArt(isMaster()?createMasterArt(map,assets,density,{cache:binaryCache}):isH()?createPictorialArtH(map,assets,density,{cache:binaryCache}):style==="pictorial-g2"?createRasterArt(gArt(),map,density,rasters):style==="pictorial-g1"?gArt():style==="base"?null:style==="pictorial-v5"?createPictorialArtV5(map,assets,density,{cache:vergeCache}):style==="pictorial-v4"?createPictorialArtV4(map,assets,density):style==="pictorial-v3"?createPictorialArtV3(map,assets,density):style==="pictorial-v2"?createPictorialArtV2(map,assets,density):style==="pictorial"?createPictorialArt(map,assets,density):style==="ground"?createGroundArt(map,assets,density):style==="asset"?createAssetVendaArt(map,assets,density):art);render();}
-const loadStart=performance.now();Promise.allSettled([assets.load("venda-lab"),assets.load("lopes-solo"),assets.load("lopes-pictorico"),assets.load("lopes-materials-v2"),assets.load("lopes-objects-v2"),assets.load("lopes-isolated-v3"),assets.load("lopes-verges"),loadBinaryLandscape(),assets.load("lopes-materials-h"),assets.load("lopes-verges-h"),assets.load("lopes-materials-master")]).then(([building,ground,pictorial,materials,objects,isolated,verges,binary,hMaterials,hVerges,masterMaterial])=>{stopBenchmark("Medição cancelada: carregamento concluído.");loaded=building.status==="fulfilled";groundLoaded=ground.status==="fulfilled";pictorialLoaded=pictorial.status==="fulfilled";materialLoaded=materials.status==="fulfilled";objectsLoaded=objects.status==="fulfilled";isolatedLoaded=isolated.status==="fulfilled";vergesLoaded=verges.status==="fulfilled";binaryLoaded=binary.status==="fulfilled";binaryCache=createBinaryVergeCache(binaryLoaded?binary.value:null);hLoaded=hMaterials.status==="fulfilled"&&hVerges.status==="fulfilled";masterLoaded=masterMaterial.status==="fulfilled";loadStatus="Arte 02.2A: "+(masterLoaded?"WebP":"fallback")+" · Arte H: "+(hLoaded?"WebP":"fallback")+" · Binário G: "+(binaryLoaded?"carregado (456.300 bytes)":"fallback")+" · Bordas: "+(vergesLoaded?"WebP":"fallback")+" · Isolados: "+(isolatedLoaded?"WebP":"fallback")+" · Materiais: "+(materialLoaded?"WebP":"fallback")+" · objetos: "+(objectsLoaded?"WebP":"fallback")+" · arte pictórica: "+(pictorialLoaded?"WebP":"fallback")+" · "+"Venda: "+(loaded?"PNG":"fallback")+" · solo: "+(groundLoaded?"atlas":"fallback")+" · "+(performance.now()-loadStart).toFixed(1)+" ms de carga (inclui rede/decodificação/cache)";setStyle();});
+function applyStyle(){hPrepared=false;if(isH())rasters.clear();renderer.setArt(isMaster()?createMasterArt(map,assets,density,{cache:binaryCache,calibration:isCalibrated()?calibration:null}):isH()?createPictorialArtH(map,assets,density,{cache:binaryCache}):style==="pictorial-g2"?createRasterArt(gArt(),map,density,rasters):style==="pictorial-g1"?gArt():style==="base"?null:style==="pictorial-v5"?createPictorialArtV5(map,assets,density,{cache:vergeCache}):style==="pictorial-v4"?createPictorialArtV4(map,assets,density):style==="pictorial-v3"?createPictorialArtV3(map,assets,density):style==="pictorial-v2"?createPictorialArtV2(map,assets,density):style==="pictorial"?createPictorialArt(map,assets,density):style==="ground"?createGroundArt(map,assets,density):style==="asset"?createAssetVendaArt(map,assets,density):art);render();}
+async function setStyle(){
+ const token=++loadToken,selected=style,t=performance.now();loadingStyle=true;hPrepared=false;
+ $("prepare-raster").disabled=true;benchmarkButtons(true);
+ loadStatus="Carregando recursos de "+selected;renderer.setArt(art);render();
+ const ids=styleAssets(selected);
+ const jobs=ids.map(id=>assets.load(id).then(()=>ready.add(id)));
+ if(needsBinary(selected)&&!binaryLoaded){
+  if(!binaryPromise)binaryPromise=loadBinaryLandscape().then(bytes=>{binaryCache=createBinaryVergeCache(bytes);binaryLoaded=true;}).finally(()=>{binaryPromise=null;});
+  jobs.push(binaryPromise);
+ }
+ await Promise.allSettled(jobs);
+ if(token!==loadToken)return false;
+ loaded=ready.has("venda-lab");groundLoaded=ready.has("lopes-solo");pictorialLoaded=ready.has("lopes-pictorico");materialLoaded=ready.has("lopes-materials-v2");objectsLoaded=ready.has("lopes-objects-v2");isolatedLoaded=ready.has("lopes-isolated-v3");vergesLoaded=ready.has("lopes-verges");hLoaded=ready.has("lopes-materials-h")&&ready.has("lopes-verges-h");masterLoaded=ready.has("lopes-materials-master");
+ loadingStyle=false;$("prepare-raster").disabled=false;benchmarkButtons(false);
+ loadStatus="Arte "+(isCalibrated()?"02.2B":isMaster()?"02.2A":selected)+": "+(fallbackActive()?"fallback":"WebP")+" · "+ready.size+" imagens carregadas na sessão · "+(needsBinary(selected)?(binaryLoaded?"binário G carregado":"binário fallback")+" · ":"")+(performance.now()-t).toFixed(1)+" ms de carga do estilo (inclui rede/decodificação/cache)";
+ applyStyle();return !fallbackActive();
+}
 function notice(t){$("status").textContent=t;}
 function cancel(){if(timer!==null)clearInterval(timer);timer=null;route=[];}
-function move(face){if(preparing)return false;stopBenchmark("Medição cancelada por movimento.");const d=directions.find(p=>p[0]===face);if(!d)return false;s.face=face;const x=s.x+d[1],y=s.y+d[2];if(blocked(x,y)){render();return false;}if(map.portals.some(p=>!p.actionOnly&&p.x===s.x&&p.y===s.y&&p.face===face)){render();return false;}const ok=farm.move(s,face);render();return ok;}
+function move(face){if(preparing||loadingStyle)return false;stopBenchmark("Medição cancelada por movimento.");const d=directions.find(p=>p[0]===face);if(!d)return false;s.face=face;const x=s.x+d[1],y=s.y+d[2];if(blocked(x,y)){render();return false;}if(map.portals.some(p=>!p.actionOnly&&p.x===s.x&&p.y===s.y&&p.face===face)){render();return false;}const ok=farm.move(s,face);render();return ok;}
 function cancelPreparation(){if(preparing){prepToken++;preparing=false;$("prepare-raster").disabled=false;benchmarkButtons(false);$("raster-status").textContent="Preparação interrompida.";}}
-function toggleArt(){cancelPreparation();stopBenchmark("Medição cancelada por mudança de estilo.");const styles=["base","procedural","asset","ground","pictorial","pictorial-v2","pictorial-v3","pictorial-v4","pictorial-v5","pictorial-g1","pictorial-g2","pictorial-h","pictorial-master"];style=styles[(styles.indexOf(style)+1)%styles.length];$("style").value=style;setStyle();}
+function toggleArt(){cancelPreparation();stopBenchmark("Medição cancelada por mudança de estilo.");const styles=["base","procedural","asset","ground","pictorial","pictorial-v2","pictorial-v3","pictorial-v4","pictorial-v5","pictorial-g1","pictorial-g2","pictorial-h","pictorial-master","pictorial-calibrated"];style=styles[(styles.indexOf(style)+1)%styles.length];$("style").value=style;setStyle();}
 $("style").onchange=()=>{cancelPreparation();stopBenchmark("Medição cancelada por mudança de estilo.");style=$("style").value;setStyle();};
 $("density").onchange=()=>{cancelPreparation();rasters.clear();$("raster-status").textContent="Resolução alterada; prepare G2 novamente.";stopBenchmark("Medição cancelada por mudança de resolução.");density=Number($("density").value);renderer.setGraphicTile(density);setStyle();};
 function toggleLight(){cancelPreparation();stopBenchmark("Medição cancelada por mudança de luz.");dusk=!dusk;s.clock.minute=dusk?1080:600;$("light").textContent=dusk?"Entardecer · 18:00":"Luz do dia · 10:00";$("light").setAttribute("aria-pressed",String(dusk));render();}
 async function fullscreen(){cancelPreparation();stopBenchmark("Medição cancelada por mudança de tela.");try{if(document.fullscreenElement)await document.exitFullscreen();else await $("lab").requestFullscreen();}catch{notice("Tela cheia indisponível.");}}
-const controls=createControls({move:face=>{cancel();move(face);},act:()=>notice("Prévia visual: interações e comércio desativados."),selectTool:()=>{},locked:()=>document.hidden||preparing,onFullscreen:fullscreen,onView:toggleArt,stepMs:130});
-$("compare-master").onclick=()=>{const panel=$("master-panel"),show=panel.hidden;panel.hidden=!show;$("scene-comparison").classList.toggle("compare",show);$("compare-master").setAttribute("aria-expanded",String(show));$("compare-master").textContent=show?"Ocultar cena-mestra":"Comparar com cena-mestra";};
+const controls=createControls({move:face=>{cancel();move(face);},act:()=>notice("Prévia visual: interações e comércio desativados."),selectTool:()=>{},locked:()=>document.hidden||preparing||loadingStyle,onFullscreen:fullscreen,onView:toggleArt,stepMs:130});
+function frameChanged(){
+ cancelPreparation();stopBenchmark("Medição cancelada por mudança de câmera.");
+ renderer.setCameraFrame($("fixed-frame").checked?calibrationFrame(store):null);render();
+}
+$("fixed-frame").onchange=frameChanged;
+for(const id of ["show-grid","show-blocked","show-anchors"])$(id).onchange=()=>{stopBenchmark("Medição cancelada por mudança de diagnóstico.");render();};
+function calibrationChanged(){
+ cancelPreparation();stopBenchmark("Medição cancelada por calibração.");
+ calibration=calibrationOptions(Number($("road-width").value),Number($("shadow-strength").value),$("grass-tone").checked);
+ $("road-value").textContent=calibration.roadWidth.toFixed(2)+" tiles";$("shadow-value").textContent=Math.round(calibration.shadowStrength*100)+"%";
+ if(isCalibrated()&&!loadingStyle)applyStyle();
+}
+for(const id of ["road-width","shadow-strength","grass-tone"])$(id).onchange=calibrationChanged;
+$("reset-calibration").onclick=()=>{$("road-width").value=ART_CONTRACT.roadWidth;$("shadow-strength").value=ART_CONTRACT.shadowStrength;$("grass-tone").checked=true;calibrationChanged();};
+$("capture").onclick=()=>{if(bench||preparing||loadingStyle)return;render();canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="fazenda-deriva-"+style+"-"+density+".png";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},"image/png");};
+$("compare-master").onclick=()=>{const panel=$("master-panel"),show=panel.hidden;panel.hidden=!show;$("scene-comparison").classList.toggle("compare",show);$("compare-master").setAttribute("aria-expanded",String(show));$("compare-master").textContent=show?"Ocultar cena-mestra":"Comparar com cena-mestra";$("fixed-frame").checked=show;frameChanged();};
 $("light").onclick=toggleLight;$("fullscreen").onclick=fullscreen;
 $("reset").onclick=()=>{cancelPreparation();stopBenchmark("Medição cancelada por reinício.");cancel();controls.clear();Object.assign(s,start);render();notice("De volta à venda.");};
-canvas.addEventListener("click",e=>{if(preparing)return;stopBenchmark("Medição cancelada por navegação.");const r=canvas.getBoundingClientRect(),t=renderer.tileAt((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);controls.clear();cancel();if(!t||blocked(t.x,t.y)){notice("Ponto fora da área de teste ou bloqueado.");return;}const path=findPath(s,(x,y)=>x===t.x&&y===t.y,blocked,art.zone.w*art.zone.h);if(!path){notice("Não há percurso livre.");return;}route=path;if(route.length)timer=setInterval(()=>{const next=route.shift();if(!next||!move(next.face)||s.x!==next.x||s.y!==next.y||!route.length)cancel();},130);});
+canvas.addEventListener("click",e=>{if(preparing||loadingStyle)return;stopBenchmark("Medição cancelada por navegação.");const r=canvas.getBoundingClientRect(),t=renderer.tileAt((e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height);controls.clear();cancel();if(!t||blocked(t.x,t.y)){notice("Ponto fora da área de teste ou bloqueado.");return;}const path=findPath(s,(x,y)=>x===t.x&&y===t.y,blocked,art.zone.w*art.zone.h);if(!path){notice("Não há percurso livre.");return;}route=path;if(route.length)timer=setInterval(()=>{const next=route.shift();if(!next||!move(next.face)||s.x!==next.x||s.y!==next.y||!route.length)cancel();},130);});
 window.addEventListener("blur",()=>{cancel();stopBenchmark("Medição cancelada: janela sem foco.");});document.addEventListener("visibilitychange",()=>{if(document.hidden){cancel();stopBenchmark("Medição cancelada: aba oculta.");}else render();});
-function fallbackActive(){
- return isMaster()&&!masterLoaded||isH()&&!hLoaded||isG()&&(!binaryLoaded||!vergesLoaded||!isolatedLoaded||!pictorialLoaded||!materialLoaded||!objectsLoaded)||style==="asset"&&!loaded||style==="ground"&&(!loaded||!groundLoaded)||style==="pictorial"&&!pictorialLoaded||style==="pictorial-v2"&&(!pictorialLoaded||!materialLoaded||!objectsLoaded)||(style==="pictorial-v3"||style==="pictorial-v4"||style==="pictorial-v5")&&(!isolatedLoaded||!pictorialLoaded||!materialLoaded||!objectsLoaded)||style==="pictorial-v5"&&!vergesLoaded;
-}
+function fallbackActive(){return styleAssets(style).some(id=>!ready.has(id))||needsBinary(style)&&!binaryLoaded;}
 function startBenchmark(walking){
- if(bench||preparing||document.hidden)return;
+ if(bench||preparing||loadingStyle||document.hidden)return;
+ if($("fixed-frame").checked){$("benchmark-result").textContent="Desative a câmera fixa para medir o percurso padrão.";return;}
+ if(fallbackActive()){$("benchmark-result").textContent="Recursos do estilo indisponíveis; medição cancelada.";return;}
  if(isH()&&!$("cold-h").checked&&!hPrepared){$("benchmark-result").textContent="Prepare o terreno ou marque reconstrução fria.";return;}
  if(style==="pictorial-g2"&&!rasters.stats().size){$("benchmark-result").textContent="Prepare o terreno G2 antes de medir.";return;}cancel();controls.clear();
  const state=structuredClone(s);
@@ -97,7 +135,8 @@ function startBenchmark(walking){
    const slow=sample.frameIntervals.filter(v=>v>25).length;
    $("benchmark-result").textContent+=" · "+(preparedH?"Inicial preparado: ":"Frio: ")+coldChunks.length+" chunks, "+built.toFixed(2)+" ms construção / "+ground.toFixed(2)+" ms solo, maior "+max.toFixed(2)+" ms · durante: "+sample.chunkTotal.toFixed(2)+" ms chunks, maior "+sample.chunkMax.toFixed(2)+" ms · CPU máximo "+sorted.at(-1).toFixed(2)+" ms · intervalos >25 ms: "+slow+". Origem padronizada na venda.";
    if(style==="pictorial-v5"||isG()){const m=selectedCache.stats(),delta=(a,b,k)=>a[k]-b[k];$("benchmark-result").textContent+=" · Máscaras frias: "+delta(masksCold,masksBefore,"baked")+" pré-calculadas, "+delta(masksCold,masksBefore,"computed")+" recalculadas, "+delta(masksCold,masksBefore,"prepareMs").toFixed(2)+" ms leitura/cálculo + "+delta(masksCold,masksBefore,"expandMs").toFixed(2)+" ms expansão/detalhes · durante: "+delta(m,masksCold,"hits")+" hits, "+delta(m,masksCold,"baked")+" pré-calculadas, "+delta(m,masksCold,"computed")+" recalculadas, "+(delta(m,masksCold,"prepareMs")+delta(m,masksCold,"expandMs")).toFixed(2)+" ms preparação · memória de máscaras "+mib(m.bytes)+". Cache decodificado limpo no início.";}
-   if(isH())$("benchmark-result").textContent+=" · "+(isMaster()?"02.2A":"H")+": cache único "+mib(renderer.rasterStats().cacheBytesUpper)+"; "+(preparedH?"preparação anterior excluída da medição; veja relatório H.":"reconstrução fria incluída.")+" Superfícies G2 retidas: "+mib(rasters.stats().bytes)+".";
+   if(isH())$("benchmark-result").textContent+=" · "+styleLabel()+": cache único "+mib(renderer.rasterStats().cacheBytesUpper)+"; "+(preparedH?"preparação anterior excluída da medição; veja relatório H.":"reconstrução fria incluída.")+" Superfícies G2 retidas: "+mib(rasters.stats().bytes)+".";
+   if(isCalibrated())$("benchmark-result").textContent+=" · calibração: estrada "+calibration.roadWidth.toFixed(2)+" tiles; sombras "+Math.round(calibration.shadowStrength*100)+"%; variação tonal "+(calibration.tone?"ativa":"inativa")+".";
    if(style==="pictorial-g2"){const r=rasters.stats();$("benchmark-result").textContent+=" · G2 frio: "+(rasterCold.hits-rasterBefore.hits)+" rasters prontos, "+(rasterCold.misses-rasterBefore.misses)+" fallback; durante: "+(r.hits-rasterCold.hits)+" prontos, "+(r.misses-rasterCold.misses)+" fallback. "+r.offline+" arquivos offline no cache; "+mib(r.bytes)+" de superfícies prontas. Preparação anterior ao benchmark: veja relatório G2.";}
    render();return;
   }
@@ -106,10 +145,11 @@ function startBenchmark(walking){
  sample.raf=requestAnimationFrame(frame);
 }
 $("prepare-raster").onclick=async()=>{
- if(preparing||bench)return;
+ if(preparing||bench||loadingStyle)return;
+ if($("fixed-frame").checked){$("raster-status").textContent="Desative a câmera fixa antes de preparar o percurso.";return;}
  if(isH()){await prepareH();return;}
- if(!materialLoaded||!objectsLoaded||!vergesLoaded||!binaryLoaded){$("raster-status").textContent="Aguarde os assets e o binário G carregarem sem fallback.";return;}
- if(style!=="pictorial-g2"){style="pictorial-g2";$("style").value=style;setStyle();}
+ if(style!=="pictorial-g2"){style="pictorial-g2";$("style").value=style;if(!await setStyle()||style!=="pictorial-g2")return;}
+ if(fallbackActive()){$("raster-status").textContent="Recursos G2 indisponíveis.";return;}
  cancel();controls.clear();preparing=true;const token=++prepToken,d=density;
  $("prepare-raster").disabled=true;benchmarkButtons(true);$("raster-status").textContent="Preparando solo G2…";
  const state=structuredClone(s);Object.assign(state,start);
@@ -133,7 +173,7 @@ $("prepare-raster").onclick=async()=>{
  finally{if(token===prepToken){preparing=false;$("prepare-raster").disabled=false;benchmarkButtons(false);renderer.invalidate();render();}}
 };
 async function prepareH(){
- if(isMaster()&&!masterLoaded||!hLoaded||!binaryLoaded||!isolatedLoaded||!pictorialLoaded){$("raster-status").textContent="Assets H ainda indisponíveis.";return;}
+ if(fallbackActive()){$("raster-status").textContent="Assets H ainda indisponíveis.";return;}
  cancel();controls.clear();preparing=true;hPrepared=false;const token=++prepToken;
  $("prepare-raster").disabled=true;benchmarkButtons(true);$("raster-status").textContent="Preparando chunks finais H…";
  const state=structuredClone(s);Object.assign(state,start);
@@ -147,10 +187,10 @@ async function prepareH(){
    const times=renderer.prepareChunks(state,[c]);built+=times.length;cpu+=times.reduce((sum,v)=>sum+v.totalMs,0);
   }
   const stats=renderer.cacheStats();hPrepared=true;binaryCache.clear();
-  $("raster-status").textContent=(isMaster()?"02.2A":"H")+": "+stats.size+"/"+chunks.length+" chunks finais retidos · "+built+" construídos · "+mib(renderer.rasterStats().cacheBytesUpper)+" cache único · "+(performance.now()-t).toFixed(2)+" ms preparação total / "+cpu.toFixed(2)+" ms CPU de construção · sem segundo raster. "+(stats.size<chunks.length?"Cobertura parcial.":"Cobertura do percurso planejado.");
+  $("raster-status").textContent=styleLabel()+": "+stats.size+"/"+chunks.length+" chunks finais retidos · "+built+" construídos · "+mib(renderer.rasterStats().cacheBytesUpper)+" cache único · "+(performance.now()-t).toFixed(2)+" ms preparação total / "+cpu.toFixed(2)+" ms CPU de construção · sem segundo raster. "+(stats.size<chunks.length?"Cobertura parcial.":"Cobertura do percurso planejado.");
  }catch(e){$("raster-status").textContent="Falha H: "+e.message;}
  finally{if(token===prepToken){preparing=false;$("prepare-raster").disabled=false;benchmarkButtons(false);render();}}
 }
 $("benchmark").onclick=()=>startBenchmark(false);
 $("benchmark-walk").onclick=()=>startBenchmark(true);
-render();
+setStyle();

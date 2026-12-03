@@ -10,6 +10,7 @@ export function calibratedWeights(x,y,store,entry,path,yard,options){
  const cx=store.x+store.w*.5,cy=store.y+store.h*.5;
  const local=1-smooth((Math.hypot((x-cx)/11,(y-cy)/9)-.65)/.35);
  const access=1-smooth((Math.hypot((x-entry.x-.5)/1.1,(y-entry.y-.5)/1.7)-.4)/.6);
+ if(path<=0||local<=0)return {path,yard};
  const d=roadDistance(x,y),half=options.roadWidth/2+.09*Math.sin(x*1.7+y*1.3)+.05*Math.sin(x*4.2-y*3.4);
  const narrow=(1-smooth((d-half+ART_CONTRACT.roadEdge/2)/ART_CONTRACT.roadEdge));
  // Limit to the main axes' shoulders; no effect on separate narrow access routes.
