@@ -47,10 +47,24 @@ try{
  const tab=await until(async()=>{const pages=await (await fetch(endpoint+"/json/list",{signal:AbortSignal.timeout(2000)})).json();return pages.find(p=>p.type==="page"&&p.url===url+"/__bake");},"Página de bootstrap não abriu");
  ws=new WebSocket(tab.webSocketDebuggerUrl);
  await new Promise((r,j)=>{const timer=setTimeout(()=>j(Error("Timeout WebSocket CDP")),10000);ws.addEventListener("open",()=>{clearTimeout(timer);r();},{once:true});ws.addEventListener("error",e=>{clearTimeout(timer);j(e);},{once:true});});
- if(masterSmoke){
-  ws.send(JSON.stringify({id:2,method:"Page.navigate",params:{url:url+page}}));
-  await until(async()=>{const pages=await (await fetch(endpoint+"/json/list",{signal:AbortSignal.timeout(2000)})).json();return pages.find(p=>p.id===tab.id&&p.url===url+page);},"Laboratório não abriu");
+ // A tab appearing in /json/list does not imply that its execution context is stable.
+ // Navigate explicitly in both modes and wait for the matching loader's load event.
+ let commandId=10;const loaded=new Set();
+ ws.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.method==="Page.lifecycleEvent"&&m.params?.name==="load")loaded.add(m.params.loaderId);});
+ function command(method,params={}){
+  const id=++commandId;return new Promise((resolve,reject)=>{
+   function finish(error,value){clearTimeout(timer);ws.removeEventListener("message",onMessage);ws.removeEventListener("close",onClose);error?reject(error):resolve(value);}
+   function onMessage(e){const m=JSON.parse(e.data);if(m.id!==id)return;finish(m.error?Error(JSON.stringify(m.error)):null,m.result);}
+   function onClose(){finish(Error("CDP desconectado durante "+method));}
+   const timer=setTimeout(()=>finish(Error("Timeout CDP: "+method)),10000);
+   ws.addEventListener("message",onMessage);ws.addEventListener("close",onClose);ws.send(JSON.stringify({id,method,params}));
+  });
  }
+ await command("Page.enable");await command("Page.setLifecycleEventsEnabled",{enabled:true});
+ const nav=await command("Page.navigate",{url:url+page+"?ci=1"});
+ if(nav.errorText||!nav.loaderId)throw Error("Navegação CDP inválida: "+JSON.stringify(nav));
+ await until(()=>loaded.has(nav.loaderId),"Documento não concluiu carregamento");
+ await until(async()=>{const r=await command("Runtime.evaluate",{expression:"document.readyState === 'complete' && location.href === "+JSON.stringify(url+page+"?ci=1"),returnByValue:true});return r.result?.value===true;},"Contexto do documento indisponível");
  console.log("Chromium conectado: "+page);
  const result=await new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(Error("Bake excedeu limite de 120s")),120000);
@@ -58,7 +72,7 @@ try{
   ws.addEventListener("close",()=>{clearTimeout(timer);reject(Error("CDP desconectado\n"+stderr));},{once:true});
   ws.send(JSON.stringify({id:1,method:"Runtime.evaluate",params:{expression:masterSmoke?"import("+JSON.stringify(url+"/preview/master-smoke.js")+").then(m=>m.checkMasterLab())":"import("+JSON.stringify(url+"/preview/bake-terrain.js?v=0.8.3")+").then(m=>m.bakeTerrain("+density+"))",awaitPromise:true,returnByValue:true}}));
  });
- if(masterSmoke){const target=resolve(root,"artifacts/lab-master");await mkdir(target,{recursive:true});await writeFile(resolve(target,"venda-inicial.png"),Buffer.from(result.initial,"base64"));await writeFile(resolve(target,"venda-movimento.png"),Buffer.from(result.moved,"base64"));await writeFile(resolve(target,"diagnostico.txt"),result.preparation+"\n"+result.benchmark+"\n");console.log(result.preparation);console.log(result.benchmark);console.log("Smoke 02.2A aprovado");}else{
+ if(masterSmoke){const target=resolve(root,"artifacts/lab-master");await mkdir(target,{recursive:true});await writeFile(resolve(target,"venda-inicial.png"),Buffer.from(result.initial,"base64"));await writeFile(resolve(target,"venda-movimento.png"),Buffer.from(result.moved,"base64"));await writeFile(resolve(target,"diagnostico.txt"),result.preparation+"\n"+result.benchmark+"\n");console.log(result.preparation);console.log(result.benchmark);console.log("Smoke 02.2B aprovado");}else{
  const target=resolve(root,"assets/terrain/baked");await mkdir(target,{recursive:true});
  let bytes=0;for(const f of result.files){if(!/^\d+-\d+-\d+\.webp$/.test(f.file))throw Error("Arquivo inválido");const data=Buffer.from(f.data,"base64");bytes+=data.length;await writeFile(resolve(target,f.file),data);}
  await writeFile(resolve(target,"manifest-"+density+".json"),JSON.stringify(result.manifest,null,2)+"\n");

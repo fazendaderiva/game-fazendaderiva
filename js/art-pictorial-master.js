@@ -3,10 +3,12 @@
 import {createPictorialArtV4} from "./art-pictorial-v4.js?v=0.8.3";
 import {MATERIAL_SAMPLES} from "./landscape-field.js?v=0.8.3";
 import {edgeHash} from "./art-pictorial-v2.js?v=0.8.3";
+import {ART_SCALE} from "./art-contract.js?v=0.8.3";
+import {calibrateMasks} from "./art-calibration.js?v=0.8.3";
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
 const grass=t=>t==="grass"||t==="pasture";
-export const MASTER_SCALE=Object.freeze({tile:64,humanHeight:80,grassBladeMax:5,groundPebbleMax:5,tuftHeightMax:45,storeWidth:384});
+export const MASTER_SCALE=ART_SCALE;
 // A local art-only clearing. Coordinates relative to the actual shop footprint;
 // it does not define new walkable tiles, portals or obstacles.
 export function masterClearing(x,y,store,entry,p,yard){
@@ -64,13 +66,13 @@ export function masterDetails(masks,terrain,chunk,store,entry){
  }
  return result;
 }
-export function createMasterArt(map,assets,density,{cache,makeCanvas=()=>document.createElement("canvas")}={}){
+export function createMasterArt(map,assets,density,{cache,calibration=null,makeCanvas=()=>document.createElement("canvas")}={}){
  const store=map.buildings.find(b=>b.id==="store"),entry=map.portals.find(p=>p.destination.area==="store");
  const small=assets.variant("lopes-verges",density),large=assets.variant("lopes-verges-h",density);
  const material=assets.variant("lopes-materials-master",density);
  const base=createPictorialArtV4(map,assets,density,{
-  makeCanvas,materialId:material?"lopes-materials-master":"lopes-materials-v2",paintDetails:!small,
-  prepareMasks(terrain,chunk,b,e){return masterMasks(cache.get(terrain,chunk,b,e),chunk,b,e);},
+  makeCanvas,shadowStrength:calibration?.shadowStrength??1,materialId:material?"lopes-materials-master":"lopes-materials-v2",paintDetails:!small,
+  prepareMasks(terrain,chunk,b,e){const masks=masterMasks(cache.get(terrain,chunk,b,e),chunk,b,e);return calibration?calibrateMasks(masks,chunk,b,e,calibration):masks;},
   paintVerges(ctx,masks,chunk,tile,terrain){
    for(const d of masterDetails(masks,terrain,chunk,store,entry)){
     const img=d.atlas==="large"?large:small;if(!img)continue;
