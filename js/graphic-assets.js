@@ -9,7 +9,9 @@ export const graphicAssets=Object.freeze({
  "lopes-verges":Object.freeze({url:new URL("../assets/tilesets/lopes-verges-64.webp",import.meta.url).href,width:256,height:128,tilesWide:4,tilesHigh:2,nativeDensity:64}),
  "lopes-materials-h":Object.freeze({url:new URL("../assets/tilesets/lopes-materials-h.webp",import.meta.url).href,width:1536,height:512,tilesWide:24,tilesHigh:8,nativeDensity:64}),
  "lopes-verges-h":Object.freeze({url:new URL("../assets/tilesets/lopes-verges-h.webp",import.meta.url).href,width:384,height:128,tilesWide:6,tilesHigh:2,nativeDensity:64}),
- "lopes-materials-master":Object.freeze({url:new URL("../assets/tilesets/lopes-materials-master.webp",import.meta.url).href,width:1536,height:512,tilesWide:24,tilesHigh:8,nativeDensity:64})
+ "lopes-materials-master":Object.freeze({url:new URL("../assets/tilesets/lopes-materials-master.webp",import.meta.url).href,width:1536,height:512,tilesWide:24,tilesHigh:8,nativeDensity:64}),
+ "lopes-rural-ground":Object.freeze({url:new URL("../assets/tilesets/lopes-rural-ground.svg",import.meta.url).href,width:320,height:320,tilesWide:5,tilesHigh:5,nativeDensity:64}),
+ "lopes-rural-objects":Object.freeze({url:new URL("../assets/tilesets/lopes-rural-objects.svg",import.meta.url).href,width:768,height:384,tilesWide:12,tilesHigh:6,nativeDensity:64})
 });
 export function createAssetManager({catalog=graphicAssets,makeImage=()=>new Image(),makeCanvas=()=>document.createElement("canvas")}={}){
  const pending=new Map(),images=new Map(),variants=new Map();
