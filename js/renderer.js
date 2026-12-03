@@ -13,7 +13,7 @@ import { effectProgress, particles, rainDrops } from "./effects.js?v=0.8.3";
 // Chunks estáticos sob demanda, cache LRU limitado. Coordenadas de gameplay não mudam.
 export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null,graphicTile=tile,profileChunks=false}){
   const T=tile;let raster=rasterProfile(T,graphicTile),cache=createChunkCache(raster.maxChunks),chunkTimings=[];
-  const screen=canvas.getContext("2d");let ctx=screen,s,dirty=true,mode="follow",view=null,worldWidth,worldHeight,map,overviewBuffer=null;
+  const screen=canvas.getContext("2d");let ctx=screen,s,dirty=true,mode="follow",view=null,cameraFrame=null,worldWidth,worldHeight,map,overviewBuffer=null;
   const intersects=(b,c,pad=1)=>overlaps({x:b.x-pad,y:b.y-pad,w:(b.w??1)+pad*2,h:(b.h??1)+pad*2},c);
   canvas.width=raster.width;canvas.height=raster.height;
   screen.imageSmoothingEnabled=false;
@@ -229,7 +229,7 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     if(profileChunks)chunkTimings=[];
     syncStatic(state);
     const pos=motionPosition(s,reducedMotion?null:motion,now);
-    view=cameraView({worldWidth,worldHeight,width:LOGICAL_WIDTH,height:LOGICAL_HEIGHT,x:(pos.x+.5)*T,y:(pos.y+.5)*T,mode});
+    view=cameraView({worldWidth,worldHeight,width:LOGICAL_WIDTH,height:LOGICAL_HEIGHT,x:cameraFrame?.x??(pos.x+.5)*T,y:cameraFrame?.y??(pos.y+.5)*T,zoom:cameraFrame?.scale??1,mode});
     ctx=screen;ctx.setTransform(raster.ratio,0,0,raster.ratio,0,0);rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,"#263b2e");
     ctx.save();ctx.translate(view.offsetX,view.offsetY);ctx.scale(view.scale,view.scale);ctx.imageSmoothingEnabled=false;
     if(mode==="overview"&&view.scale<.25){
@@ -343,6 +343,6 @@ export function createRenderer({canvas,farm,tile=24,reducedMotion=false,art=null
     if(effect?.type==="travel"&&!reducedMotion){const p=effectProgress(effect,now);if(p<1)rect(0,0,LOGICAL_WIDTH,LOGICAL_HEIGHT,`rgba(28,45,34,${1-p})`);}
     return pos.walking;
   }
-  return {draw,prepareChunks,invalidate(){dirty=true;},setGraphicTile(value){const next=rasterProfile(T,value);if(next.graphicTile!==raster.graphicTile){cache.clear();raster=next;cache=createChunkCache(raster.maxChunks);canvas.width=raster.width;canvas.height=raster.height;screen.imageSmoothingEnabled=false;view=null;dirty=true;}},rasterStats(){return {...raster,cacheBytesUpper:cache.stats().size*raster.chunkBytes};},setArt(value){if(art!==value){art=value;dirty=true;}},setMode(value){mode=value;},getMode(){return mode;},
+  return {draw,prepareChunks,invalidate(){dirty=true;},setGraphicTile(value){const next=rasterProfile(T,value);if(next.graphicTile!==raster.graphicTile){cache.clear();raster=next;cache=createChunkCache(raster.maxChunks);canvas.width=raster.width;canvas.height=raster.height;screen.imageSmoothingEnabled=false;view=null;dirty=true;}},rasterStats(){return {...raster,cacheBytesUpper:cache.stats().size*raster.chunkBytes};},setArt(value){if(art!==value){art=value;dirty=true;}},setCameraFrame(value){cameraFrame=value;},setMode(value){mode=value;},getMode(){return mode;},
     anchor(x,y){if(!view)return null;const p=project(view,(x+.5)*T,y*T);return {x:p.x*raster.ratio,y:p.y*raster.ratio};},tileAt(x,y){return map?tileAt(view,x/raster.ratio,y/raster.ratio,T,map.width,map.height):null;},chunkTimings:()=>chunkTimings.map(t=>({...t})),cacheStats:()=>cache.stats()};
 }
