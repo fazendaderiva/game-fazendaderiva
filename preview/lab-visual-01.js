@@ -46,7 +46,7 @@ const newStream=()=>createRegionStream({index:regionIndex,assets,onChange(p,kind
  if(isRegional()&&!loadingStyle&&!bench&&!preparing&&regionalFrame===null)regionalFrame=requestAnimationFrame(()=>{regionalFrame=null;if(isRegional()&&!loadingStyle&&!bench&&!preparing)render();});}});let stream=newStream(),regionalProbe=null,frameTarget="store";let calibration=calibrationOptions(ART_CONTRACT.roadWidth,1.10);
 const store=map.buildings.find(b=>b.id==="store");
 const churchBuilding=map.buildings.find(b=>b.id==="church");
-const fixedFrame=()=>!$("fixed-frame").checked?null:frameTarget==="church"&&isChurch()?{scale:.72,x:(churchBuilding.x+churchBuilding.w/2-2)*24,y:(churchBuilding.y+churchBuilding.h-3.4)*24}:calibrationFrame(store);
+const fixedFrame=()=>!$("fixed-frame").checked?null:frameTarget==="church"&&isChurch()?{scale:.64,x:(churchBuilding.x+churchBuilding.w/2-2)*24,y:(churchBuilding.y+churchBuilding.h-4.25)*24}:calibrationFrame(store);
 const terrainAt=(x,y)=>farm.world.terrain(map.id,x,y);
 const fenceDomain=createLandscapeFenceDomain(map,terrainAt,(x,y)=>farm.blocked(s,x,y));
 const churchDomain=createChurchDomain(map,terrainAt,(x,y)=>farm.blocked(s,x,y));

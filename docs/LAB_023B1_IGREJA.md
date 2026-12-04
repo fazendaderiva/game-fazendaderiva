@@ -155,3 +155,13 @@ Relato visual do autor após merge #53: piso com recortes, juntas do recinto pou
 - Testes de cobertura, juntas, abertura, material temporário e marcadores. CI e playtest regional pendentes nesta revisão; não declarar aceite visual até comparar o cenário em movimento e o enquadramento conjunto.
 
 Decisão: não alterar a silhueta da igreja ou a escala de suas entidades sem enquadramento e comparação específicos. B.2 permanece bloqueada pelo aceite B.1.
+
+## 11. B.1-R2 — revisão da arquitetura após a PR #54
+
+O autor relatou mureta ainda degradada, igreja achatada e defeitos nos contornos do telhado. A revisão mantém a cena-mestra v2, o arquivo WebP original e a implantação; trata a apresentação na resolução nativa antes de gerar as variantes do atlas.
+
+- Igreja: extensão visual de 9 para 10 tiles, base y30 fixa; o trecho superior de seis tiles da fonte ocupa sete tiles de destino, e os três inferiores mantêm a proporção original. Silhueta externa do telhado/beirais recebe tratamento localizado de alfa (remoção de franja de baixa opacidade, cor interna e suavização de borda), preservando torre central, cruz, fachada inferior e demais recursos. Não se trata de uma nova ilustração da igreja; recortes mais profundos exigirão reautoria a partir da cena-mestra.
+- Cruzeiro: materiais de mureta horizontal e lateral reconstruídos pixel a pixel nos slots originais, com reboco claro, coroamento, base e granulação discreta. Não são mais recortes da vegetação/ruína da ilustração. Geometria de juntas e abertura da #54 mantida.
+- Atlas preparado uma vez por carregamento: canvas substitui a imagem decodificada no gerenciador e alimenta variantes 24/48/64; dimensão 768×704 e estimativa residente inalteradas (2,0625 MiB nativos). Há custo temporário de preparação (imagem e buffers); não se afirma ausência de pico de memória transitório. Sem cache adicional retido, sem processamento por frame e sem dependência externa.
+- Enquadramento fixo opcional mais amplo (.64), centrado no conjunto; câmera normal, mapa, footprints, escadaria, portais, save v13, versão 0.8.3 e limites de fontes/chunks não alterados.
+- Testes de proteção da arte, transparência, material, deduplicação, memória, recortes, âncora e culling. CI e aceite visual ainda pendentes na abertura da PR; a qualidade do acabamento e o desempenho no equipamento do autor não foram verificados nesta sessão. B.2 continua condicionada ao aceite B.1.
