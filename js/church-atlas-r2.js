@@ -40,7 +40,7 @@ export function repairChurchAtlas(data,width,height){
  for(let y=64;y<416;y++)for(let x=0;x<roofWidth;x++){
   if(x>=192&&x<320)continue;
   const k=(y*width+x)*4,old=a(x,y);
-  if(!old||around.every(([dx,dy])=>a(x+dx,y+dy)>=32))continue;
+  if(!old||around.every(([dx,dy])=>a(x+dx,y+dy)>=128))continue;
   // Reject a thin matte fringe; soften the remaining edge using an inward
   // opaque neighbour instead of retaining colour from the old background.
   let best=null,bestScore=-Infinity;
