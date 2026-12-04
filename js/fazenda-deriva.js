@@ -39,7 +39,10 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
     catch{saveBlocked=true;loadNotice="Armazenamento indisponível. Gravação automática suspensa.";return farm.fresh();}
   }
   let s=load(),sleeping=false,frame=0,motion=null,effect=null,lastFrame=-Infinity,contextText=null;
-  function tell(msg){$("message").textContent=msg;}
+  let feedbackTimer=0;
+  function hideFeedback(){$("feedback")?.classList.remove("is-visible");}
+  function tell(msg){$("message").textContent=msg;const box=$("feedback");if(box){box.classList.add("is-visible");clearTimeout(feedbackTimer);feedbackTimer=setTimeout(hideFeedback,4200);}}
+  feedbackTimer=setTimeout(hideFeedback,4200);
   function save(){if(saveBlocked)return;try{localStorage.setItem(SAVE,JSON.stringify(s));storageFailed=false;}catch{if(!storageFailed){storageFailed=true;tell("Não foi possível salvar neste navegador. O progresso pode ser perdido.");}}}
   function updateContext(){
     const i=farm.interaction(s),bubble=$("world-bubble");
@@ -79,7 +82,7 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   }
   let stationKind=null,npcId=null,conversation=null;
   const typewriter=createTypewriter({instant:reducedMotion,write:text=>{$("npc-dialogue").textContent=text;updateContext();}});
-  const dialogs=createDialogs({ids:["shop","station","npc","fair","journal","festival","inventory","settings","producer","project"],onOpen:()=>{cancelRoute();controls.clear();}});
+  const dialogs=createDialogs({ids:["shop","station","npc","fair","journal","festival","inventory","settings","producer","project","help"],onOpen:()=>{cancelRoute();controls.clear();}});
   function locked(){return sleeping||dialogs.locked();}
   let producerId=null,projectId=null;
   function projectRows(){
@@ -363,6 +366,12 @@ import { exportSave, parseSave, commitImport, readPreference, writePreference, M
   $("station").addEventListener("close",()=>{stationKind=null;});
   $("act").addEventListener("click",act);
   $("inventory-open").addEventListener("click",()=>{if(!locked())dialogs.open("inventory",inventoryRows);});
+  $("help-open").addEventListener("click",()=>{if(!locked())dialogs.open("help");});
+  document.querySelectorAll("[data-side-tab]").forEach(btn=>btn.addEventListener("click",()=>{
+    const target=btn.dataset.sideTab;
+    document.querySelectorAll("[data-side-tab]").forEach(b=>b.setAttribute("aria-selected",String(b===btn)));
+    document.querySelectorAll("[data-side-panel]").forEach(p=>{p.hidden=p.dataset.sidePanel!==target;});
+  }));
   $("journal-open").addEventListener("click",()=>{if(!locked())openJournal();});
   $("reset").addEventListener("click",()=>{if(locked()||!confirm("Recomeçar a Fazenda Deriva? O progresso desta versão será substituído."))return;if(saveBlocked&&!protectInvalid())return;saveBlocked=false;cancelRoute();controls.clear();s=farm.fresh();motion=null;effect=null;sync();tell("Uma nova história começa na roça.");save();});
   function setView(mode,persist=true){renderer.setMode(mode);$("view-mode").textContent=mode==="follow"?"Visão geral":"Seguir jogador";$("view-mode").setAttribute("aria-pressed",String(mode==="overview"));$("settings-camera").value=mode;if(persist)writePreference(localStorage,VIEW_PREF,mode);redraw();}
