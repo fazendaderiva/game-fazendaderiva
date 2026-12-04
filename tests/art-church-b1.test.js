@@ -6,7 +6,7 @@ import {createNeighborsFarm} from "../js/neighbors-world.js?v=0.8.3";
 import {lopesPoints} from "../js/lopes-content.js";
 import {communityArtPlan,COMMUNITY_ZONE} from "../js/community-art-plan.js";
 import {B1_REGIONS,CHURCH_REGION,CROSS_REGION,VENDA_REGION,createPictorialRegionIndex,plateOpaque,hiddenMaskSample,intersection} from "../js/pictorial-regions.js";
-import {CHURCH_ATLAS,CHURCH_SPRITES,createChurchDomain,churchPaving,churchPlatePaving,churchVisualTerrain,churchObjectBounds,churchVisualBounds,createChurchArt,CHURCH_ROUTE,CROSS_ENTRY,CROSS_VISIT} from "../js/art-church-b1.js";
+import {CHURCH_ATLAS,CHURCH_SPRITES,createChurchDomain,churchPaving,churchPlatePaving,churchVisualTerrain,churchObjectBounds,churchVisualBounds,churchSpriteSlices,createChurchArt,CHURCH_ROUTE,CROSS_ENTRY,CROSS_VISIT} from "../js/art-church-b1.js";
 import {graphicAssets} from "../js/graphic-assets.js";
 import {REGION_BUDGET,regionBytes,chooseRegions,regionWindow} from "../js/regional-art-stream.js";
 import {createBinaryVergeCache} from "../js/landscape-binary.js";
@@ -48,7 +48,7 @@ test("recinto com abertura, pedestal e muretas compartilha colisão, sem bloquea
  for(const p of [...CHURCH_ROUTE,CROSS_ENTRY,CROSS_VISIT,CROSS_ENTRY,{x:40,y:39}]){const route=go(pos,p);assert.ok(route,"Sem rota "+JSON.stringify(p));assert.ok(route.every(q=>!blocked(q.x,q.y)));pos=p;}
  for(const o of domain.objects)for(const p of o.footprint){assert.ok(domain.blocked(p.x,p.y));assert.ok(!baseBlocked(p.x,p.y));}
  assert.equal(createChurchDomain(map,terrain,()=>true).enabled,false);
- assert.deepEqual(churchVisualBounds(church),{x:54,y:21,w:8,h:9});
+ assert.deepEqual(churchVisualBounds(church),{x:54,y:20,w:8,h:10});
 });
 test("atlas e placas têm integridade, dimensões e contrato de memória",()=>{
  for(const [id,w,h,sha] of [[CHURCH_ATLAS,768,704,"104fb07db5ac3bc1d4ed2eda6a0b571c2459807f6cdb65bff59ade7c43b9442a"],[CHURCH_REGION.id,896,704,"69edf629370136023cc617414c355b041c12b64aba2debd0a7bd8020c8d5835f"],[CROSS_REGION.id,384,512,"3c28a375c9d99c1bc8f82eabd3c6f0b93a24af11004523f98677a3618b650bbe"]]){
@@ -65,9 +65,10 @@ test("renderer desenha torre por extensão visual, escada no chão, e mantém qu
   const log=[],c=ctx(log),art=createChurchArt(map,{variant:id=>imgs.get(id)},density,{cache,terrain,fences,churchDomain:domain,refined:true,streaming:true,regions:createPictorialRegionIndex(B1_REGIONS),makeCanvas:()=>({getContext:()=>ctx()})});
   assert.equal(art.drawBuilding(c,map,church,24),true);assert.notEqual(art.drawBuilding(c,map,map.buildings.find(b=>b.id==="court"),24),true);
   // Only the tower is visible; its depth entry still exists.
-  const depth=art.depthObjects(c,map,{offsetX:-54*24,offsetY:-21*24,width:8*24,height:3*24,scale:1},24);
+  const depth=art.depthObjects(c,map,{offsetX:-54*24,offsetY:-20*24,width:8*24,height:3*24,scale:1},24);
   const item=depth.find(p=>p.id==="church");assert.ok(item);assert.equal(item.y,30*24);item.draw();
-  assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[3]===8*density&&a[4]===9*density));
+  assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[3]===8*density&&a[4]===6*density&&a[8]===7*24));
+  assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[2]===6*density&&a[4]===3*density&&a[8]===3*24));
   art.drawBackdrop(c,map,{x:48,y:16,w:16,h:16},24);
   assert.ok(log.some(a=>a[0]===imgs.get(CHURCH_ATLAS)&&a[2]===9*density));
   assert.equal(art.drawActor(c,map,"player",57*24,32*24,24),true);
@@ -109,4 +110,13 @@ test("B.1: juntas do recinto se encontram sem fechar a entrada",()=>{
  assert.equal(domain.blocked(CROSS_ENTRY.x,CROSS_ENTRY.y),false);
  assert.equal(churchVisualTerrain(terrain,50,44),"grass");
  assert.equal(terrain(50,44),"sport");
+});
+
+test("R2 aumenta só a extensão superior e conserva base, largura e acesso",()=>{
+ const b=churchVisualBounds(church),[upper,lower]=churchSpriteSlices(b);
+ assert.equal(upper.dest.y,20);assert.equal(upper.dest.y+upper.dest.h,lower.dest.y);
+ assert.equal(lower.dest.y+lower.dest.h,church.y+church.h);
+ assert.equal(lower.dest.h,3);assert.equal(upper.dest.w,church.w);
+ assert.equal(upper.source[1]+upper.source[3],lower.source[1]);
+ assert.equal(lower.source[1]+lower.source[3],576);
 });

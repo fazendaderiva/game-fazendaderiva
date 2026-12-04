@@ -1,4 +1,4 @@
-// 02.3B.1 — orthogonal, independent sprites extracted from the approved v2 illustration.
+// 02.3B.1-R2 — orthogonal sprites, repaired native atlas and vertical proportions.
 // All footprints are experimental lab-only; church footprint remains the production building.
 import {createLandscapeArt} from "./art-pictorial-landscape.js?v=0.8.3";
 import {CHURCH_REGION,CROSS_REGION,intersection} from "./pictorial-regions.js?v=0.8.3";
@@ -53,12 +53,27 @@ export function createChurchDomain(map,terrain,blocked=()=>false){
  if(map.id==="lopes")for(const p of [{id:"palmeira-oeste",x:52,y:26,w:1,h:1,sprite:"palm"},{id:"palmeira-leste",x:63,y:26,w:1,h:1,sprite:"palm"}])if(permitted(p))add(p);
  return Object.freeze({enabled,objects:Object.freeze(objects),blocked:(x,y)=>cells.has(x+","+y)});
 }
-export function churchVisualBounds(b){return rect(b.x,b.y+b.h-9,b.w,9);}
+// The foot anchor and footprint are invariant; the visual extension is taller.
+export const CHURCH_VISUAL_HEIGHT=10;
+export function churchVisualBounds(b){return rect(b.x,b.y+b.h-CHURCH_VISUAL_HEIGHT,b.w,CHURCH_VISUAL_HEIGHT);}
+export function churchSpriteSlices(b){
+ // Expand the upper six source tiles to seven. Preserve the lower three
+ // tiles, so the door and threshold do not stretch with the roof and tower.
+ return [
+  {source:[0,0,512,384],dest:rect(b.x,b.y,b.w,7)},
+  {source:[0,384,512,192],dest:rect(b.x,b.y+7,b.w,3)}
+ ];
+}
 export function createChurchArt(map,assets,density,options){
  const atlas=assets.variant(CHURCH_ATLAS,density),actors=assets.variant("lopes-pictorico",density),church=map.buildings.find(b=>b.id==="church"),domain=options.churchDomain;
  const active=m=>m.id===map.id&&!!atlas&&!!church;
  const shade=options.shadowStrength??1.1;
  function sprite(ctx,id,x,y,w,h){const r=CHURCH_SPRITES[id],scale=density/64;ctx.drawImage(atlas,...r.map(v=>v*scale),x,y,w,h);}
+ function drawChurch(ctx,b,tile){
+  const scale=density/64;ctx.save();ctx.imageSmoothingEnabled=false;
+  for(const {source,dest:q} of churchSpriteSlices(b))ctx.drawImage(atlas,...source.map(v=>v*scale),q.x*tile,q.y*tile,q.w*tile,q.h*tile);
+  ctx.restore();
+ }
  function shadow(ctx,x,y,w,h,opacity){ctx.save();ctx.fillStyle="rgba(58,45,31,"+opacity*shade+")";ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,Math.PI*2);ctx.fill();ctx.restore();}
  const base=createLandscapeArt(map,assets,density,{...options,sharedGround:true,paintUnderlay(ctx,m,chunk,tile){
   if(!active(m))return;
@@ -103,7 +118,7 @@ export function createChurchArt(map,assets,density,options){
    const out=base.depthObjects(ctx,m,view,tile);if(!active(m))return out;
    const visible=rect(-view.offsetX/view.scale/tile,-view.offsetY/view.scale/tile,view.width/view.scale/tile,view.height/view.scale/tile);
    const b=churchVisualBounds(church);
-   if(intersection(b,visible))out.push({id:"church",y:(church.y+church.h)*tile,priority:0,draw:()=>sprite(ctx,"church",b.x*tile,b.y*tile,b.w*tile,b.h*tile)});
+   if(intersection(b,visible))out.push({id:"church",y:(church.y+church.h)*tile,priority:0,draw:()=>drawChurch(ctx,b,tile)});
    for(const p of domain.objects){
     const q=churchObjectBounds(p);if(!intersection(q,visible))continue;
     out.push({id:p.id,y:(p.y+.92)*tile,priority:0,draw:()=>{
