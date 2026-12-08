@@ -28,16 +28,9 @@ test("R2 repara franja externa e substitui muretas sem tocar fachada, torre, esc
  }
  assert.deepEqual(get(530,320),[0,0,0,0]); // outside the narrow side slot
 });
-test("R2 prepara atlas uma vez, usa variantes do canvas corrigido e contabiliza memória sem duplicação",async()=>{
- const {width:w,height:h}=CHURCH_ATLAS_SIZE;let reads=0,writes=0,loads=0;
- const manager=createAssetManager({makeImage:()=>({naturalWidth:w,naturalHeight:h,set src(v){loads++;queueMicrotask(()=>this.onload());}}),
-  makeCanvas:()=>({getContext:()=>({drawImage(){},getImageData(){reads++;return {data:new Uint8ClampedArray(w*h*4)};},putImageData(){writes++;}})})});
- const id="igreja-b1-objects";assert.equal(typeof graphicAssets[id].prepare,"function");
- const [a,b]=await Promise.all([manager.load(id),manager.load(id)]);
- assert.equal(a,b);assert.equal(manager.variant(id,64),a);
- assert.equal(reads,1);assert.equal(writes,1);assert.equal(loads,1);
- assert.equal(manager.stats().decodedBytes,w*h*4);
- const v=manager.variant(id,48);assert.deepEqual([v.width,v.height],[576,528]);
- assert.equal(manager.stats().decodedBytes,(w*h+576*528)*4);
- assert.ok(manager.release(id));assert.equal(manager.stats().decodedBytes,0);
+test("R3 usa atlas nativo 768x768 sem prepare corretivo de R2",()=>{
+ const id="igreja-b1-objects";
+ assert.equal(graphicAssets[id].prepare,undefined);
+ assert.equal(graphicAssets[id].width,768);
+ assert.equal(graphicAssets[id].height,768);
 });

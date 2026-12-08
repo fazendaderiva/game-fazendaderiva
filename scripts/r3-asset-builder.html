@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>R3 Asset Builder — Igreja N. Sra. da Guia</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #1e1e1e; color: #eee; padding: 16px; }
+  canvas { border: 1px solid #555; background: repeating-conic-gradient(#333 0% 25%, #444 0% 50%) 50% / 16px 16px; max-width: 100%; }
+  pre { background: #111; padding: 8px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<h2>R3 Asset Builder (from igreja-scene-master-v2.webp)</h2>
+<div id="status">Loading master...</div>
+<canvas id="atlas" width="768" height="768"></canvas>
+<pre id="log"></pre>
+<script>
+(async () => {
+  const log = (msg) => { document.getElementById('log').textContent += msg + '\n'; };
+  const img = new Image();
+  img.src = '../assets/concepts/igreja-scene-master-v2.webp';
+  await img.decode();
+  log(`Master loaded: ${img.naturalWidth}x${img.naturalHeight}`);
+
+  const srcCanvas = document.createElement('canvas');
+  srcCanvas.width = img.naturalWidth;
+  srcCanvas.height = img.naturalHeight;
+  const sctx = srcCanvas.getContext('2d');
+  sctx.drawImage(img, 0, 0);
+
+  // Extract with optional polygon clip mask + border flood-fill background removal
+  function extractMasked(sx, sy, sw, sh, dw, dh, polyPoints, bgSamples, tol = 36) {
+    const tmp = document.createElement('canvas');
+    tmp.width = sw; tmp.height = sh;
+    const tctx = tmp.getContext('2d');
+
+    if (polyPoints) {
+      tctx.save();
+      tctx.beginPath();
+      polyPoints.forEach(([px, py], i) => {
+        if (i === 0) tctx.moveTo(px - sx, py - sy);
+        else tctx.lineTo(px - sx, py - sy);
+      });
+      tctx.closePath();
+      tctx.clip();
+    }
+    tctx.drawImage(srcCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+    if (polyPoints) tctx.restore();
+
+    if (bgSamples && bgSamples.length) {
+      const id = tctx.getImageData(0, 0, sw, sh);
+      const d = id.data;
+      const isBg = (i) => {
+        if (d[i+3] === 0) return true;
+        const r = d[i], g = d[i+1], b = d[i+2];
+        for (const [br, bg, bb, bt] of bgSamples) {
+          if (Math.hypot(r - br, g - bg, b - bb) <= (bt || tol)) return true;
+        }
+        return false;
+      };
+
+      const visited = new Uint8Array(sw * sh);
+      const queue = [];
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const idx = y * sw + x;
+          if (x === 0 || y === 0 || x === sw - 1 || y === sh - 1 || d[idx*4+3] === 0) {
+            if (!visited[idx] && isBg(idx * 4)) {
+              visited[idx] = 1;
+              queue.push(idx);
+            }
+          }
+        }
+      }
+      let head = 0;
+      while (head < queue.length) {
+        const idx = queue[head++];
+        const x = idx % sw, y = (idx / sw) | 0;
+        if (x > 0 && !visited[idx-1] && isBg((idx-1)*4)) { visited[idx-1] = 1; queue.push(idx-1); }
+        if (x < sw-1 && !visited[idx+1] && isBg((idx+1)*4)) { visited[idx+1] = 1; queue.push(idx+1); }
+        if (y > 0 && !visited[idx-sw] && isBg((idx-sw)*4)) { visited[idx-sw] = 1; queue.push(idx-sw); }
+        if (y < sh-1 && !visited[idx+sw] && isBg((idx+sw)*4)) { visited[idx+sw] = 1; queue.push(idx+sw); }
+      }
+      for (let i = 0; i < sw * sh; i++) {
+        if (visited[i]) d[i*4+3] = 0;
+      }
+      tctx.putImageData(id, 0, 0);
+    }
+
+    const out = document.createElement('canvas');
+    out.width = dw; out.height = dh;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
+    octx.drawImage(tmp, 0, 0, sw, sh, 0, 0, dw, dh);
+    return out;
+  }
+
+  const grassBg = [
+    [95, 118, 28, 52], [115, 138, 38, 52], [75, 95, 22, 48], [135, 150, 55, 45]
+  ];
+  const concreteBg = [
+    [212, 194, 168, 36], [198, 178, 152, 36], [225, 208, 184, 34], [184, 164, 138, 32]
+  ];
+
+  // 1. Church (752, 14, 396, 660) -> 384x640
+  const churchPoly = [
+    [926, 14], [976, 14], [976, 98],
+    [1110, 160], [1128, 182], [1146, 440], [1146, 672],
+    [754, 672], [754, 440], [772, 182], [790, 160],
+    [926, 98]
+  ];
+  const church = extractMasked(752, 14, 396, 660, 384, 640, churchPoly, [...grassBg, ...concreteBg], 36);
+
+  // 2. Stairs (732, 662, 436, 128) -> 384x112
+  const stairsPoly = [
+    [756, 662], [1144, 662], [1166, 718], [1140, 764], [1070, 786],
+    [830, 786], [760, 764], [734, 718]
+  ];
+  const stairs = extractMasked(732, 662, 436, 128, 384, 112, stairsPoly, concreteBg, 28);
+
+  // 3. Cross (272, 342, 178, 250) -> 128x192
+  const crossPoly = [
+    [340, 342], [386, 342], [386, 405], [448, 405], [448, 442],
+    [402, 442], [402, 520], [378, 520], [378, 590], [344, 590],
+    [344, 442], [274, 442], [274, 405], [340, 405]
+  ];
+  const cross = extractMasked(272, 342, 178, 250, 128, 192, crossPoly, [...concreteBg, ...grassBg], 34);
+
+  // 4. Pedestal (324, 582, 76, 76) -> 64x64
+  const pedestalPoly = [[326, 584], [398, 584], [398, 656], [326, 656]];
+  const pedestal = extractMasked(324, 582, 76, 76, 64, 64, pedestalPoly, concreteBg, 24);
+
+  // 5. Horizontal mureta (wall): 128x48
+  const wall = document.createElement('canvas');
+  wall.width = 128; wall.height = 48;
+  wall.getContext('2d').drawImage(srcCanvas, 276, 708, 144, 54, 0, 0, 128, 48);
+
+  // 6. Vertical mureta (side): 24x64
+  const side = document.createElement('canvas');
+  side.width = 24; side.height = 64;
+  side.getContext('2d').drawImage(srcCanvas, 208, 560, 26, 80, 0, 0, 24, 64);
+
+  // 7. Concrete paving tile (paving): 64x64
+  const paving = document.createElement('canvas');
+  paving.width = 64; paving.height = 64;
+  paving.getContext('2d').drawImage(srcCanvas, 560, 700, 96, 96, 0, 0, 64, 64);
+
+  // 8. Palm + planter (1136, 168, 192, 348) -> 128x256
+  const palmPoly = [
+    [1138, 170], [1326, 170], [1326, 336], [1252, 336],
+    [1252, 446], [1274, 446], [1274, 514], [1186, 514],
+    [1186, 446], [1210, 446], [1210, 336], [1138, 336]
+  ];
+  const palm = extractMasked(1136, 168, 192, 348, 128, 256, palmPoly, concreteBg, 30);
+
+  // 9. Ornamental shrub (1312, 434, 102, 108) -> 64x64
+  const shrub = extractMasked(1312, 434, 102, 108, 64, 64, null, grassBg, 42);
+
+  // Pack into 768x768 atlas
+  const atlas = document.getElementById('atlas');
+  const actx = atlas.getContext('2d');
+  actx.clearRect(0, 0, 768, 768);
+  actx.drawImage(church, 0, 0);        // [0, 0, 384, 640]
+  actx.drawImage(stairs, 0, 640);      // [0, 640, 384, 112]
+  actx.drawImage(cross, 384, 0);       // [384, 0, 128, 192]
+  actx.drawImage(pedestal, 384, 192);  // [384, 192, 64, 64]
+  actx.drawImage(wall, 384, 256);      // [384, 256, 128, 48]
+  actx.drawImage(side, 384, 320);      // [384, 320, 24, 64]
+  actx.drawImage(paving, 384, 384);    // [384, 384, 64, 64]
+  actx.drawImage(shrub, 448, 384);     // [448, 384, 64, 64]
+  actx.drawImage(palm, 512, 0);        // [512, 0, 128, 256]
+
+  const webpDataUrl = atlas.toDataURL('image/webp', 1.0);
+  log('Atlas packed: 768x768, WebP dataURL length: ' + webpDataUrl.length);
+  window.__R3_ATLAS_WEBP__ = webpDataUrl;
+  try {
+    const res = await fetch('http://127.0.0.1:4174/save', { method: 'POST', body: webpDataUrl });
+    log('Save response: ' + res.status + ' ' + await res.text());
+  } catch (e) {
+    log('Save skipped/failed: ' + e.message);
+  }
+  document.getElementById('status').textContent = 'READY';
+})();
+</script>
+</body>
+</html>
