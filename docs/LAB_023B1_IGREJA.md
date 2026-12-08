@@ -165,3 +165,12 @@ O autor relatou mureta ainda degradada, igreja achatada e defeitos nos contornos
 - Atlas preparado uma vez por carregamento: canvas substitui a imagem decodificada no gerenciador e alimenta variantes 24/48/64; dimensão 768×704 e estimativa residente inalteradas (2,0625 MiB nativos). Há custo temporário de preparação (imagem e buffers); não se afirma ausência de pico de memória transitório. Sem cache adicional retido, sem processamento por frame e sem dependência externa.
 - Enquadramento fixo opcional mais amplo (.64), centrado no conjunto; câmera normal, mapa, footprints, escadaria, portais, save v13, versão 0.8.3 e limites de fontes/chunks não alterados.
 - Testes de proteção da arte, transparência, material, deduplicação, memória, recortes, âncora e culling. CI e aceite visual ainda pendentes na abertura da PR; a qualidade do acabamento e o desempenho no equipamento do autor não foram verificados nesta sessão. B.2 continua condicionada ao aceite B.1.
+
+
+## 11. Revisão R3 — Reconstrução pictórica fiel à cena-mestra v2
+
+- **Proporção da igreja:** Reextraída da cena-mestra v2 (`igreja-scene-master-v2.webp`) para **384×640 px** (6×10 tiles a 64 px/tile, relação ≈ 0,60), centrada sobre o footprint lógico de 8×5 sem deformação nem fatiamento vertical (`churchSpriteSlices` retorna recorte único `[0,0,384,640]`).
+- **Escadaria:** Ajustada para **384×112 px** (6×1,75 tiles), alinhada à largura real da fachada.
+- **Cruzeiro e muretas:** Módulos de alvenaria clara (`wall` 128×48, `side` 24×64) extraídos diretamente da cena-mestra v2, substituindo o preenchimento procedural de `church-atlas-r2.js` (`prepareChurchAtlas` desativado em `graphic-assets.js`).
+- **Atlas nativo:** `assets/tilesets/igreja-b1-objects.webp` atualizado para **768×768 px** (WebP lossless com alfa), incluindo arbusto ornamental (`shrub` 64×64).
+- **Novo gate obrigatório:** Criada a prévia estática [`preview/igreja-reconstruction-r3.html`](../preview/igreja-reconstruction-r3.html) comparando lado a lado a cena-mestra v2 e a reconstrução exclusiva com os sprites independentes.
