@@ -54,14 +54,14 @@ export function createChurchDomain(map,terrain,blocked=()=>false){
  return Object.freeze({enabled,objects:Object.freeze(objects),blocked:(x,y)=>cells.has(x+","+y)});
 }
 // The foot anchor and footprint are invariant; the visual extension is taller.
-export const CHURCH_VISUAL_HEIGHT=10;
+export const CHURCH_VISUAL_HEIGHT=9;
 export function churchVisualBounds(b){return rect(b.x,b.y+b.h-CHURCH_VISUAL_HEIGHT,b.w,CHURCH_VISUAL_HEIGHT);}
 export function churchSpriteSlices(b){
- // Expand the upper six source tiles to seven. Preserve the lower three
- // tiles, so the door and threshold do not stretch with the roof and tower.
+ // Preserve the source proportions: six tiles map to six and three to three,
+ // so the roof and tower are not stretched.
  return [
-  {source:[0,0,512,384],dest:rect(b.x,b.y,b.w,7)},
-  {source:[0,384,512,192],dest:rect(b.x,b.y+7,b.w,3)}
+  {source:[0,0,512,384],dest:rect(b.x,b.y,b.w,6)},
+  {source:[0,384,512,192],dest:rect(b.x,b.y+6,b.w,3)}
  ];
 }
 export function createChurchArt(map,assets,density,options){
